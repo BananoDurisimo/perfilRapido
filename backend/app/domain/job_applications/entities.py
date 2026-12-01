@@ -1,0 +1,50 @@
+"""Postulaciones (T15: RF-11, RF-12 y RF-15).
+
+Estados (PROJECT_SPEC.md sección 12): recibida, en revisión, seleccionada o no
+seleccionada. Solo un reclutador cambia el estado, siempre de forma manual: el
+sistema no toma decisiones automáticas (Constitución 5.3).
+"""
+
+import enum
+from dataclasses import dataclass
+from datetime import datetime
+
+
+class EstadoPostulacion(enum.StrEnum):
+    RECIBIDA = "recibida"
+    EN_REVISION = "en_revision"
+    SELECCIONADA = "seleccionada"
+    NO_SELECCIONADA = "no_seleccionada"
+
+
+@dataclass(frozen=True)
+class Postulacion:
+    id: int
+    candidato_id: int
+    vacante_id: int
+    estado: EstadoPostulacion
+    fecha: datetime
+
+
+@dataclass(frozen=True)
+class PostulacionDelCandidato:
+    """Lo que ve el candidato (RF-12): sin análisis ni nivel de coincidencia."""
+
+    id: int
+    vacante_id: int
+    cargo: str
+    estado: EstadoPostulacion
+    fecha: datetime
+
+
+@dataclass(frozen=True)
+class PostulacionParaReclutador:
+    """Fila del listado del reclutador. El análisis se agrega en T16 y T17."""
+
+    id: int
+    vacante_id: int
+    candidato_id: int
+    nombre_candidato: str
+    estado: EstadoPostulacion
+    fecha: datetime
+    requiere_revision: bool

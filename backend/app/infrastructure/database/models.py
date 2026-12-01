@@ -24,19 +24,13 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.domain.job_applications.entities import EstadoPostulacion
 from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken
 from app.domain.vacancies.entities import EstadoVacante
 from app.infrastructure.database.base import Base
 
 
 # --- Estados y valores fijos (PROJECT_SPEC.md sección 12) ---
-class EstadoPostulacion(enum.StrEnum):
-    RECIBIDA = "recibida"
-    EN_REVISION = "en_revision"
-    SELECCIONADA = "seleccionada"
-    NO_SELECCIONADA = "no_seleccionada"
-
-
 class EstadoAnalisis(enum.StrEnum):
     PENDIENTE = "pendiente"
     EN_PROCESAMIENTO = "en_procesamiento"

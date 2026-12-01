@@ -8,7 +8,7 @@ usuarios (T09), vacantes (T10) y candidatos (T11+). La documentación OpenAPI qu
 from fastapi import FastAPI
 
 from app.interfaces.api.errors import configurar_logs, registrar_manejadores
-from app.interfaces.api.routers import auth, candidatos, usuarios, vacantes
+from app.interfaces.api.routers import auth, candidatos, postulaciones, usuarios, vacantes
 
 configurar_logs()
 
@@ -26,3 +26,5 @@ app.include_router(usuarios.router)
 app.include_router(vacantes.router_reclutador)
 app.include_router(vacantes.router_publico)
 app.include_router(candidatos.router)
+app.include_router(postulaciones.router_candidato)
+app.include_router(postulaciones.router_reclutador)
