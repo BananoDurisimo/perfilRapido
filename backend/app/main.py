@@ -1,11 +1,15 @@
 """Punto de entrada de la API de PerfilRápido (FastAPI).
 
-Por ahora solo crea la aplicación para comprobar que el backend arranca (T02).
-El manejador global de errores llega en T05 y los routers de cada módulo,
-desde T06. La documentación OpenAPI queda disponible en /docs.
+Registra el formato único de errores y los logs sin datos personales (T05).
+Los routers de cada módulo se agregan desde T06. La documentación OpenAPI
+queda disponible en /docs.
 """
 
 from fastapi import FastAPI
+
+from app.interfaces.api.errors import configurar_logs, registrar_manejadores
+
+configurar_logs()
 
 app = FastAPI(
     title="PerfilRápido API",
@@ -15,3 +19,4 @@ app = FastAPI(
         "como apoyo al reclutador. La decisión final siempre es humana."
     ),
 )
+registrar_manejadores(app)
