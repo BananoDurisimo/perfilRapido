@@ -73,14 +73,16 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `frontend/`, `backend/`, `.env.example`, `.gitignore`, `README.md`
 - **Dependencias:** T01
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión (PR #1 hacia `develop`, pendiente de aprobación)
 
 **Actividades:**
 
-- [ ] Crear el repositorio con las ramas `main` y `develop` (Gitflow).
-- [ ] Crear el proyecto Next.js 15+ con TypeScript y Tailwind CSS, y el proyecto FastAPI con Python 3.12+.
-- [ ] Crear las carpetas por módulo y capa definidas en `PLAN.md`.
-- [ ] Crear `.env.example` sin valores reales.
+- [x] Crear el repositorio con las ramas `main` y `develop` (Gitflow).
+- [x] Crear el proyecto Next.js 15+ con TypeScript y Tailwind CSS (Next.js 16.4.6, Tailwind 4.3), y el proyecto FastAPI con Python 3.12+ (FastAPI 0.165, Uvicorn 0.55).
+- [x] Crear las carpetas por módulo y capa definidas en `PLAN.md`.
+- [x] Crear `.env.example` sin valores reales.
+
+**Evidencia registrada (01-12-2026):** `next dev` responde `GET /` con 200; `uvicorn app.main:app` responde `/docs` y `/openapi.json` con 200; `tsc --noEmit` y `eslint` sin errores. Commits `chore:` en la rama `chore/estructura-inicial`.
 
 **Criterio de finalización:** frontend y backend arrancan en local sin errores.
 
@@ -445,7 +447,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Tipo:** Código
 - **Objetivo:** conectar Next.js con la API sin exponer los tokens al navegador.
 - **Requisitos relacionados:** RNF-02, RNF-04
-- **Archivos afectados:** `frontend/src/app/api/`, `frontend/src/lib/`, `frontend/src/app/layout.tsx`, `frontend/src/middleware.ts`
+- **Archivos afectados:** `frontend/src/app/api/`, `frontend/src/lib/`, `frontend/src/app/layout.tsx`, `frontend/src/proxy.ts` (en Next.js 16, `middleware.ts` pasó a llamarse `proxy.ts`)
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
 - **Estado:** Pendiente
@@ -698,7 +700,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
 | T01 | Vicente Rios | Pendiente | — |
-| T02 | Vicente Rios | Pendiente | — |
+| T02 | Vicente Rios | En revisión | PR #1, servicios arrancan (ver T02) |
 | T03 | Vicente Rios | Pendiente | — |
 | T04 | Vicente Rios | Pendiente | — |
 | T05 | Vicente Rios | Pendiente | — |

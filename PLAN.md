@@ -81,7 +81,7 @@ PerfilRapido/
 │       ├── features/         # auth, users, candidates, vacancies, job-applications, analysis, audit
 │       ├── components/
 │       ├── lib/              # cliente de la API y esquemas Zod compartidos
-│       └── middleware.ts     # protección de rutas por rol
+│       └── proxy.ts          # protección de rutas por rol (antes middleware.ts)
 └── backend/
     ├── app/
     │   ├── main.py
@@ -96,7 +96,7 @@ PerfilRapido/
 
 Detalle adicional respecto a `PROJECT_SPEC.md` sección 9:
 - Se agregan `tests/bias`, `tests/fixtures` y `.github/workflows` para la prueba de sesgo obligatoria en la integración continua.
-- Se agregan `frontend/e2e/` para los flujos críticos con Playwright, `middleware.ts` para la protección de rutas por rol y `docs/` para la matriz de pruebas.
+- Se agregan `frontend/e2e/` para los flujos críticos con Playwright, `proxy.ts` para la protección de rutas por rol y `docs/` para la matriz de pruebas.
 
 ## 6. Módulos y responsabilidades
 
@@ -292,6 +292,7 @@ Cada fase corresponde a una fase de `TASKS.md`.
 | 30-11-2026 | Ejecutar el análisis con BackgroundTasks de FastAPI | Cumple el RNF-01 sin agregar infraestructura fuera de la Constitución | Equipo PerfilRápido (pendiente aprobación del Líder técnico) |
 | 30-11-2026 | Usar Brevo como servicio de correo transaccional | Cubre la verificación de cuenta y la recuperación de contraseña permitidas en la Constitución | Equipo PerfilRápido (pendiente aprobación del Líder técnico) |
 | 01-12-2026 | Filtrar los atributos protegidos con las reglas del anonimizador antes de guardar el perfil; el anonimizador (T14) se implementa antes de la extracción (T12) | La Constitución 6 prohíbe guardar atributos protegidos, no solo enviarlos a la IA | Equipo PerfilRápido (pendiente aprobación del Líder técnico y del Responsable de datos) |
+| 01-12-2026 | Usar Next.js 16.4.6 (cumple "15+"), React 19.3 y Tailwind CSS 4.3; la protección de rutas por rol va en `src/proxy.ts`, que en Next.js 16 reemplaza a `middleware.ts`. Backend con FastAPI 0.165 y Uvicorn 0.55 como servidor ASGI | Versiones estables vigentes al iniciar T02; `middleware.ts` está obsoleto en Next.js 16 | Equipo PerfilRápido (pendiente aprobación del Líder técnico) |
 | Pendiente | Modelo de Claude, proveedor de despliegue y mecanismo de la tarea programada de borrado | Sin definir en la Constitución ni en la especificación | Líder técnico |
 
 ## 17. Resultado esperado
