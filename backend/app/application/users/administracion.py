@@ -12,6 +12,8 @@ Reglas:
 import logging
 from dataclasses import dataclass
 
+from app.domain.audit.entities import Operacion, elemento
+from app.domain.audit.ports import Auditor
 from app.domain.users.entities import (
     EstadoUsuario,
     NombreRol,
@@ -36,9 +38,19 @@ class CambiosUsuario:
 
 
 class ServicioAdministracionUsuarios:
-    def __init__(self, repositorio: RepositorioUsuarios, hasher: HasherContrasenas) -> None:
+    def __init__(
+        self,
+        repositorio: RepositorioUsuarios,
+        hasher: HasherContrasenas,
+        auditor: Auditor | None = None,
+    ) -> None:
         self._repo = repositorio
         self._hasher = hasher
+        self._auditor = auditor
+
+    def _auditar(self, administrador: Usuario, operacion: Operacion, usuario_id: int) -> None:
+        if self._auditor is not None:
+            self._auditor.registrar(administrador.id, operacion, elemento("usuario", usuario_id))
 
     def listar(
         self, rol: NombreRol | None = None, estado: EstadoUsuario | None = None
@@ -52,6 +64,7 @@ class ServicioAdministracionUsuarios:
         usuario = self._repo.crear_interno(
             nombre.strip(), normalizar_correo(correo), self._hasher.hashear(contrasena), rol
         )
+        self._auditar(administrador, Operacion.CREACION, usuario.id)
         self._repo.confirmar()
         logger.info(
             "Usuario interno creado usuario_id=%s rol=%s por=%s", usuario.id, rol, administrador.id
@@ -84,6 +97,7 @@ class ServicioAdministracionUsuarios:
         if cambios.contrasena:
             self._repo.actualizar_contrasena(usuario.id, self._hasher.hashear(cambios.contrasena))
             self._repo.invalidar_tokens(usuario.id, TipoToken.RENOVACION_SESION)
+        self._auditar(administrador, Operacion.MODIFICACION, usuario.id)
         self._repo.confirmar()
         logger.info("Usuario modificado usuario_id=%s por=%s", usuario.id, administrador.id)
         return self._obtener(usuario.id)
@@ -96,6 +110,7 @@ class ServicioAdministracionUsuarios:
             )
         self._repo.cambiar_estado(usuario.id, EstadoUsuario.INACTIVO)
         self._repo.invalidar_tokens(usuario.id, TipoToken.RENOVACION_SESION)
+        self._auditar(administrador, Operacion.MODIFICACION, usuario.id)
         self._repo.confirmar()
         logger.info("Usuario desactivado usuario_id=%s por=%s", usuario.id, administrador.id)
         return self._obtener(usuario.id)
@@ -109,6 +124,7 @@ class ServicioAdministracionUsuarios:
             else EstadoUsuario.PENDIENTE_VERIFICACION
         )
         self._repo.cambiar_estado(usuario.id, estado)
+        self._auditar(administrador, Operacion.MODIFICACION, usuario.id)
         self._repo.confirmar()
         logger.info("Usuario reactivado usuario_id=%s por=%s", usuario.id, administrador.id)
         return self._obtener(usuario.id)
