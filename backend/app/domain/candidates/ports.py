@@ -45,6 +45,10 @@ class RepositorioCandidatos(Protocol):
         """
         ...
 
+    def eliminar_cuenta(self, usuario_id: int) -> None:
+        """Borra el usuario y, en cascada, todos sus datos de candidato."""
+        ...
+
     def habilidades_del_catalogo(self) -> list[str]:
         """Nombres de las habilidades conocidas (las de las vacantes)."""
         ...

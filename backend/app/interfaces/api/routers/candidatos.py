@@ -10,21 +10,26 @@ from datetime import datetime
 from typing import Annotated
 from urllib.parse import unquote
 
-from fastapi import APIRouter, Depends, Header, Request
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, Header, Request, status
+from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
+from app.application.candidates.cuenta import ServicioCuentaCandidato
 from app.application.candidates.perfil import ServicioPerfil
-from app.domain.candidates.entities import TAMANO_MAXIMO_BYTES, Perfil
+from app.domain.candidates.entities import TAMANO_MAXIMO_BYTES, DatosPerfil, Perfil
 from app.domain.candidates.errors import ArchivoDemasiadoGrande
 from app.domain.users.entities import NombreRol, Usuario
-from app.interfaces.api.dependencies import obtener_servicio_perfil
+from app.interfaces.api.dependencies import (
+    obtener_servicio_cuenta_candidato,
+    obtener_servicio_perfil,
+)
 from app.interfaces.api.seguridad import requerir_rol
 
 router = APIRouter(prefix="/candidato", tags=["Candidato"])
 
 Candidato = Annotated[Usuario, Depends(requerir_rol(NombreRol.CANDIDATO))]
 ServicioDePerfil = Annotated[ServicioPerfil, Depends(obtener_servicio_perfil)]
+ServicioDeCuenta = Annotated[ServicioCuentaCandidato, Depends(obtener_servicio_cuenta_candidato)]
 
 
 class PerfilSalida(BaseModel):
@@ -49,6 +54,18 @@ class PerfilSalida(BaseModel):
             tiene_hoja_de_vida=perfil.tiene_hoja_de_vida,
             fecha_carga_hoja_de_vida=perfil.fecha_carga_hoja_de_vida,
         )
+
+
+class SolicitudCorreccionPerfil(BaseModel):
+    telefono: str | None = Field(default=None, max_length=30)
+    formacion: str | None = Field(default=None, max_length=10000)
+    experiencia: str | None = Field(default=None, max_length=20000)
+    certificaciones: str | None = Field(default=None, max_length=5000)
+    habilidades: list[str] = Field(default_factory=list, max_length=100)
+
+
+class SolicitudEliminarCuenta(BaseModel):
+    contrasena: str = Field(min_length=1, max_length=128)
 
 
 async def leer_cuerpo_limitado(request: Request) -> bytes:
@@ -84,3 +101,24 @@ async def cargar_hoja_de_vida(
 @router.get("/perfil", response_model=PerfilSalida)
 def ver_perfil(candidato: Candidato, servicio: ServicioDePerfil) -> PerfilSalida:
     return PerfilSalida.desde(servicio.obtener(candidato.id))
+
+
+@router.put("/perfil", response_model=PerfilSalida)
+def corregir_perfil(
+    solicitud: SolicitudCorreccionPerfil, candidato: Candidato, servicio: ServicioDePerfil
+) -> PerfilSalida:
+    cambios = DatosPerfil(
+        telefono=solicitud.telefono,
+        formacion=solicitud.formacion,
+        experiencia=solicitud.experiencia,
+        certificaciones=solicitud.certificaciones,
+        habilidades=solicitud.habilidades,
+    )
+    return PerfilSalida.desde(servicio.corregir(candidato.id, cambios))
+
+
+@router.post("/cuenta/eliminar", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_cuenta(
+    solicitud: SolicitudEliminarCuenta, candidato: Candidato, servicio: ServicioDeCuenta
+) -> None:
+    servicio.eliminar_cuenta(candidato.id, solicitud.contrasena)

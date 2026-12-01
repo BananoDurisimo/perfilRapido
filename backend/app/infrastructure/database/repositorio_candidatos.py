@@ -74,6 +74,11 @@ class RepositorioCandidatosSQL:
         self._sesion.flush()
         return self._a_entidad(fila)
 
+    def eliminar_cuenta(self, usuario_id: int) -> None:
+        # Las llaves foráneas borran en cascada perfil, autorización, habilidades,
+        # tokens, postulaciones y análisis; la auditoría conserva el registro sin usuario.
+        self._sesion.execute(delete(models.Usuario).where(models.Usuario.id == usuario_id))
+
     def habilidades_del_catalogo(self) -> list[str]:
         return list(self._sesion.scalars(select(models.Habilidad.nombre)))
 

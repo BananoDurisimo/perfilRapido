@@ -185,6 +185,9 @@ class RepositorioCandidatosEnMemoria:
         self.perfiles[usuario_id] = perfil
         return perfil
 
+    def eliminar_cuenta(self, usuario_id):
+        self.perfiles.pop(usuario_id, None)
+
     def habilidades_del_catalogo(self):
         return list(self.catalogo)
 
