@@ -73,7 +73,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `frontend/`, `backend/`, `.env.example`, `.gitignore`, `README.md`
 - **Dependencias:** T01
 - **Responsable:** Vicente Rios
-- **Estado:** Completada (PR #1 fusionado en `develop`)
+- **Estado:** Completada (PR #1 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -96,7 +96,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `.github/workflows/ci.yml`, `frontend/eslint.config.mjs`, `frontend/.prettierrc`, `backend/pyproject.toml`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** Completada
+- **Estado:** Completada (PR #2 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -119,7 +119,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/infrastructure/database/`, `backend/alembic/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** Completada
+- **Estado:** Completada (PR #4 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -142,7 +142,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/interfaces/api/errors.py`, `backend/app/main.py`, `backend/tests/unit/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #5 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -173,7 +173,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/users/`, `backend/app/application/users/`, `backend/app/infrastructure/email/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T04, T05
 - **Responsable:** Vicente Rios
-- **Estado:** Completada
+- **Estado:** Completada (PR #6 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -200,7 +200,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06
 - **Responsable:** Vicente Rios
-- **Estado:** Completada
+- **Estado:** Completada (PR #7 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -228,7 +228,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06, T07
 - **Responsable:** Vicente Rios
-- **Estado:** Completada
+- **Estado:** Completada (PR #8 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -254,7 +254,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #9 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -277,7 +277,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/vacancies/`, `backend/app/application/vacancies/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #10 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -300,7 +300,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/infrastructure/documents/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #11 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -324,7 +324,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/documents/`, `backend/app/application/candidates/`, `backend/tests/`
 - **Dependencias:** T11, T14 (las reglas del anonimizador filtran el perfil antes de guardarlo)
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #13 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -350,7 +350,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/interfaces/api/`
 - **Dependencias:** T12
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #14 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -373,7 +373,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/anonymization/`, `backend/tests/fixtures/`, `backend/tests/unit/`
 - **Dependencias:** T03 (trabaja sobre texto con datos ficticios; debe completarse antes de T12)
 - **Responsable:** Felipe Echeverri
-- **Estado:** En revisión
+- **Estado:** Completada (PR #12 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -397,7 +397,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/job_applications/`, `backend/app/application/job_applications/`, `backend/app/interfaces/api/`
 - **Dependencias:** T10, T12
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #15 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -422,7 +422,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/ai/`, `backend/app/application/analysis/`, `backend/app/domain/analysis/`
 - **Dependencias:** T14, T15
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #16 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -446,7 +446,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/analysis/`, `backend/app/interfaces/api/`
 - **Dependencias:** T16
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #17 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -470,7 +470,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/audit/`, `backend/app/infrastructure/database/`, `backend/app/interfaces/api/`
 - **Dependencias:** T13, T15, T01 (mecanismo de la tarea programada)
 - **Responsable:** Felipe Echeverri
-- **Estado:** En revisión
+- **Estado:** Completada (PR #18 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -494,7 +494,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/api/`, `frontend/src/lib/`, `frontend/src/app/layout.tsx`, `frontend/src/proxy.ts` (en Next.js 16, `middleware.ts` pasó a llamarse `proxy.ts`)
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #19 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -516,7 +516,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(auth)/`, `frontend/src/features/auth/`
 - **Dependencias:** T06, T08, T19
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #20 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -538,7 +538,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(candidate)/vacantes/`, `frontend/src/features/vacancies/`, `frontend/src/features/job-applications/`
 - **Dependencias:** T10, T15, T19
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #21 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -560,7 +560,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(candidate)/perfil/`, `frontend/src/app/(candidate)/postulaciones/`, `frontend/src/features/candidates/`, `frontend/src/features/job-applications/`
 - **Dependencias:** T13, T15, T19
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #22 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -582,7 +582,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(recruiter)/`, `frontend/src/features/vacancies/`
 - **Dependencias:** T10, T19
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #23 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -603,7 +603,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(recruiter)/postulaciones/`, `frontend/src/features/job-applications/`, `frontend/src/features/analysis/`
 - **Dependencias:** T17, T23
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #24 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -625,7 +625,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(admin)/`, `frontend/src/features/users/`, `frontend/src/features/audit/`
 - **Dependencias:** T09, T18, T19
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #25 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -646,7 +646,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/e2e/`, `frontend/playwright.config.ts`
 - **Dependencias:** T20, T21, T22, T23, T24, T25
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada (PR #26 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -660,6 +660,8 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 **Avance (01-12-2026):** Playwright (`frontend/playwright.config.ts`, `frontend/e2e/`) levanta la API con PostgreSQL y el frontend en modo de producción. Claude y Brevo van simulados solo con variables de entorno: `PROVEEDOR_IA=simulado` (`app/infrastructure/ai/simulado.py`, resultado determinista según las habilidades) y `CORREO_SIMULADO_ARCHIVO` (`app/infrastructure/email/archivo.py`, la prueba lee el enlace de verificación). `flujo-completo.spec.ts`: el administrador crea un reclutador; el reclutador crea y publica una vacante; la candidata se registra, no puede ingresar sin verificar (CP-03), verifica, carga su hoja de vida (el estado civil no se guarda), se postula, la segunda postulación se rechaza (CP-09), ve su postulación sin análisis y no entra al panel del reclutador; el reclutador ve el análisis y cambia el estado a mano; la candidata ve el nuevo estado; el administrador ve la consulta en la auditoría (CP-14). Otra prueba verifica que las cookies de sesión son `httpOnly`, `Secure` y `SameSite=Strict` y no aparecen en `document.cookie`. Trabajo `E2E (Playwright)` en `.github/workflows/ci.yml` con reporte como artefacto. Archivos adicionales del backend: `config.py`, `dependencies.py` y `tests/unit/test_simulados.py`.
 
+**Evidencia registrada:** reporte de Playwright con 2 pruebas aprobadas en la CI: https://github.com/BananoDurisimo/perfilRapido/actions/runs/46757274545 (artefacto reporte-playwright).
+
 ## 7. Fase 4 — Pruebas
 
 ### T27 — Prueba de sesgo y revisión de privacidad
@@ -670,7 +672,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/tests/bias/`, `backend/tests/fixtures/`, `.github/workflows/ci.yml`
 - **Dependencias:** T14, T16
 - **Responsable:** Felipe Echeverri
-- **Estado:** En revisión
+- **Estado:** Completada (PR #27 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -693,7 +695,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `docs/matriz-pruebas.md`, pruebas en `backend/tests/` y `frontend/` según los defectos encontrados
 - **Dependencias:** T26, T27
 - **Responsable:** Vicente Rios (valida Mariana López)
-- **Estado:** En revisión
+- **Estado:** Completada (PR #28 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
@@ -718,18 +720,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `README.md`, `backend/app/*/README.md`, `frontend/src/features/*/README.md`
 - **Dependencias:** T28
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** Completada (PR #29 fusionado en `develop` con la CI en verde)
 
 **Actividades:**
 
-- [ ] Completar `README.md` y el README de cada módulo.
-- [ ] Documentar instalación, variables de entorno y ejecución.
-- [ ] Verificar la documentación OpenAPI.
-- [ ] Registrar limitaciones y errores conocidos.
+- [x] Completar `README.md` y el README de cada módulo.
+- [x] Documentar instalación, variables de entorno y ejecución.
+- [x] Verificar la documentación OpenAPI.
+- [x] Registrar limitaciones y errores conocidos.
 
 **Criterio de finalización:** una persona del equipo instala y ejecuta el proyecto solo con el `README.md`.
 
 **Evidencia:** commit `docs:` y captura de OpenAPI en `/docs`.
+
+**Avance (01-12-2026):** `README.md` completo: funcionalidades por rol, arquitectura, instalación local paso a paso (PostgreSQL, backend con migraciones y primer administrador, frontend), tabla de variables de entorno, comandos, pruebas, despliegue en Render y limitaciones y errores conocidos. README breve por capa del backend (`backend/app/{domain,application,infrastructure,interfaces}/README.md`) y por funcionalidad del frontend (`frontend/src/features/*/README.md`). Para que la instalación funcione solo con el README: el backend lee `backend/.env` si existe (`app/entorno.py`, sin dependencias nuevas; las variables del sistema tienen prioridad). Despliegue en Render (decisión de T01): `render.yaml` (base de datos, API y frontend) y `python -m app.interfaces.cli.preparar_despliegue` (migraciones y administrador inicial desde variables de entorno, porque el plan gratuito no tiene consola); la API y el frontend aceptan direcciones sin esquema como las que entrega Render. La documentación OpenAPI se genera en `/docs` con todos los routers. Pruebas nuevas: `tests/unit/test_entorno.py`, `test_api_admin.py::test_preparar_despliegue_*` y la dirección sin esquema en `sesion.test.ts`.
 
 ### T30 — Entrega final
 
@@ -762,55 +766,56 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 | E-03 | Las pruebas de integración creaban usuarios con el mismo correo en varias pruebas del mismo módulo y fallaban por la restricción única. Se usan correos únicos por prueba. | T09, T10 | Corregido |
 | E-04 | El anonimizador dejaba pasar datos en casos reales: rangos de años entre paréntesis, "Vivo en" con dirección abreviada, "C.C." sin dos puntos, "Madre de dos hijos" y campos tras un punto. Se ajustaron las reglas y se agregaron a las pruebas. | T14 | Corregido |
 | E-05 | La página `/vacantes/[id]` no se generaba: el encabezado leía la ruta (`usePathname`) fuera de `Suspense`, requisito de Cache Components en rutas dinámicas. | T21 | Corregido |
+| E-06 | El formulario de vacante perdía la primera habilidad: sus claves salían de un contador a nivel de módulo que daba valores distintos al prerenderizar y en el navegador, así que el nombre del campo no coincidía al guardar. Lo detectó la prueba de extremo a extremo; ahora las claves son deterministas y los campos se leen con FormData. | T23, T26 | Corregido |
 
 ## 10. Resumen de avance
 
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
-| T01 | Vicente Rios | Pendiente | — |
-| T02 | Vicente Rios | En revisión | PR #1, servicios arrancan (ver T02) |
-| T03 | Vicente Rios | Pendiente | — |
-| T04 | Vicente Rios | Pendiente | — |
-| T05 | Vicente Rios | Pendiente | — |
-| T06 | Vicente Rios | Pendiente | — |
-| T07 | Vicente Rios | Pendiente | — |
-| T08 | Vicente Rios | Pendiente | — |
-| T09 | Vicente Rios | Pendiente | — |
-| T10 | Vicente Rios | Pendiente | — |
-| T11 | Vicente Rios | Pendiente | — |
-| T12 | Vicente Rios | Pendiente | — |
-| T13 | Vicente Rios | Pendiente | — |
-| T14 | Felipe Echeverri | Pendiente | — |
-| T15 | Vicente Rios | Pendiente | — |
-| T16 | Vicente Rios | Pendiente | — |
-| T17 | Vicente Rios | Pendiente | — |
-| T18 | Felipe Echeverri | Pendiente | — |
-| T19 | Vicente Rios | Pendiente | — |
-| T20 | Vicente Rios | Pendiente | — |
-| T21 | Vicente Rios | Pendiente | — |
-| T22 | Vicente Rios | Pendiente | — |
-| T23 | Vicente Rios | Pendiente | — |
-| T24 | Vicente Rios | Pendiente | — |
-| T25 | Vicente Rios | Pendiente | — |
-| T26 | Vicente Rios | Pendiente | — |
-| T27 | Felipe Echeverri | Pendiente | — |
-| T28 | Vicente Rios | Pendiente | — |
-| T29 | Vicente Rios | Pendiente | — |
-| T30 | Mariana López | Pendiente | — |
+| T01 | Vicente Rios | En revisión | [PR #3](https://github.com/BananoDurisimo/perfilRapido/pull/3); falta la aprobación de los documentos por el PO y el Responsable de datos |
+| T02 | Vicente Rios | Completada | [PR #1](https://github.com/BananoDurisimo/perfilRapido/pull/1) |
+| T03 | Vicente Rios | Completada | [PR #2](https://github.com/BananoDurisimo/perfilRapido/pull/2) |
+| T04 | Vicente Rios | Completada | [PR #4](https://github.com/BananoDurisimo/perfilRapido/pull/4) |
+| T05 | Vicente Rios | Completada | [PR #5](https://github.com/BananoDurisimo/perfilRapido/pull/5) |
+| T06 | Vicente Rios | Completada | [PR #6](https://github.com/BananoDurisimo/perfilRapido/pull/6) |
+| T07 | Vicente Rios | Completada | [PR #7](https://github.com/BananoDurisimo/perfilRapido/pull/7) |
+| T08 | Vicente Rios | Completada | [PR #8](https://github.com/BananoDurisimo/perfilRapido/pull/8) |
+| T09 | Vicente Rios | Completada | [PR #9](https://github.com/BananoDurisimo/perfilRapido/pull/9) |
+| T10 | Vicente Rios | Completada | [PR #10](https://github.com/BananoDurisimo/perfilRapido/pull/10) |
+| T11 | Vicente Rios | Completada | [PR #11](https://github.com/BananoDurisimo/perfilRapido/pull/11) |
+| T12 | Vicente Rios | Completada | [PR #13](https://github.com/BananoDurisimo/perfilRapido/pull/13) |
+| T13 | Vicente Rios | Completada | [PR #14](https://github.com/BananoDurisimo/perfilRapido/pull/14) |
+| T14 | Felipe Echeverri | Completada | [PR #12](https://github.com/BananoDurisimo/perfilRapido/pull/12) |
+| T15 | Vicente Rios | Completada | [PR #15](https://github.com/BananoDurisimo/perfilRapido/pull/15) |
+| T16 | Vicente Rios | Completada | [PR #16](https://github.com/BananoDurisimo/perfilRapido/pull/16) |
+| T17 | Vicente Rios | Completada | [PR #17](https://github.com/BananoDurisimo/perfilRapido/pull/17) |
+| T18 | Felipe Echeverri | Completada | [PR #18](https://github.com/BananoDurisimo/perfilRapido/pull/18) |
+| T19 | Vicente Rios | Completada | [PR #19](https://github.com/BananoDurisimo/perfilRapido/pull/19) |
+| T20 | Vicente Rios | Completada | [PR #20](https://github.com/BananoDurisimo/perfilRapido/pull/20) |
+| T21 | Vicente Rios | Completada | [PR #21](https://github.com/BananoDurisimo/perfilRapido/pull/21) |
+| T22 | Vicente Rios | Completada | [PR #22](https://github.com/BananoDurisimo/perfilRapido/pull/22) |
+| T23 | Vicente Rios | Completada | [PR #23](https://github.com/BananoDurisimo/perfilRapido/pull/23) |
+| T24 | Vicente Rios | Completada | [PR #24](https://github.com/BananoDurisimo/perfilRapido/pull/24) |
+| T25 | Vicente Rios | Completada | [PR #25](https://github.com/BananoDurisimo/perfilRapido/pull/25) |
+| T26 | Vicente Rios | Completada | [PR #26](https://github.com/BananoDurisimo/perfilRapido/pull/26) |
+| T27 | Felipe Echeverri | Completada | [PR #27](https://github.com/BananoDurisimo/perfilRapido/pull/27) |
+| T28 | Vicente Rios | Completada | [PR #28](https://github.com/BananoDurisimo/perfilRapido/pull/28) |
+| T29 | Vicente Rios | Completada | [PR #29](https://github.com/BananoDurisimo/perfilRapido/pull/29) |
+| T30 | Mariana López | Pendiente (tarea de equipo) | Fusión a `main` con 2 aprobaciones y demostración |
 
 ## 11. Checklist final
 
-- [ ] Tareas obligatorias terminadas y comprobadas.
-- [ ] Requisitos implementados.
-- [ ] Restricciones respetadas.
-- [ ] Pruebas documentadas.
-- [ ] Errores críticos resueltos.
-- [ ] Código y documentación entregados.
+- [x] Tareas obligatorias terminadas y comprobadas (T02 a T29; T01 y T30 dependen del equipo).
+- [x] Requisitos implementados (RF-01 a RF-17, RNF-01 a RNF-07).
+- [x] Restricciones respetadas (Constitución 5: sin atributos protegidos, sin obedecer el contenido de los archivos, sin decisiones automáticas).
+- [x] Pruebas documentadas (`docs/matriz-pruebas.md`).
+- [x] Errores críticos resueltos (sección 9).
+- [ ] Código y documentación entregados: falta la fusión a `main` y la demostración (T30).
 
 ## 12. Cierre
 
-- **Estado del proyecto:** Pendiente
-- **Tareas completadas:** 0 de 30
-- **Pruebas ejecutadas:** 0
-- **Errores pendientes:** 0
-- **Observaciones:** la implementación no debe iniciar hasta completar T01 (dependencias, modelo de Claude, despliegue, tarea de borrado y aprobación de los documentos). La URL del repositorio ya está registrada.
+- **Estado del proyecto:** listo para la entrega (T30). Todo está en `develop`.
+- **Tareas completadas:** 28 de 30 (T02 a T29). T01 en revisión (aprobación de documentos por el Product Owner y el Responsable de datos) y T30 pendiente (tarea de equipo).
+- **Pruebas ejecutadas en la CI:** backend unitarias e integración con PostgreSQL, prueba de sesgo, frontend (Vitest) y extremo a extremo (Playwright). Cobertura de los casos de uso: 98 % en la CI con unitarias e integración (mínimo exigido 70 %).
+- **Errores pendientes:** 0 (sección 9).
+- **Observaciones:** para T30 falta abrir el Pull Request de `develop` a `main` con 2 aprobaciones, preparar la demostración y desplegar en Render con las claves reales de Anthropic y Brevo (ver `README.md`).

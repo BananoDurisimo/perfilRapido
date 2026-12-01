@@ -7,6 +7,8 @@ y se convierte al driver psycopg 3 que usa SQLAlchemy.
 
 import os
 
+from app.entorno import cargar_archivo_env
+
 
 class DatabaseUrlNoConfigurada(RuntimeError):
     """La variable de entorno DATABASE_URL no está definida."""
@@ -21,6 +23,7 @@ def normalizar_url(url: str) -> str:
 
 
 def obtener_database_url() -> str:
+    cargar_archivo_env()
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
         raise DatabaseUrlNoConfigurada(

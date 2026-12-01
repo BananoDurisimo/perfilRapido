@@ -5,6 +5,8 @@ import os
 import secrets
 from dataclasses import dataclass
 
+from app.entorno import cargar_archivo_env
+
 logger = logging.getLogger("perfilrapido.config")
 
 
@@ -26,8 +28,9 @@ class Configuracion:
 
 
 def leer_configuracion() -> Configuracion:
+    cargar_archivo_env()
     return Configuracion(
-        url_frontend=os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
+        url_frontend=_con_esquema(os.environ.get("FRONTEND_URL", "http://localhost:3000")),
         brevo_api_key=os.environ.get("BREVO_API_KEY", "").strip(),
         brevo_remitente=os.environ.get("BREVO_REMITENTE", "").strip(),
         jwt_secret=_clave_jwt(),
@@ -36,6 +39,12 @@ def leer_configuracion() -> Configuracion:
         proveedor_ia=os.environ.get("PROVEEDOR_IA", "claude").strip().lower(),
         correo_simulado_archivo=os.environ.get("CORREO_SIMULADO_ARCHIVO", "").strip(),
     )
+
+
+def _con_esquema(url: str) -> str:
+    """Acepta "app.onrender.com" o "https://app.onrender.com" (los enlaces van por HTTPS)."""
+    url = url.strip().rstrip("/")
+    return url if "://" in url else f"https://{url}"
 
 
 def _clave_jwt() -> str:
