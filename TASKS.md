@@ -1,0 +1,746 @@
+# TASKS.md — PerfilRápido
+
+> **Etapa SDD:** planificación de tareas e implementación  
+> **Propósito:** dividir el plan en tareas pequeñas, ordenadas y verificables.
+
+| Campo | Valor |
+|---|---|
+| Proyecto | PerfilRápido |
+| Versión | 1.2 |
+| Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
+| Fecha | 01-12-2026 |
+
+## 1. Objetivo
+
+Dividir `PLAN.md` 1.1 en tareas ordenadas y verificables para construir PerfilRápido: registro y postulación de candidatos, gestión de vacantes, análisis anonimizado con Claude y revisión humana por parte del reclutador, cumpliendo `CONSTITUTION.md` 1.2 y `PROJECT_SPEC.md` 1.2.
+
+Responsables por rol: Vicente Rios (tareas técnicas), Felipe Echeverri (privacidad, anonimización y sesgo) y Mariana López (revisión, aceptación y entrega).
+
+## 2. Reglas de ejecución
+
+1. Leer `CONSTITUTION.md`, `PROJECT_SPEC.md` y `PLAN.md`.
+2. Seguir el orden y las dependencias entre tareas.
+3. Implementar una tarea verificable a la vez.
+4. No agregar funcionalidades no especificadas.
+5. Ejecutar y registrar las pruebas disponibles.
+6. Marcar una tarea completa solo con evidencia.
+7. Usar solo datos ficticios en pruebas y ejemplos.
+8. Las tareas de **Tipo: Equipo** las resuelven personas, no la IA. Si la siguiente tarea pendiente depende de una tarea de equipo sin completar, la IA se detiene e informa qué falta.
+9. Crear o modificar solo los archivos indicados en **Archivos afectados**; si hace falta otro, explicarlo antes.
+
+**Prompt para implementar una tarea:**
+
+```markdown
+Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente la primera tarea de Tipo "Código" con estado "Pendiente" cuyas dependencias estén completadas. No avances a otra tarea. Al terminar, explica los archivos creados o modificados, relaciónalos con los requisitos, muestra la evidencia de las pruebas ejecutadas y actualiza el estado de la tarea en TASKS.md.
+```
+
+## 3. Estados
+
+- **Pendiente:** aún no iniciada.
+- **En progreso:** en desarrollo.
+- **Bloqueada:** no puede continuar.
+- **En revisión:** requiere validación.
+- **Completada:** cumple el criterio y tiene evidencia.
+
+## 4. Fase 1 — Preparación
+
+### T01 — Resolver decisiones pendientes y aprobar dependencias
+
+- **Tipo:** Equipo
+- **Objetivo:** cerrar lo que `PLAN.md` dejó sin definir antes de escribir código.
+- **Requisitos relacionados:** Constitución secciones 7 y 9; `PLAN.md` secciones 3 y 16
+- **Archivos afectados:** `PLAN.md`, `PROJECT_SPEC.md`, `CONSTITUTION.md`
+- **Dependencias:** Ninguna
+- **Responsable:** Vicente Rios (aprueba Mariana López)
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Aprobar las dependencias propuestas (pdfplumber, python-docx, python-magic, argon2-cffi, PyJWT, anthropic, httpx).
+- [ ] Definir el modelo de Claude, el proveedor de despliegue y el mecanismo de la tarea programada de borrado.
+- [x] Registrar la URL del repositorio: https://github.com/BananoDurisimo/perfilRapido (01-12-2026).
+- [ ] Aprobar `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.1 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
+
+**Criterio de finalización:** `PLAN.md` sin decisiones pendientes y documentos actualizados con su versión.
+
+**Evidencia:** commit `docs:` con los documentos actualizados.
+
+### T02 — Repositorio y estructura inicial
+
+- **Tipo:** Código
+- **Objetivo:** crear el repositorio con la estructura de `PLAN.md`.
+- **Requisitos relacionados:** RNF-04
+- **Archivos afectados:** `frontend/`, `backend/`, `.env.example`, `.gitignore`, `README.md`
+- **Dependencias:** T01
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear el repositorio con las ramas `main` y `develop` (Gitflow).
+- [ ] Crear el proyecto Next.js 15+ con TypeScript y Tailwind CSS, y el proyecto FastAPI con Python 3.12+.
+- [ ] Crear las carpetas por módulo y capa definidas en `PLAN.md`.
+- [ ] Crear `.env.example` sin valores reales.
+
+**Criterio de finalización:** frontend y backend arrancan en local sin errores.
+
+**Evidencia:** commit `chore:` y captura de ambos servicios en ejecución.
+
+### T03 — Calidad e integración continua
+
+- **Tipo:** Código
+- **Objetivo:** automatizar estilo y pruebas en cada Pull Request.
+- **Requisitos relacionados:** RNF-07; Constitución sección 8
+- **Archivos afectados:** `.github/workflows/ci.yml`, `frontend/eslint.config.mjs`, `frontend/.prettierrc`, `backend/pyproject.toml`
+- **Dependencias:** T02
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Configurar ESLint, Prettier y Ruff.
+- [ ] Configurar pytest, Vitest y React Testing Library con una prueba de ejemplo.
+- [ ] Crear el flujo de GitHub Actions: lint, pruebas y prueba de sesgo (vacía por ahora).
+- [ ] Proteger `main` y `develop` (2 y 1 aprobaciones, sin fusión con fallos).
+
+**Criterio de finalización:** un Pull Request de prueba ejecuta el flujo completo en verde.
+
+**Evidencia:** enlace a la ejecución de GitHub Actions.
+
+### T04 — Base de datos y migración inicial
+
+- **Tipo:** Código
+- **Objetivo:** crear el esquema de datos del `PROJECT_SPEC.md`.
+- **Requisitos relacionados:** RNF-06; `PROJECT_SPEC.md` sección 11
+- **Archivos afectados:** `backend/app/infrastructure/database/`, `backend/alembic/`
+- **Dependencias:** T02
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Configurar PostgreSQL 16+, SQLAlchemy 2 y Alembic.
+- [ ] Crear los modelos: Usuario, Rol, TokenCuenta, Candidato, Autorización, Vacante, Habilidad, HabilidadCandidato, RequisitoVacante, Postulación, Análisis y Auditoría, con los atributos de `PROJECT_SPEC.md` sección 11 (incluidos `requiere_revision`, `fecha_ultima_actividad` y `habilidades_detectadas`).
+- [ ] Agregar la restricción única de postulación por candidato y vacante.
+- [ ] Cargar los roles administrador, reclutador y candidato.
+
+**Criterio de finalización:** `alembic upgrade head` crea el esquema completo en una base vacía.
+
+**Evidencia:** salida de la migración y listado de tablas.
+
+### T05 — Formato único de errores y logs
+
+- **Tipo:** Código
+- **Objetivo:** responder todos los errores con código, mensaje e identificador de traza, sin datos personales.
+- **Requisitos relacionados:** `PROJECT_SPEC.md` sección 18; Constitución sección 3
+- **Archivos afectados:** `backend/app/interfaces/api/errors.py`, `backend/app/main.py`, `backend/tests/unit/`
+- **Dependencias:** T02
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear el manejador global de errores de FastAPI.
+- [ ] Configurar logs sin datos personales.
+- [ ] Probar un error controlado y uno inesperado.
+
+**Criterio de finalización:** ningún error expone trazas internas ni datos personales.
+
+**Evidencia:** prueba de pytest y ejemplo de respuesta de error.
+
+## 5. Fase 2 — Desarrollo del núcleo
+
+### T06 — Registro de candidatos, autorización y verificación de correo
+
+- **Tipo:** Código
+- **Objetivo:** permitir que el candidato cree su cuenta con autorización y la verifique por correo.
+- **Módulo:** Autenticación y usuarios
+- **Requisitos relacionados:** RF-01, RF-02, RNF-02
+- **Archivos afectados:** `backend/app/domain/users/`, `backend/app/application/users/`, `backend/app/infrastructure/email/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
+- **Dependencias:** T04, T05
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Implementar el caso de uso de registro con hash Argon2 y registro de fecha y versión de la política.
+- [ ] Generar tokens de un solo uso con vencimiento, guardados como hash.
+- [ ] Implementar el cliente de Brevo detrás de una interfaz de envío de correo.
+- [ ] Implementar verificación y reenvío del enlace.
+- [ ] Probar CP-01, CP-02 y CP-03.
+
+**Criterio de finalización:** sin aceptar la política no se crea la cuenta, y la cuenta solo se activa con el enlace válido.
+
+**Evidencia:** reporte de pytest con CP-01 a CP-03.
+
+### T07 — Inicio de sesión, JWT y límite de intentos
+
+- **Tipo:** Código
+- **Objetivo:** autenticar por rol con tokens seguros.
+- **Módulo:** Autenticación y usuarios
+- **Requisitos relacionados:** RF-03, RNF-02
+- **Archivos afectados:** `backend/app/application/users/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
+- **Dependencias:** T06
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Emitir token de acceso de 15 minutos y de renovación de 7 días con revocación.
+- [ ] Bloquear el ingreso de candidatos sin correo verificado.
+- [ ] Actualizar `fecha_ultima_actividad` del candidato al iniciar sesión.
+- [ ] Implementar el límite de intentos de inicio de sesión y registro.
+- [ ] Crear las dependencias de seguridad por rol y por propietario del recurso.
+- [ ] Probar CP-04.
+
+**Criterio de finalización:** cada rol ingresa solo a sus endpoints y un candidato no accede a recursos de otro.
+
+**Evidencia:** reporte de pytest con CP-04 y pruebas de acceso por rol.
+
+### T08 — Recuperación de contraseña
+
+- **Tipo:** Código
+- **Objetivo:** restablecer la contraseña por correo.
+- **Módulo:** Autenticación y usuarios
+- **Requisitos relacionados:** RF-04
+- **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
+- **Dependencias:** T06, T07
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Implementar solicitud y restablecimiento con enlace de un solo uso.
+- [ ] Responder igual exista o no el correo.
+- [ ] Aplicar el límite de intentos.
+- [ ] Probar CP-05.
+
+**Criterio de finalización:** la contraseña cambia con un enlace válido y el enlace no se puede reutilizar.
+
+**Evidencia:** reporte de pytest con CP-05.
+
+### T09 — Administración de usuarios y roles
+
+- **Tipo:** Código
+- **Objetivo:** permitir al administrador gestionar usuarios internos y cuentas.
+- **Módulo:** Autenticación y usuarios
+- **Requisitos relacionados:** RF-05
+- **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
+- **Dependencias:** T07
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear, modificar y desactivar administradores y reclutadores, y asignarles uno de los roles fijos.
+- [ ] Desactivar cuentas de candidatos.
+- [ ] Probar que solo el administrador accede a estos endpoints.
+
+**Criterio de finalización:** un administrador crea un reclutador que puede iniciar sesión con su rol.
+
+**Evidencia:** reporte de pytest.
+
+### T10 — Gestión y consulta de vacantes
+
+- **Tipo:** Código
+- **Objetivo:** crear, publicar y cerrar vacantes, y mostrar las publicadas a los candidatos.
+- **Módulo:** Vacantes
+- **Requisitos relacionados:** RF-06, RF-07
+- **Archivos afectados:** `backend/app/domain/vacancies/`, `backend/app/application/vacancies/`, `backend/app/interfaces/api/`
+- **Dependencias:** T07
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Implementar el CRUD de vacantes y requisitos con estados borrador, publicada y cerrada.
+- [ ] Implementar el listado y la búsqueda por palabra clave solo de vacantes publicadas.
+- [ ] Probar CP-06.
+
+**Criterio de finalización:** los candidatos solo ven vacantes publicadas.
+
+**Evidencia:** reporte de pytest con CP-06.
+
+### T11 — Carga y validación de hojas de vida
+
+- **Tipo:** Código
+- **Objetivo:** recibir la hoja de vida del candidato y rechazar archivos inválidos.
+- **Módulo:** Candidatos
+- **Requisitos relacionados:** RF-08
+- **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/infrastructure/documents/`, `backend/app/interfaces/api/`
+- **Dependencias:** T07
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Validar el tipo real del archivo (PDF o DOCX), no solo la extensión.
+- [ ] Rechazar archivos mayores a 5 MB.
+- [ ] Mantener el archivo solo en memoria temporal.
+- [ ] Probar CP-07.
+
+**Criterio de finalización:** archivos con formato no permitido, renombrados o mayores a 5 MB se rechazan con el mensaje correcto.
+
+**Evidencia:** reporte de pytest con CP-07.
+
+### T12 — Extracción de información y detección de texto oculto
+
+- **Tipo:** Código
+- **Objetivo:** estructurar la información profesional y eliminar el archivo original.
+- **Módulo:** Candidatos
+- **Requisitos relacionados:** RF-09, RN-11; Constitución 5.1, 5.2 y 6
+- **Archivos afectados:** `backend/app/infrastructure/documents/`, `backend/app/application/candidates/`, `backend/tests/`
+- **Dependencias:** T11, T14 (las reglas del anonimizador filtran el perfil antes de guardarlo)
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Extraer texto con pdfplumber y python-docx.
+- [ ] Estructurar formación, experiencia, certificaciones y habilidades.
+- [ ] Detectar texto oculto o en blanco, excluirlo y activar `requiere_revision`.
+- [ ] Eliminar los atributos protegidos con las reglas del anonimizador antes de guardar el perfil.
+- [ ] Eliminar el archivo original tras la extracción.
+- [ ] Probar CP-08 y CP-15 con hojas de vida ficticias.
+
+**Criterio de finalización:** la información queda estructurada sin atributos protegidos, el texto oculto se marca y ningún archivo original queda guardado.
+
+**Evidencia:** reporte de pytest con CP-08 y CP-15.
+
+### T13 — Gestión del perfil del candidato
+
+- **Tipo:** Código
+- **Objetivo:** permitir al candidato corregir su perfil y eliminar su cuenta.
+- **Módulo:** Candidatos
+- **Requisitos relacionados:** RF-10, RF-16
+- **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/interfaces/api/`
+- **Dependencias:** T12
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Implementar consulta y corrección de los datos extraídos (actualiza `fecha_ultima_actividad`).
+- [ ] Implementar la eliminación de la cuenta con borrado de todos los datos del candidato.
+- [ ] Probar CP-13.
+
+**Criterio de finalización:** al eliminar la cuenta no quedan datos del candidato, salvo el registro de auditoría.
+
+**Evidencia:** reporte de pytest con CP-13.
+
+### T14 — Anonimizador
+
+- **Tipo:** Código
+- **Objetivo:** eliminar datos de contacto y atributos protegidos antes de enviar el perfil a Claude.
+- **Módulo:** Análisis de perfiles
+- **Requisitos relacionados:** RF-13, RNF-06; Constitución 5.1 y 6
+- **Archivos afectados:** `backend/app/infrastructure/anonymization/`, `backend/tests/fixtures/`, `backend/tests/unit/`
+- **Dependencias:** T03 (trabaja sobre texto con datos ficticios; debe completarse antes de T12)
+- **Responsable:** Felipe Echeverri
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Definir las reglas y expresiones regulares para contacto y cada atributo protegido de la Constitución.
+- [ ] Crear un conjunto de hojas de vida ficticias con esos datos.
+- [ ] Implementar el anonimizador.
+- [ ] Probar CP-11.
+
+**Criterio de finalización:** ningún dato de contacto ni atributo protegido del conjunto de prueba aparece en el texto anonimizado.
+
+**Evidencia:** reporte de pytest con CP-11.
+
+### T15 — Postulaciones
+
+- **Tipo:** Código
+- **Objetivo:** registrar postulaciones y gestionar su estado.
+- **Módulo:** Postulaciones
+- **Requisitos relacionados:** RF-11, RF-12, RF-15
+- **Archivos afectados:** `backend/app/domain/job_applications/`, `backend/app/application/job_applications/`, `backend/app/interfaces/api/`
+- **Dependencias:** T10, T12
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Validar hoja de vida procesada, vacante publicada y postulación única.
+- [ ] Actualizar `fecha_ultima_actividad` del candidato al postularse.
+- [ ] Listar las postulaciones del candidato sin análisis.
+- [ ] Permitir solo al reclutador cambiar el estado.
+- [ ] Probar CP-09, CP-10 y CP-12.
+
+**Criterio de finalización:** no hay postulaciones duplicadas y solo el reclutador cambia estados.
+
+**Evidencia:** reporte de pytest con CP-09, CP-10 y CP-12.
+
+### T16 — Cliente de Claude y análisis de la postulación
+
+- **Tipo:** Código
+- **Objetivo:** analizar el perfil anonimizado frente a la vacante y clasificar la coincidencia.
+- **Módulo:** Análisis de perfiles
+- **Requisitos relacionados:** RF-13, RF-14
+- **Archivos afectados:** `backend/app/infrastructure/ai/`, `backend/app/application/analysis/`, `backend/app/domain/analysis/`
+- **Dependencias:** T14, T15
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Implementar el cliente de Claude detrás de una interfaz.
+- [ ] Enviar el perfil anonimizado delimitado como datos y pedir la respuesta en JSON.
+- [ ] Validar la respuesta con Pydantic y guardar nivel, resumen, habilidades detectadas y explicación.
+- [ ] Probar con Claude simulado, incluida una respuesta con formato inválido.
+
+**Criterio de finalización:** con Claude simulado se guarda un análisis válido, y una respuesta inválida deja el análisis con error.
+
+**Evidencia:** reporte de pytest.
+
+### T17 — Ejecución del análisis en segundo plano
+
+- **Tipo:** Código
+- **Objetivo:** ejecutar el análisis sin bloquear la API y permitir reintentos.
+- **Módulo:** Análisis de perfiles
+- **Requisitos relacionados:** RF-15, RNF-01
+- **Archivos afectados:** `backend/app/application/analysis/`, `backend/app/interfaces/api/`
+- **Dependencias:** T16
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Programar el análisis con BackgroundTasks al crear una postulación.
+- [ ] Manejar los estados pendiente, en procesamiento, completado y con error.
+- [ ] Implementar el reintento de análisis con error o pendientes.
+- [ ] Probar que la respuesta de la postulación no espera al análisis y llega en menos de 2 segundos (CP-16).
+
+**Criterio de finalización:** cada postulación termina con un análisis completado o con error reintentable, sin bloquear la API.
+
+**Evidencia:** reporte de pytest de integración.
+
+### T18 — Auditoría y borrado por inactividad
+
+- **Tipo:** Código
+- **Objetivo:** registrar operaciones sobre datos de candidatos y borrar cuentas inactivas.
+- **Módulo:** Auditoría
+- **Requisitos relacionados:** RF-16, RF-17, RNF-06
+- **Archivos afectados:** `backend/app/application/audit/`, `backend/app/infrastructure/database/`, `backend/app/interfaces/api/`
+- **Dependencias:** T13, T15, T01 (mecanismo de la tarea programada)
+- **Responsable:** Felipe Echeverri
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Registrar consultas, creaciones, modificaciones y eliminaciones.
+- [ ] Implementar el borrado de candidatos con `fecha_ultima_actividad` mayor a 12 meses y su registro.
+- [ ] Probar CP-14.
+
+**Criterio de finalización:** cada operación sobre datos de candidatos genera su registro de auditoría.
+
+**Evidencia:** reporte de pytest con CP-14.
+
+## 6. Fase 3 — Interfaz e integración
+
+### T19 — Base del frontend y sesión segura
+
+- **Tipo:** Código
+- **Objetivo:** conectar Next.js con la API sin exponer los tokens al navegador.
+- **Requisitos relacionados:** RNF-02, RNF-04
+- **Archivos afectados:** `frontend/src/app/api/`, `frontend/src/lib/`, `frontend/src/app/layout.tsx`, `frontend/src/middleware.ts`
+- **Dependencias:** T07
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear los route handlers que guardan el JWT en cookies `httpOnly`, `Secure` y `SameSite=Strict`.
+- [ ] Crear el cliente de la API y los esquemas Zod compartidos.
+- [ ] Crear los layouts y la protección de rutas por rol.
+
+**Criterio de finalización:** el token no es accesible desde JavaScript del navegador y cada rol solo abre sus rutas.
+
+**Evidencia:** prueba de Vitest y revisión de cookies en el navegador.
+
+### T20 — Pantallas de acceso
+
+- **Tipo:** Código
+- **Objetivo:** implementar inicio de sesión, registro, verificación y recuperación.
+- **Requisitos relacionados:** RF-01 a RF-04
+- **Archivos afectados:** `frontend/src/app/(auth)/`, `frontend/src/features/auth/`
+- **Dependencias:** T06, T08, T19
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear los formularios con validación Zod y la casilla de la política con enlace.
+- [ ] Mostrar errores comprensibles según `PROJECT_SPEC.md` sección 18.
+- [ ] Probar el recorrido con React Testing Library.
+
+**Criterio de finalización:** un candidato se registra, verifica y entra desde la interfaz.
+
+**Evidencia:** pruebas de componentes y captura del recorrido.
+
+### T21 — Portal del candidato: vacantes y postulación
+
+- **Tipo:** Código
+- **Objetivo:** permitir al candidato buscar vacantes publicadas y postularse.
+- **Requisitos relacionados:** RF-07, RF-11
+- **Archivos afectados:** `frontend/src/app/(candidate)/vacantes/`, `frontend/src/features/vacancies/`, `frontend/src/features/job-applications/`
+- **Dependencias:** T10, T15, T19
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear el buscador por palabra clave y el listado de vacantes publicadas.
+- [ ] Crear el detalle de la vacante con botón de postulación.
+- [ ] Mostrar los errores de postulación duplicada, sin hoja de vida o vacante no disponible.
+
+**Criterio de finalización:** el candidato encuentra una vacante publicada y se postula desde la interfaz.
+
+**Evidencia:** pruebas de componentes y capturas.
+
+### T22 — Portal del candidato: mi perfil y mis postulaciones
+
+- **Tipo:** Código
+- **Objetivo:** permitir al candidato gestionar su hoja de vida y ver el estado de sus postulaciones.
+- **Requisitos relacionados:** RF-08, RF-10, RF-12
+- **Archivos afectados:** `frontend/src/app/(candidate)/perfil/`, `frontend/src/app/(candidate)/postulaciones/`, `frontend/src/features/candidates/`, `frontend/src/features/job-applications/`
+- **Dependencias:** T13, T15, T19
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear la carga de hoja de vida con aviso de formato y tamaño.
+- [ ] Crear la edición de los datos extraídos y la eliminación de la cuenta.
+- [ ] Mostrar las postulaciones con vacante, fecha y estado, sin análisis.
+
+**Criterio de finalización:** el candidato gestiona su perfil y ve sus postulaciones sin acceso al análisis.
+
+**Evidencia:** pruebas de componentes y capturas.
+
+### T23 — Panel del reclutador: dashboard y vacantes
+
+- **Tipo:** Código
+- **Objetivo:** permitir al reclutador gestionar sus vacantes.
+- **Requisitos relacionados:** RF-06
+- **Archivos afectados:** `frontend/src/app/(recruiter)/`, `frontend/src/features/vacancies/`
+- **Dependencias:** T10, T19
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear el dashboard con resumen de vacantes, postulaciones y análisis.
+- [ ] Crear el formulario de vacante con requisitos y las acciones de publicar y cerrar.
+
+**Criterio de finalización:** el reclutador crea y publica una vacante desde la interfaz.
+
+**Evidencia:** pruebas de componentes y capturas.
+
+### T24 — Panel del reclutador: postulaciones y análisis
+
+- **Tipo:** Código
+- **Objetivo:** permitir al reclutador revisar postulaciones y decidir.
+- **Requisitos relacionados:** RF-14, RF-15
+- **Archivos afectados:** `frontend/src/app/(recruiter)/postulaciones/`, `frontend/src/features/job-applications/`, `frontend/src/features/analysis/`
+- **Dependencias:** T17, T23
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Listar postulaciones por vacante con filtros por estado y nivel de coincidencia.
+- [ ] Mostrar resumen, habilidades, nivel, explicación y marca de revisión.
+- [ ] Permitir el cambio manual de estado y el reintento de análisis con error.
+
+**Criterio de finalización:** el reclutador revisa una postulación y cambia su estado sin acciones automáticas.
+
+**Evidencia:** pruebas de componentes y capturas.
+
+### T25 — Panel del administrador
+
+- **Tipo:** Código
+- **Objetivo:** implementar usuarios, roles y auditoría.
+- **Requisitos relacionados:** RF-05, RF-17
+- **Archivos afectados:** `frontend/src/app/(admin)/`, `frontend/src/features/users/`, `frontend/src/features/audit/`
+- **Dependencias:** T09, T18, T19
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear la gestión de usuarios internos y el estado de las cuentas.
+- [ ] Crear la consulta de auditoría.
+
+**Criterio de finalización:** el administrador gestiona usuarios y consulta la auditoría.
+
+**Evidencia:** pruebas de componentes y capturas.
+
+### T26 — Integración de extremo a extremo
+
+- **Tipo:** Código
+- **Objetivo:** verificar los flujos críticos completos.
+- **Requisitos relacionados:** Constitución sección 3 (flujos críticos)
+- **Archivos afectados:** `frontend/e2e/`, `frontend/playwright.config.ts`
+- **Dependencias:** T20, T21, T22, T23, T24, T25
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Automatizar con Playwright: registro, inicio de sesión, carga de hoja de vida, postulación y análisis.
+- [ ] Verificar entradas y salidas entre frontend, API, Claude simulado y Brevo simulado.
+- [ ] Registrar los defectos en la sección 9.
+
+**Criterio de finalización:** los flujos críticos pasan en Playwright.
+
+**Evidencia:** reporte de Playwright.
+
+## 7. Fase 4 — Pruebas
+
+### T27 — Prueba de sesgo y revisión de privacidad
+
+- **Tipo:** Código
+- **Objetivo:** demostrar que el análisis no depende de atributos protegidos.
+- **Requisitos relacionados:** RNF-06; Constitución 5.1; CA-12
+- **Archivos afectados:** `backend/tests/bias/`, `backend/tests/fixtures/`, `.github/workflows/ci.yml`
+- **Dependencias:** T14, T16
+- **Responsable:** Felipe Echeverri
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Crear pares de perfiles ficticios que solo cambian en un atributo protegido.
+- [ ] Verificar que generan exactamente el mismo texto anonimizado enviado a Claude.
+- [ ] Activar la prueba en GitHub Actions.
+- [ ] Revisar que logs, errores y respuestas no expongan datos personales.
+
+**Criterio de finalización:** la prueba de sesgo pasa en cada Pull Request.
+
+**Evidencia:** ejecución de GitHub Actions con la prueba de sesgo.
+
+### T28 — Ejecutar pruebas y verificar criterios de aceptación
+
+- **Tipo:** Código
+- **Objetivo:** validar los criterios de aceptación del `PROJECT_SPEC.md`.
+- **Requisitos relacionados:** CA-01 a CA-13, RNF-01, RNF-07
+- **Archivos afectados:** `docs/matriz-pruebas.md`, pruebas en `backend/tests/` y `frontend/` según los defectos encontrados
+- **Dependencias:** T26, T27
+- **Responsable:** Vicente Rios (valida Mariana López)
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Ejecutar CP-01 a CP-16 y los casos de error.
+- [ ] Medir la cobertura de los casos de uso (mínimo 70 %).
+- [ ] Registrar resultados y comparar con los criterios de aceptación.
+- [ ] Corregir defectos prioritarios y repetir las pruebas afectadas.
+
+**Criterio de finalización:** todos los criterios de aceptación verificados con evidencia y cobertura mínima del 70 %.
+
+**Evidencia:** `docs/matriz-pruebas.md` y reporte de cobertura.
+
+## 8. Fase 5 — Documentación y entrega
+
+### T29 — Documentación
+
+- **Tipo:** Código
+- **Objetivo:** dejar el proyecto instalable y comprensible para otro integrante.
+- **Requisitos relacionados:** Constitución sección 3 (documentación)
+- **Archivos afectados:** `README.md`, `backend/app/*/README.md`, `frontend/src/features/*/README.md`
+- **Dependencias:** T28
+- **Responsable:** Vicente Rios
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Completar `README.md` y el README de cada módulo.
+- [ ] Documentar instalación, variables de entorno y ejecución.
+- [ ] Verificar la documentación OpenAPI.
+- [ ] Registrar limitaciones y errores conocidos.
+
+**Criterio de finalización:** una persona del equipo instala y ejecuta el proyecto solo con el `README.md`.
+
+**Evidencia:** commit `docs:` y captura de OpenAPI en `/docs`.
+
+### T30 — Entrega final
+
+- **Tipo:** Equipo
+- **Objetivo:** aprobar y entregar la versión final.
+- **Requisitos relacionados:** `PROJECT_SPEC.md` secciones 19 y 24
+- **Archivos afectados:** `TASKS.md` (cierre)
+- **Dependencias:** T29
+- **Responsable:** Mariana López
+- **Estado:** Pendiente
+
+**Actividades:**
+
+- [ ] Revisar todos los criterios de aceptación.
+- [ ] Comprobar las restricciones de la Constitución.
+- [ ] Fusionar a `main` con 2 aprobaciones.
+- [ ] Preparar la demostración.
+- [ ] Entregar evidencias.
+
+**Criterio de finalización:** versión fusionada en `main` y demostración aprobada por el Product Owner.
+
+**Evidencia:** Pull Request a `main` aprobado y acta o grabación de la demostración.
+
+## 9. Registro de errores
+
+| ID | Error | Tarea relacionada | Estado |
+|---|---|---|---|
+| — | Sin errores registrados | — | — |
+
+## 10. Resumen de avance
+
+| Tarea | Responsable | Estado | Evidencia |
+|---|---|---|---|
+| T01 | Vicente Rios | Pendiente | — |
+| T02 | Vicente Rios | Pendiente | — |
+| T03 | Vicente Rios | Pendiente | — |
+| T04 | Vicente Rios | Pendiente | — |
+| T05 | Vicente Rios | Pendiente | — |
+| T06 | Vicente Rios | Pendiente | — |
+| T07 | Vicente Rios | Pendiente | — |
+| T08 | Vicente Rios | Pendiente | — |
+| T09 | Vicente Rios | Pendiente | — |
+| T10 | Vicente Rios | Pendiente | — |
+| T11 | Vicente Rios | Pendiente | — |
+| T12 | Vicente Rios | Pendiente | — |
+| T13 | Vicente Rios | Pendiente | — |
+| T14 | Felipe Echeverri | Pendiente | — |
+| T15 | Vicente Rios | Pendiente | — |
+| T16 | Vicente Rios | Pendiente | — |
+| T17 | Vicente Rios | Pendiente | — |
+| T18 | Felipe Echeverri | Pendiente | — |
+| T19 | Vicente Rios | Pendiente | — |
+| T20 | Vicente Rios | Pendiente | — |
+| T21 | Vicente Rios | Pendiente | — |
+| T22 | Vicente Rios | Pendiente | — |
+| T23 | Vicente Rios | Pendiente | — |
+| T24 | Vicente Rios | Pendiente | — |
+| T25 | Vicente Rios | Pendiente | — |
+| T26 | Vicente Rios | Pendiente | — |
+| T27 | Felipe Echeverri | Pendiente | — |
+| T28 | Vicente Rios | Pendiente | — |
+| T29 | Vicente Rios | Pendiente | — |
+| T30 | Mariana López | Pendiente | — |
+
+## 11. Checklist final
+
+- [ ] Tareas obligatorias terminadas y comprobadas.
+- [ ] Requisitos implementados.
+- [ ] Restricciones respetadas.
+- [ ] Pruebas documentadas.
+- [ ] Errores críticos resueltos.
+- [ ] Código y documentación entregados.
+
+## 12. Cierre
+
+- **Estado del proyecto:** Pendiente
+- **Tareas completadas:** 0 de 30
+- **Pruebas ejecutadas:** 0
+- **Errores pendientes:** 0
+- **Observaciones:** la implementación no debe iniciar hasta completar T01 (dependencias, modelo de Claude, despliegue, tarea de borrado y aprobación de los documentos). La URL del repositorio ya está registrada.
