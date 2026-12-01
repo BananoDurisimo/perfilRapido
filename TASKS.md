@@ -538,17 +538,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(candidate)/vacantes/`, `frontend/src/features/vacancies/`, `frontend/src/features/job-applications/`
 - **Dependencias:** T10, T15, T19
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear el buscador por palabra clave y el listado de vacantes publicadas.
-- [ ] Crear el detalle de la vacante con botón de postulación.
-- [ ] Mostrar los errores de postulación duplicada, sin hoja de vida o vacante no disponible.
+- [x] Crear el buscador por palabra clave y el listado de vacantes publicadas.
+- [x] Crear el detalle de la vacante con botón de postulación.
+- [x] Mostrar los errores de postulación duplicada, sin hoja de vida o vacante no disponible.
 
 **Criterio de finalización:** el candidato encuentra una vacante publicada y se postula desde la interfaz.
 
 **Evidencia:** pruebas de componentes y capturas.
+
+**Avance (01-12-2026):** `/vacantes` (`BuscadorVacantes`): listado de vacantes publicadas y búsqueda por palabra clave. `/vacantes/[id]` (`DetalleVacante`): cargo, descripción, formación, experiencia y habilidades requeridas, con el botón `BotonPostulacion`. Errores de postulación duplicada (con enlace a mis postulaciones), sin hoja de vida (con enlace a cargarla) y vacante no disponible. Pruebas: `src/features/vacancies/vacantes-candidato.test.tsx` (5: listado, búsqueda, postulación, CP-09, sin hoja de vida y vacante cerrada). Ajuste en `Encabezado.tsx`: la lectura de la ruta actual va dentro de `Suspense` (requisito de Cache Components en rutas dinámicas) y se marca como activo el enlace más específico.
 
 ### T22 — Portal del candidato: mi perfil y mis postulaciones
 

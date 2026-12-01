@@ -4,14 +4,43 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { cerrarSesion } from "@/lib/api";
 
 export type EnlaceNavegacion = { href: string; texto: string };
 
+function Enlaces({ enlaces, ruta }: { enlaces: EnlaceNavegacion[]; ruta: string | null }) {
+  // El enlace más específico que coincide con la ruta es el activo.
+  const activo = enlaces
+    .filter((e) => ruta === e.href || (ruta?.startsWith(`${e.href}/`) ?? false))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  return (
+    <>
+      {enlaces.map((enlace) => (
+        <Link
+          key={enlace.href}
+          href={enlace.href}
+          aria-current={enlace.href === activo ? "page" : undefined}
+          className={
+            enlace.href === activo
+              ? "font-medium text-indigo-700 underline underline-offset-4"
+              : "text-slate-700 hover:text-indigo-700"
+          }
+        >
+          {enlace.texto}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+/** Lee la URL dentro de Suspense (requisito de Cache Components en rutas dinámicas). */
+function EnlacesConRutaActual({ enlaces }: { enlaces: EnlaceNavegacion[] }) {
+  return <Enlaces enlaces={enlaces} ruta={usePathname()} />;
+}
+
 export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: EnlaceNavegacion[] }) {
-  const ruta = usePathname();
   const router = useRouter();
   const [saliendo, setSaliendo] = useState(false);
 
@@ -30,23 +59,9 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
         </Link>
         <span className="text-sm text-slate-500">{titulo}</span>
         <nav aria-label="Navegación principal" className="flex flex-1 flex-wrap gap-4">
-          {enlaces.map((enlace) => {
-            const activo = ruta === enlace.href || ruta.startsWith(`${enlace.href}/`);
-            return (
-              <Link
-                key={enlace.href}
-                href={enlace.href}
-                aria-current={activo ? "page" : undefined}
-                className={
-                  activo
-                    ? "font-medium text-indigo-700 underline underline-offset-4"
-                    : "text-slate-700 hover:text-indigo-700"
-                }
-              >
-                {enlace.texto}
-              </Link>
-            );
-          })}
+          <Suspense fallback={<Enlaces enlaces={enlaces} ruta={null} />}>
+            <EnlacesConRutaActual enlaces={enlaces} />
+          </Suspense>
         </nav>
         <button
           type="button"
