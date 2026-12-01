@@ -65,7 +65,10 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
 
   // Sin verificar no puede ingresar (CP-03).
   await iniciarSesion(candidata, correoCandidato, CONTRASENA);
-  await expect(candidata.getByRole("alert")).toContainText("verificar su correo");
+  // Next.js agrega su propio role="alert" (anunciador de rutas): se filtra por texto.
+  await expect(
+    candidata.getByRole("alert").filter({ hasText: "verificar su correo" }),
+  ).toBeVisible();
 
   const enlace = new URL(await enlaceDeVerificacion(correoCandidato));
   await candidata.goto(enlace.pathname + enlace.search);
@@ -100,7 +103,8 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   // Una segunda postulación se rechaza (CP-09).
   await candidata.reload();
   await candidata.getByRole("button", { name: "Postularme" }).click();
-  await expect(candidata.getByRole("alert")).toContainText("Ya te postulaste");
+  // Next.js agrega su propio role="alert" (anunciador de rutas): se filtra por texto.
+  await expect(candidata.getByRole("alert").filter({ hasText: "Ya te postulaste" })).toBeVisible();
 
   // La candidata ve su postulación sin análisis (RF-12) y no entra al panel del reclutador.
   await candidata.goto("/postulaciones");
