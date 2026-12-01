@@ -22,6 +22,7 @@ from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.analysis.ports import ProveedorIA
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.ai.claude import ClienteClaude, ProveedorNoConfigurado
+from app.infrastructure.ai.simulado import ProveedorSimulado
 from app.infrastructure.anonymization.anonimizador import Anonimizador
 from app.infrastructure.database.repositorio_analisis import RepositorioAnalisisSQL
 from app.infrastructure.database.repositorio_auditoria import (
@@ -37,6 +38,7 @@ from app.infrastructure.database.repositorio_vacantes import RepositorioVacantes
 from app.infrastructure.database.session import obtener_sesion
 from app.infrastructure.documents.extractor import ExtractorDocumentos
 from app.infrastructure.documents.tipo_archivo import DetectorFiletype
+from app.infrastructure.email.archivo import EnviadorArchivo
 from app.infrastructure.email.brevo import EnviadorBrevo
 from app.infrastructure.email.consola import EnviadorConsola
 from app.infrastructure.reloj import RelojSistema
@@ -55,6 +57,8 @@ def obtener_configuracion() -> Configuracion:
 @lru_cache(maxsize=1)
 def obtener_enviador_correo() -> EnviadorCorreo:
     config = obtener_configuracion()
+    if config.correo_simulado_archivo:
+        return EnviadorArchivo(config.correo_simulado_archivo)
     if config.brevo_api_key:
         return EnviadorBrevo(config.brevo_api_key, config.brevo_remitente)
     return EnviadorConsola()
@@ -217,6 +221,8 @@ def obtener_servicio_postulaciones(
 @lru_cache(maxsize=1)
 def obtener_proveedor_ia() -> ProveedorIA:
     config = obtener_configuracion()
+    if config.proveedor_ia == "simulado":
+        return ProveedorSimulado()
     if not config.anthropic_api_key:
         return ProveedorNoConfigurado()
     return ClienteClaude(config.anthropic_api_key, config.modelo_claude)
