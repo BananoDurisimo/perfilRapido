@@ -560,17 +560,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(candidate)/perfil/`, `frontend/src/app/(candidate)/postulaciones/`, `frontend/src/features/candidates/`, `frontend/src/features/job-applications/`
 - **Dependencias:** T13, T15, T19
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear la carga de hoja de vida con aviso de formato y tamaño.
-- [ ] Crear la edición de los datos extraídos y la eliminación de la cuenta.
-- [ ] Mostrar las postulaciones con vacante, fecha y estado, sin análisis.
+- [x] Crear la carga de hoja de vida con aviso de formato y tamaño.
+- [x] Crear la edición de los datos extraídos y la eliminación de la cuenta.
+- [x] Mostrar las postulaciones con vacante, fecha y estado, sin análisis.
 
 **Criterio de finalización:** el candidato gestiona su perfil y ve sus postulaciones sin acceso al análisis.
 
 **Evidencia:** pruebas de componentes y capturas.
+
+**Avance (01-12-2026):** `/perfil` (`MiPerfil`): carga de hoja de vida con aviso de formato (PDF o DOCX) y tamaño (5 MB) validados antes de enviar, envío binario con el nombre en `X-Nombre-Archivo` (T11); edición de teléfono, formación, experiencia, certificaciones y habilidades; aviso cuando el perfil quedó marcado para revisión; eliminación de la cuenta con contraseña y casilla de confirmación, que luego cierra la sesión. `/postulaciones` (`MisPostulaciones`): vacante, fecha y estado, sin análisis ni nivel de coincidencia. Pruebas: `src/features/candidates/perfil-candidato.test.tsx` (6: CP-07 en la interfaz, envío del archivo, edición, eliminación con confirmación y RF-12 sin análisis).
 
 ### T23 — Panel del reclutador: dashboard y vacantes
 
