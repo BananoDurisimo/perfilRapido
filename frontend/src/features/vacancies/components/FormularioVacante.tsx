@@ -3,25 +3,16 @@
 /**
  * Formulario de vacante con requisitos (T23: RF-06). Sirve para crear y para modificar.
  *
- * Los campos de habilidad no son controlados: sus valores se leen con FormData al
- * guardar. Así no se pierde lo que se escribe antes de que la página termine de
- * hidratarse (defecto E-06).
+ * Los campos de habilidad no son controlados y se leen con FormData al guardar.
  */
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { AreaTexto, Aviso, Boton, Campo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaVacante, type Vacante } from "@/lib/esquemas";
 
 type Requisito = { clave: number; habilidad: string; nivel: string };
-
-let siguienteClave = 0;
-const nuevoRequisito = (habilidad = "", nivel = ""): Requisito => ({
-  clave: siguienteClave++,
-  habilidad,
-  nivel,
-});
 
 export function FormularioVacante({
   vacante,
@@ -30,11 +21,18 @@ export function FormularioVacante({
   vacante?: Vacante;
   onGuardada: (vacante: Vacante) => void;
 }) {
+  // Claves deterministas (0, 1, 2…): el servidor y el navegador generan los mismos
+  // nombres de campo al hidratar la página prerenderizada (defecto E-06).
   const [requisitos, setRequisitos] = useState<Requisito[]>(() =>
     vacante?.requisitos.length
-      ? vacante.requisitos.map((r) => nuevoRequisito(r.habilidad, r.nivel ?? ""))
-      : [nuevoRequisito()],
+      ? vacante.requisitos.map((r, i) => ({
+          clave: i,
+          habilidad: r.habilidad,
+          nivel: r.nivel ?? "",
+        }))
+      : [{ clave: 0, habilidad: "", nivel: "" }],
   );
+  const siguienteClave = useRef(Math.max(vacante?.requisitos.length ?? 0, 1));
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -140,7 +138,12 @@ export function FormularioVacante({
           type="button"
           variante="secundario"
           className="self-start"
-          onClick={() => setRequisitos((r) => [...r, nuevoRequisito()])}
+          onClick={() =>
+            setRequisitos((r) => [
+              ...r,
+              { clave: siguienteClave.current++, habilidad: "", nivel: "" },
+            ])
+          }
         >
           Agregar habilidad
         </Boton>
