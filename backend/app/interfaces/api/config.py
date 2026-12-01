@@ -20,6 +20,9 @@ class Configuracion:
     # Proveedor de IA (Anthropic). Sin clave, los análisis quedan con error reintentable.
     anthropic_api_key: str = ""
     modelo_claude: str = "claude-opus-5-5"
+    # Solo pruebas de extremo a extremo (T26): IA y correo simulados.
+    proveedor_ia: str = "claude"
+    correo_simulado_archivo: str = ""
 
 
 def leer_configuracion() -> Configuracion:
@@ -30,6 +33,8 @@ def leer_configuracion() -> Configuracion:
         jwt_secret=_clave_jwt(),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
         modelo_claude=os.environ.get("MODELO_CLAUDE", "").strip() or "claude-opus-5-5",
+        proveedor_ia=os.environ.get("PROVEEDOR_IA", "claude").strip().lower(),
+        correo_simulado_archivo=os.environ.get("CORREO_SIMULADO_ARCHIVO", "").strip(),
     )
 
 
