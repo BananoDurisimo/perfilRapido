@@ -397,19 +397,21 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/job_applications/`, `backend/app/application/job_applications/`, `backend/app/interfaces/api/`
 - **Dependencias:** T10, T12
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Validar hoja de vida procesada, vacante publicada y postulación única.
-- [ ] Actualizar `fecha_ultima_actividad` del candidato al postularse.
-- [ ] Listar las postulaciones del candidato sin análisis.
-- [ ] Permitir solo al reclutador cambiar el estado.
-- [ ] Probar CP-09, CP-10 y CP-12.
+- [x] Validar hoja de vida procesada, vacante publicada y postulación única.
+- [x] Actualizar `fecha_ultima_actividad` del candidato al postularse.
+- [x] Listar las postulaciones del candidato sin análisis.
+- [x] Permitir solo al reclutador cambiar el estado.
+- [x] Probar CP-09, CP-10 y CP-12.
 
 **Criterio de finalización:** no hay postulaciones duplicadas y solo el reclutador cambia estados.
 
 **Evidencia:** reporte de pytest con CP-09, CP-10 y CP-12.
+
+**Avance (01-12-2026):** módulo de postulaciones (`app/domain/job_applications/`, `app/application/job_applications/postulaciones.py`, `repositorio_postulaciones.py`). Candidato: `POST /candidato/postulaciones` (exige hoja de vida procesada y vacante publicada; postulación única también ante peticiones simultáneas; actualiza `fecha_ultima_actividad`), `GET /candidato/postulaciones` y `GET /candidato/postulaciones/{id}` (vacante, fecha y estado, sin análisis; una ajena responde 403). Reclutador: `GET /reclutador/vacantes/{id}/postulaciones?estado=` y `PUT /reclutador/postulaciones/{id}/estado`, solo sobre sus vacantes; un candidato recibe 403. La creación, la consulta del reclutador y cada cambio de estado quedan en auditoría. Pruebas: `tests/unit/test_postulaciones.py` (7) y `tests/integration/test_api_postulaciones.py` (CP-09, CP-10, CP-12, sin hoja de vida, listado, filtro y auditoría). El estado de la postulación pasa de `models.py` al dominio.
 
 ### T16 — Cliente de Claude y análisis de la postulación
 

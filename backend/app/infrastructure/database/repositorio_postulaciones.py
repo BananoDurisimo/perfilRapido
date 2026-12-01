@@ -1,0 +1,93 @@
+"""Repositorio de postulaciones con SQLAlchemy (T15)."""
+
+from datetime import datetime
+
+from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.domain.job_applications.entities import (
+    EstadoPostulacion,
+    Postulacion,
+    PostulacionDelCandidato,
+    PostulacionParaReclutador,
+)
+from app.domain.job_applications.errors import PostulacionDuplicada
+from app.infrastructure.database import models
+
+
+def _a_entidad(fila: models.Postulacion) -> Postulacion:
+    return Postulacion(fila.id, fila.candidato_id, fila.vacante_id, fila.estado, fila.fecha)
+
+
+class RepositorioPostulacionesSQL:
+    def __init__(self, sesion: Session) -> None:
+        self._sesion = sesion
+
+    def crear(self, candidato_id: int, vacante_id: int) -> Postulacion:
+        fila = models.Postulacion(
+            candidato_id=candidato_id, vacante_id=vacante_id, estado=EstadoPostulacion.RECIBIDA
+        )
+        self._sesion.add(fila)
+        try:
+            self._sesion.flush()
+        except IntegrityError as exc:
+            # La restricción única también cubre dos postulaciones simultáneas (CP-09).
+            self._sesion.rollback()
+            raise PostulacionDuplicada() from exc
+        self._sesion.refresh(fila)
+        return _a_entidad(fila)
+
+    def obtener(self, postulacion_id: int) -> Postulacion | None:
+        fila = self._sesion.get(models.Postulacion, postulacion_id)
+        if fila is not None:
+            self._sesion.refresh(fila)
+        return _a_entidad(fila) if fila else None
+
+    def listar_del_candidato(self, candidato_id: int) -> list[PostulacionDelCandidato]:
+        filas = self._sesion.execute(
+            select(models.Postulacion, models.Vacante.cargo)
+            .join(models.Vacante, models.Vacante.id == models.Postulacion.vacante_id)
+            .where(models.Postulacion.candidato_id == candidato_id)
+            .order_by(models.Postulacion.fecha.desc(), models.Postulacion.id.desc())
+        ).all()
+        return [
+            PostulacionDelCandidato(p.id, p.vacante_id, cargo, p.estado, p.fecha)
+            for p, cargo in filas
+        ]
+
+    def listar_de_vacante(
+        self, vacante_id: int, estado: EstadoPostulacion | None = None
+    ) -> list[PostulacionParaReclutador]:
+        consulta = (
+            select(models.Postulacion, models.Usuario.nombre, models.Candidato.requiere_revision)
+            .join(models.Candidato, models.Candidato.id == models.Postulacion.candidato_id)
+            .join(models.Usuario, models.Usuario.id == models.Candidato.usuario_id)
+            .where(models.Postulacion.vacante_id == vacante_id)
+            .order_by(models.Postulacion.fecha.asc(), models.Postulacion.id.asc())
+        )
+        if estado is not None:
+            consulta = consulta.where(models.Postulacion.estado == estado)
+        return [
+            PostulacionParaReclutador(
+                p.id, p.vacante_id, p.candidato_id, nombre, p.estado, p.fecha, revision
+            )
+            for p, nombre, revision in self._sesion.execute(consulta).all()
+        ]
+
+    def cambiar_estado(self, postulacion_id: int, estado: EstadoPostulacion) -> None:
+        self._sesion.execute(
+            update(models.Postulacion)
+            .where(models.Postulacion.id == postulacion_id)
+            .values(estado=estado)
+        )
+
+    def registrar_actividad(self, candidato_id: int, momento: datetime) -> None:
+        self._sesion.execute(
+            update(models.Candidato)
+            .where(models.Candidato.id == candidato_id)
+            .values(fecha_ultima_actividad=momento)
+        )
+
+    def confirmar(self) -> None:
+        self._sesion.commit()

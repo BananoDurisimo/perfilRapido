@@ -1,0 +1,137 @@
+"""Postulaciones contra PostgreSQL (T15: CP-09, CP-10 y CP-12)."""
+
+from urllib.parse import quote
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import text
+
+from tests.fixtures.documentos import crear_pdf
+from tests.integration.conftest import requiere_base
+
+pytestmark = requiere_base
+
+
+def _correo(prefijo: str) -> str:
+    return f"{prefijo}-{uuid4().hex[:8]}@ejemplo.test"
+
+
+@pytest.fixture
+def reclutador(crear_cuenta, autenticar):
+    correo = _correo("reclutador")
+    crear_cuenta(correo, rol="reclutador")
+    return autenticar(correo)
+
+
+@pytest.fixture
+def crear_candidato(cliente, crear_cuenta, autenticar):
+    def _crear(con_hoja: bool = True) -> dict[str, str]:
+        correo = _correo("candidato")
+        crear_cuenta(correo)
+        cabecera = autenticar(correo)
+        if con_hoja:
+            respuesta = cliente.put(
+                "/candidato/hoja-de-vida",
+                content=crear_pdf(["Experiencia", "Analista de datos", "Habilidades", "SQL"]),
+                headers=cabecera | {"X-Nombre-Archivo": quote("hoja.pdf")},
+            )
+            assert respuesta.status_code == 200, respuesta.text
+        return cabecera
+
+    return _crear
+
+
+@pytest.fixture
+def vacante(cliente, reclutador):
+    creada = cliente.post(
+        "/reclutador/vacantes",
+        headers=reclutador,
+        json={"cargo": "Analista de datos", "descripcion": "Vacante ficticia de prueba."},
+    ).json()
+    cliente.post(f"/reclutador/vacantes/{creada['id']}/publicar", headers=reclutador)
+    return creada["id"]
+
+
+def _postular(cliente, cabecera, vacante_id):
+    return cliente.post(
+        "/candidato/postulaciones", headers=cabecera, json={"vacante_id": vacante_id}
+    )
+
+
+def test_cp09_segunda_postulacion_rechazada(cliente, crear_candidato, vacante):
+    candidato = crear_candidato()
+
+    primera = _postular(cliente, candidato, vacante)
+    segunda = _postular(cliente, candidato, vacante)
+
+    assert primera.status_code == 201
+    assert primera.json()["estado"] == "recibida"
+    assert segunda.status_code == 409
+    assert segunda.json()["error"]["codigo"] == "POSTULACION_DUPLICADA"
+
+
+def test_sin_hoja_de_vida_no_se_postula(cliente, crear_candidato, vacante):
+    respuesta = _postular(cliente, crear_candidato(con_hoja=False), vacante)
+
+    assert respuesta.status_code == 400
+    assert respuesta.json()["error"]["codigo"] == "SIN_HOJA_DE_VIDA"
+
+
+def test_cp10_candidato_consulta_postulaciones_ajenas(cliente, crear_candidato, vacante):
+    duena = crear_candidato()
+    otra = crear_candidato()
+    postulacion_id = _postular(cliente, duena, vacante).json()["id"]
+
+    propia = cliente.get(f"/candidato/postulaciones/{postulacion_id}", headers=duena)
+    ajena = cliente.get(f"/candidato/postulaciones/{postulacion_id}", headers=otra)
+
+    assert propia.status_code == 200
+    assert set(propia.json()) == {"id", "vacante_id", "cargo", "estado", "fecha"}  # Sin análisis.
+    assert ajena.status_code == 403
+    assert cliente.get("/candidato/postulaciones", headers=otra).json() == []
+
+
+def test_cp12_candidato_intenta_cambiar_un_estado(cliente, crear_candidato, vacante):
+    candidato = crear_candidato()
+    postulacion_id = _postular(cliente, candidato, vacante).json()["id"]
+
+    respuesta = cliente.put(
+        f"/reclutador/postulaciones/{postulacion_id}/estado",
+        headers=candidato,
+        json={"estado": "seleccionada"},
+    )
+
+    assert respuesta.status_code == 403
+
+
+def test_el_reclutador_lista_filtra_y_cambia_el_estado(
+    cliente, crear_candidato, vacante, reclutador, base_migrada
+):
+    postulacion_id = _postular(cliente, crear_candidato(), vacante).json()["id"]
+
+    listado = cliente.get(f"/reclutador/vacantes/{vacante}/postulaciones", headers=reclutador)
+    assert [p["id"] for p in listado.json()] == [postulacion_id]
+
+    cambio = cliente.put(
+        f"/reclutador/postulaciones/{postulacion_id}/estado",
+        headers=reclutador,
+        json={"estado": "en_revision"},
+    )
+    assert cambio.json()["estado"] == "en_revision"
+
+    filtrado = cliente.get(
+        f"/reclutador/vacantes/{vacante}/postulaciones",
+        params={"estado": "recibida"},
+        headers=reclutador,
+    )
+    assert filtrado.json() == []
+    with base_migrada.connect() as conexion:
+        operaciones = (
+            conexion.execute(
+                text("SELECT operacion FROM auditoria WHERE elemento_afectado = :e ORDER BY id"),
+                {"e": f"postulacion:{postulacion_id}"},
+            )
+            .scalars()
+            .all()
+        )
+    assert operaciones == ["creacion", "modificacion"]

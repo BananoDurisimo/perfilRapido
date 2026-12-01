@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.application.candidates.cuenta import ServicioCuentaCandidato
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
 from app.application.candidates.perfil import ServicioPerfil
+from app.application.job_applications.postulaciones import ServicioPostulaciones
 from app.application.users.administracion import ServicioAdministracionUsuarios
 from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
@@ -20,6 +21,9 @@ from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.anonymization.anonimizador import Anonimizador
 from app.infrastructure.database.repositorio_auditoria import AuditorSQL
 from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
+from app.infrastructure.database.repositorio_postulaciones import (
+    RepositorioPostulacionesSQL,
+)
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
 from app.infrastructure.database.repositorio_vacantes import RepositorioVacantesSQL
 from app.infrastructure.database.session import obtener_sesion
@@ -178,4 +182,19 @@ def obtener_servicio_cuenta_candidato(
         RepositorioCandidatosSQL(sesion),
         HasherArgon2(),
         AuditorSQL(sesion),
+    )
+
+
+# --- Postulaciones (T15) ---
+
+
+def obtener_servicio_postulaciones(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioPostulaciones:
+    return ServicioPostulaciones(
+        postulaciones=RepositorioPostulacionesSQL(sesion),
+        candidatos=RepositorioCandidatosSQL(sesion),
+        vacantes=RepositorioVacantesSQL(sesion),
+        auditor=AuditorSQL(sesion),
+        reloj=RelojSistema(),
     )
