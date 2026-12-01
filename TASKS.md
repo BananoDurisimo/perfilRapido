@@ -96,20 +96,20 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `.github/workflows/ci.yml`, `frontend/eslint.config.mjs`, `frontend/.prettierrc`, `backend/pyproject.toml`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
 - [x] Configurar ESLint, Prettier y Ruff.
 - [x] Configurar pytest, Vitest y React Testing Library con una prueba de ejemplo.
 - [x] Crear el flujo de GitHub Actions: lint, pruebas y prueba de sesgo (vacía por ahora).
-- [ ] Proteger `main` y `develop` (2 y 1 aprobaciones, sin fusión con fallos).
+- [x] Proteger `main` y `develop` (2 y 1 aprobaciones, sin fusión con fallos). Los tres trabajos de la CI son checks obligatorios; el administrador puede saltar las reglas.
 
 **Criterio de finalización:** un Pull Request de prueba ejecuta el flujo completo en verde.
 
 **Evidencia:** enlace a la ejecución de GitHub Actions.
 
-**Avance (01-12-2026):** en local pasan Ruff (lint y formato), pytest (1 prueba, 1 omitida: la de sesgo, vacía hasta T14), ESLint, Prettier, TypeScript, Vitest (1 prueba) y `next build`. Falta: el Pull Request de prueba con el flujo en verde y la protección de ramas, que requiere permisos de administrador del repositorio. Archivos adicionales a los indicados: `frontend/package.json` y `package-lock.json` (scripts y dependencias), `frontend/.prettierignore`, `frontend/vitest.config.mts`, `frontend/vitest.setup.ts`, `frontend/src/app/page.test.tsx`, `backend/tests/unit/test_app.py` y `backend/tests/bias/test_sesgo.py` (pruebas de ejemplo). `@types/node` pasa a `^24` para coincidir con Node 24.
+**Avance (01-12-2026):** en local pasan Ruff (lint y formato), pytest (1 prueba, 1 omitida: la de sesgo, vacía hasta T14), ESLint, Prettier, TypeScript, Vitest (1 prueba) y `next build`. El PR #2 ejecutó el flujo completo en verde: https://github.com/BananoDurisimo/perfilRapido/actions/runs/46729555573 (fusionado en `develop` por el administrador sin aprobación, por decisión del Líder técnico). En CI se agregó `next typegen` antes de `tsc` para generar los tipos de rutas de Next.js. Archivos adicionales a los indicados: `frontend/package.json` y `package-lock.json` (scripts y dependencias), `frontend/.prettierignore`, `frontend/vitest.config.mts`, `frontend/vitest.setup.ts`, `frontend/src/app/page.test.tsx`, `backend/tests/unit/test_app.py` y `backend/tests/bias/test_sesgo.py` (pruebas de ejemplo). `@types/node` pasa a `^24` para coincidir con Node 24.
 
 ### T04 — Base de datos y migración inicial
 
