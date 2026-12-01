@@ -14,16 +14,18 @@ type PropsCampo = ComponentProps<"input"> & {
   ayuda?: string;
 };
 
-export function Campo({ etiqueta, nombre, error, ayuda, ...props }: PropsCampo) {
-  const idAyuda = ayuda ? `${nombre}-ayuda` : undefined;
-  const idError = error ? `${nombre}-error` : undefined;
+export function Campo({ etiqueta, nombre, error, ayuda, id, ...props }: PropsCampo) {
+  // El id puede diferir del nombre cuando hay varios formularios iguales en la página.
+  const idCampo = id ?? nombre;
+  const idAyuda = ayuda ? `${idCampo}-ayuda` : undefined;
+  const idError = error ? `${idCampo}-error` : undefined;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={nombre} className="text-sm font-medium text-slate-800">
+      <label htmlFor={idCampo} className="text-sm font-medium text-slate-800">
         {etiqueta}
       </label>
       <input
-        id={nombre}
+        id={idCampo}
         name={nombre}
         aria-invalid={error ? true : undefined}
         aria-describedby={[idAyuda, idError].filter(Boolean).join(" ") || undefined}
