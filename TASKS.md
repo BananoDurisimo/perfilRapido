@@ -119,7 +119,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/infrastructure/database/`, `backend/alembic/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
@@ -132,7 +132,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 
 **Evidencia:** salida de la migración y listado de tablas.
 
-**Avance (01-12-2026):** modelos en `backend/app/infrastructure/database/models.py` y migración `backend/alembic/versions/0001_esquema_inicial.py` (12 tablas, estados como texto con restricción CHECK, roles fijos cargados). La CI levanta PostgreSQL 16, ejecuta `alembic upgrade head`, lista las tablas, ejecuta `alembic downgrade base` y corre `tests/integration/test_migraciones.py` (tablas, roles, `alembic check`, postulación única y estado inválido). En local se verificó el SQL generado con `alembic upgrade head --sql` (no hay PostgreSQL instalado). Archivos adicionales: `backend/pyproject.toml` (dependencias, configuración de Alembic sin `alembic.ini` y de Ruff), `.github/workflows/ci.yml` (servicio PostgreSQL) y pruebas en `backend/tests/`.
+**Avance (01-12-2026):** modelos en `backend/app/infrastructure/database/models.py` y migración `backend/alembic/versions/0001_esquema_inicial.py` (12 tablas, estados como texto con restricción CHECK, roles fijos cargados). La CI levanta PostgreSQL 16, ejecuta `alembic upgrade head`, lista las tablas, ejecuta `alembic downgrade base` y corre `tests/integration/test_migraciones.py` (tablas, roles, `alembic check`, postulación única y estado inválido). Ejecución en verde con PostgreSQL 16 (12 tablas creadas, `downgrade` correcto, 10 pruebas aprobadas): https://github.com/BananoDurisimo/perfilRapido/actions/runs/46730568706 (PR #4, fusionado por el administrador). En local se verificó el SQL generado con `alembic upgrade head --sql` (no hay PostgreSQL instalado). Archivos adicionales: `backend/pyproject.toml` (dependencias, configuración de Alembic sin `alembic.ini` y de Ruff), `.github/workflows/ci.yml` (servicio PostgreSQL) y pruebas en `backend/tests/`.
 
 ### T05 — Formato único de errores y logs
 
