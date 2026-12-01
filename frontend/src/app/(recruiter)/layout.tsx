@@ -11,7 +11,7 @@ export default function LayoutReclutador({ children }: { children: React.ReactNo
           { href: "/reclutador/vacantes", texto: "Vacantes" },
         ]}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <main className="entrada mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
     </>
   );
 }

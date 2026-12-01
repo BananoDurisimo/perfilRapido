@@ -8,9 +8,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-import { Aviso, Cargando, Titulo } from "@/components/ui";
+import { IconoLista } from "@/components/iconos";
+import { InsigniaPostulacion } from "@/components/insignias";
+import { Aviso, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
-import { ETIQUETAS_ESTADO_POSTULACION, type PostulacionCandidato } from "@/lib/esquemas";
+import type { PostulacionCandidato } from "@/lib/esquemas";
 
 const formatoFecha = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" });
 
@@ -26,47 +28,58 @@ export function MisPostulaciones() {
 
   return (
     <>
-      <Titulo>Mis postulaciones</Titulo>
+      <Titulo descripcion="Siga el estado de cada vacante a la que se ha postulado.">
+        Mis postulaciones
+      </Titulo>
       {error && <Aviso tipo="error">{error}</Aviso>}
-      {!error && !postulaciones && <Cargando />}
+      {!error && !postulaciones && <Esqueleto filas={2} />}
       {postulaciones?.length === 0 && (
-        <p className="text-slate-600">
+        <EstadoVacio icono={<IconoLista />}>
           Aún no se ha postulado.{" "}
-          <Link href="/vacantes" className="text-indigo-700 underline">
+          <Link href="/vacantes" className="font-medium text-indigo-700 hover:underline">
             Ver vacantes publicadas
           </Link>
-        </p>
+        </EstadoVacio>
       )}
       {postulaciones && postulaciones.length > 0 && (
-        <table className="w-full border-collapse overflow-hidden rounded-lg bg-white text-left text-sm">
-          <caption className="sr-only">Mis postulaciones</caption>
-          <thead className="bg-slate-100 text-slate-700">
-            <tr>
-              <th scope="col" className="px-4 py-2">
-                Vacante
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Fecha
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Estado
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {postulaciones.map((p) => (
-              <tr key={p.id} className="border-t border-slate-200">
-                <td className="px-4 py-2">
-                  <Link href={`/vacantes/${p.vacante_id}`} className="text-indigo-700 underline">
-                    {p.cargo}
-                  </Link>
-                </td>
-                <td className="px-4 py-2">{formatoFecha.format(new Date(p.fecha))}</td>
-                <td className="px-4 py-2">{ETIQUETAS_ESTADO_POSTULACION[p.estado]}</td>
+        <div className="entrada overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Mis postulaciones</caption>
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th scope="col" className="px-5 py-3 font-medium">
+                  Vacante
+                </th>
+                <th scope="col" className="px-5 py-3 font-medium">
+                  Fecha
+                </th>
+                <th scope="col" className="px-5 py-3 font-medium">
+                  Estado
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {postulaciones.map((p) => (
+                <tr key={p.id} className="transition-colors hover:bg-slate-50">
+                  <td className="px-5 py-3.5">
+                    <Link
+                      href={`/vacantes/${p.vacante_id}`}
+                      className="font-medium text-slate-900 hover:text-indigo-700"
+                    >
+                      {p.cargo}
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3.5 text-slate-600">
+                    {formatoFecha.format(new Date(p.fecha))}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <InsigniaPostulacion estado={p.estado} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

@@ -3,9 +3,10 @@
 /** Dashboard del reclutador: resumen de vacantes, postulaciones y análisis (T23). */
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-import { Aviso, Cargando, Titulo } from "@/components/ui";
+import { IconoFlecha, IconoGrafico, IconoMaletin, IconoUsuarios } from "@/components/iconos";
+import { Aviso, Esqueleto, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_POSTULACION, type EstadoPostulacion } from "@/lib/esquemas";
 
@@ -21,23 +22,68 @@ export type Resumen = {
 const sumar = (conteos: Record<string, number>) =>
   Object.values(conteos).reduce((a, b) => a + b, 0);
 
-function Tarjeta({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+function TarjetaResumen({
+  titulo,
+  icono,
+  retraso,
+  children,
+}: {
+  titulo: string;
+  icono: ReactNode;
+  retraso: number;
+  children: ReactNode;
+}) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-5">
-      <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-slate-500">{titulo}</h2>
+    <section
+      className="entrada flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-shadow duration-200 hover:shadow-md"
+      style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
+    >
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-sm font-medium tracking-wide text-slate-500 uppercase">{titulo}</h2>
+        <span className="rounded-lg bg-indigo-50 p-2 text-indigo-600">{icono}</span>
+      </div>
       {children}
     </section>
   );
 }
 
+function Total({ valor }: { valor: number }) {
+  return <p className="mb-3 text-4xl font-semibold tracking-tight text-slate-900">{valor}</p>;
+}
+
 function Fila({ etiqueta, valor }: { etiqueta: string; valor: number }) {
   return (
-    <div className="flex justify-between border-b border-slate-100 py-1 last:border-0">
-      <dt>{etiqueta}</dt>
-      <dd className="font-semibold">{valor}</dd>
+    <div className="flex justify-between border-b border-slate-100 py-1.5 last:border-0">
+      <dt className="text-slate-600">{etiqueta}</dt>
+      <dd className="font-semibold text-slate-900 tabular-nums">{valor}</dd>
     </div>
   );
 }
+
+/** Barra apilada decorativa con la proporción de niveles; los números están en la lista. */
+function BarraNiveles({ alto, medio, bajo }: { alto: number; medio: number; bajo: number }) {
+  const total = alto + medio + bajo;
+  if (total === 0) return null;
+  const tramos = [
+    { valor: alto, clase: "bg-emerald-500" },
+    { valor: medio, clase: "bg-amber-400" },
+    { valor: bajo, clase: "bg-slate-300" },
+  ];
+  return (
+    <div aria-hidden="true" className="mb-3 flex h-2 overflow-hidden rounded-full bg-slate-100">
+      {tramos.map(({ valor, clase }) => (
+        <div
+          key={clase}
+          className={`${clase} transition-[width] duration-700`}
+          style={{ width: `${(valor / total) * 100}%` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+const ENLACE =
+  "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-indigo-700";
 
 export function DashboardReclutador() {
   const [resumen, setResumen] = useState<Resumen | null>(null);
@@ -51,27 +97,27 @@ export function DashboardReclutador() {
 
   return (
     <>
-      <Titulo>Resumen</Titulo>
+      <Titulo descripcion="Estado general de sus vacantes, postulaciones y análisis.">
+        Resumen
+      </Titulo>
       {error && <Aviso tipo="error">{error}</Aviso>}
-      {!error && !resumen && <Cargando />}
+      {!error && !resumen && <Esqueleto filas={3} />}
       {resumen && (
         <div className="grid gap-4 md:grid-cols-3">
-          <Tarjeta titulo="Vacantes">
-            <p className="mb-2 text-3xl font-semibold">{sumar(resumen.vacantes_por_estado)}</p>
+          <TarjetaResumen titulo="Vacantes" icono={<IconoMaletin />} retraso={0}>
+            <Total valor={sumar(resumen.vacantes_por_estado)} />
             <dl className="text-sm">
               <Fila etiqueta="Publicadas" valor={resumen.vacantes_por_estado.publicada ?? 0} />
               <Fila etiqueta="Borradores" valor={resumen.vacantes_por_estado.borrador ?? 0} />
               <Fila etiqueta="Cerradas" valor={resumen.vacantes_por_estado.cerrada ?? 0} />
             </dl>
-            <Link
-              href="/reclutador/vacantes"
-              className="mt-3 inline-block text-sm text-indigo-700 underline"
-            >
+            <Link href="/reclutador/vacantes" className={ENLACE}>
               Gestionar vacantes
+              <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-          </Tarjeta>
-          <Tarjeta titulo="Postulaciones">
-            <p className="mb-2 text-3xl font-semibold">{sumar(resumen.postulaciones_por_estado)}</p>
+          </TarjetaResumen>
+          <TarjetaResumen titulo="Postulaciones" icono={<IconoUsuarios />} retraso={70}>
+            <Total valor={sumar(resumen.postulaciones_por_estado)} />
             <dl className="text-sm">
               {(Object.keys(ETIQUETAS_ESTADO_POSTULACION) as EstadoPostulacion[]).map((estado) => (
                 <Fila
@@ -81,8 +127,13 @@ export function DashboardReclutador() {
                 />
               ))}
             </dl>
-          </Tarjeta>
-          <Tarjeta titulo="Análisis">
+          </TarjetaResumen>
+          <TarjetaResumen titulo="Análisis" icono={<IconoGrafico />} retraso={140}>
+            <BarraNiveles
+              alto={resumen.analisis_por_nivel.alto ?? 0}
+              medio={resumen.analisis_por_nivel.medio ?? 0}
+              bajo={resumen.analisis_por_nivel.bajo ?? 0}
+            />
             <dl className="text-sm">
               <Fila etiqueta="Coincidencia alta" valor={resumen.analisis_por_nivel.alto ?? 0} />
               <Fila etiqueta="Coincidencia media" valor={resumen.analisis_por_nivel.medio ?? 0} />
@@ -91,10 +142,10 @@ export function DashboardReclutador() {
               <Fila etiqueta="Con error (reintentables)" valor={resumen.analisis_con_error} />
               <Fila etiqueta="Perfiles para revisar" valor={resumen.perfiles_en_revision} />
             </dl>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-auto pt-4 text-xs text-slate-500">
               El análisis es un apoyo: la decisión sobre cada postulación es suya.
             </p>
-          </Tarjeta>
+          </TarjetaResumen>
         </div>
       )}
     </>

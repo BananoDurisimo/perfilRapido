@@ -6,6 +6,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useState } from "react";
 
+import { IconoSalir, Marca } from "@/components/iconos";
+import { Spinner } from "@/components/ui";
 import { cerrarSesion } from "@/lib/api";
 
 export type EnlaceNavegacion = { href: string; texto: string };
@@ -17,20 +19,24 @@ function Enlaces({ enlaces, ruta }: { enlaces: EnlaceNavegacion[]; ruta: string 
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
     <>
-      {enlaces.map((enlace) => (
-        <Link
-          key={enlace.href}
-          href={enlace.href}
-          aria-current={enlace.href === activo ? "page" : undefined}
-          className={
-            enlace.href === activo
-              ? "font-medium text-indigo-700 underline underline-offset-4"
-              : "text-slate-700 hover:text-indigo-700"
-          }
-        >
-          {enlace.texto}
-        </Link>
-      ))}
+      {enlaces.map((enlace) => {
+        const esActivo = enlace.href === activo;
+        return (
+          <Link
+            key={enlace.href}
+            href={enlace.href}
+            aria-current={esActivo ? "page" : undefined}
+            className={
+              "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors duration-150 " +
+              (esActivo
+                ? "bg-indigo-50 text-indigo-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900")
+            }
+          >
+            {enlace.texto}
+          </Link>
+        );
+      })}
     </>
   );
 }
@@ -52,13 +58,16 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/" className="text-lg font-semibold text-indigo-700">
-          PerfilRápido
+        <Link href="/" className="flex items-center gap-2.5">
+          <Marca className="h-8 w-8" />
+          <span className="flex flex-col leading-tight">
+            <span className="font-semibold text-slate-900">PerfilRápido</span>
+            <span className="text-xs text-slate-500">{titulo}</span>
+          </span>
         </Link>
-        <span className="text-sm text-slate-500">{titulo}</span>
-        <nav aria-label="Navegación principal" className="flex flex-1 flex-wrap gap-4">
+        <nav aria-label="Navegación principal" className="flex flex-1 flex-wrap gap-1">
           <Suspense fallback={<Enlaces enlaces={enlaces} ruta={null} />}>
             <EnlacesConRutaActual enlaces={enlaces} />
           </Suspense>
@@ -67,8 +76,9 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
           type="button"
           onClick={salir}
           disabled={saliendo}
-          className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
         >
+          {saliendo ? <Spinner /> : <IconoSalir className="h-4 w-4" />}
           {saliendo ? "Saliendo…" : "Cerrar sesión"}
         </button>
       </div>

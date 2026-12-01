@@ -4,7 +4,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { AreaTexto, Aviso, Boton, Campo } from "@/components/ui";
+import { AreaTexto, Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
 
@@ -52,9 +52,9 @@ export function EdicionPerfil({
   return (
     <section
       aria-labelledby="titulo-datos"
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
     >
-      <h2 id="titulo-datos" className="text-lg font-semibold">
+      <h2 id="titulo-datos" className="text-lg font-semibold text-slate-900">
         Mis datos profesionales
       </h2>
       <p className="mt-1 text-sm text-slate-600">
@@ -102,6 +102,7 @@ export function EdicionPerfil({
           defaultValue={perfil.habilidades.join(", ")}
         />
         <Boton type="submit" disabled={enviando} className="self-start">
+          {enviando && <Spinner />}
           {enviando ? "Guardando…" : "Guardar cambios"}
         </Boton>
       </form>

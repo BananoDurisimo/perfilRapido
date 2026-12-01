@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Aviso, Cargando, Titulo } from "@/components/ui";
+import { Aviso, Esqueleto, Titulo } from "@/components/ui";
 import { CargaHojaDeVida } from "@/features/candidates/components/CargaHojaDeVida";
 import { EdicionPerfil } from "@/features/candidates/components/EdicionPerfil";
 import { EliminarCuenta } from "@/features/candidates/components/EliminarCuenta";
@@ -22,10 +22,12 @@ export function MiPerfil() {
   }, []);
 
   return (
-    <div className="flex flex-col gap-6">
-      <Titulo>Mi perfil</Titulo>
+    <div className="flex flex-col gap-5">
+      <Titulo descripcion="Su hoja de vida y los datos profesionales que verá el reclutador.">
+        Mi perfil
+      </Titulo>
       {error && <Aviso tipo="error">{error}</Aviso>}
-      {!error && !perfil && <Cargando />}
+      {!error && !perfil && <Esqueleto filas={2} />}
       {perfil && (
         <>
           {!perfil.tiene_hoja_de_vida && (

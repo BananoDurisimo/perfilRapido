@@ -9,21 +9,28 @@
 
 import { useState } from "react";
 
-import { Aviso, Boton } from "@/components/ui";
+import { IconoChispa } from "@/components/iconos";
+import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Analisis } from "@/lib/esquemas";
 
 export const ETIQUETAS_NIVEL = { alto: "Alta", medio: "Media", bajo: "Baja" } as const;
 const ESTILOS_NIVEL = {
-  alto: "bg-green-100 text-green-900 border-green-300",
-  medio: "bg-amber-100 text-amber-900 border-amber-300",
-  bajo: "bg-slate-100 text-slate-800 border-slate-300",
+  alto: { insignia: "bg-emerald-50 text-emerald-800 ring-emerald-200", punto: "bg-emerald-500" },
+  medio: { insignia: "bg-amber-50 text-amber-800 ring-amber-200", punto: "bg-amber-500" },
+  bajo: { insignia: "bg-slate-100 text-slate-700 ring-slate-200", punto: "bg-slate-400" },
 } as const;
 
 export function NivelCoincidencia({ nivel }: { nivel: keyof typeof ETIQUETAS_NIVEL }) {
   return (
-    <span className={`rounded border px-2 py-0.5 text-sm font-medium ${ESTILOS_NIVEL[nivel]}`}>
-      Coincidencia {ETIQUETAS_NIVEL[nivel].toLowerCase()}
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${ESTILOS_NIVEL[nivel].insignia}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`h-1.5 w-1.5 rounded-full ${ESTILOS_NIVEL[nivel].punto}`}
+      />
+      <span>Coincidencia {ETIQUETAS_NIVEL[nivel].toLowerCase()}</span>
     </span>
   );
 }
@@ -59,15 +66,19 @@ export function PanelAnalisis({
   return (
     <section
       aria-labelledby="titulo-analisis"
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
     >
-      <h2 id="titulo-analisis" className="text-lg font-semibold">
+      <h2
+        id="titulo-analisis"
+        className="flex items-center gap-2 text-lg font-semibold text-slate-900"
+      >
+        <IconoChispa className="h-5 w-5 text-indigo-500" />
         Análisis del perfil
       </h2>
       <p className="mt-1 text-xs text-slate-500">
         Generado con IA sobre el perfil anonimizado. Es un apoyo: la decisión es suya.
       </p>
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="mt-4 flex flex-col gap-4">
         {error && <Aviso tipo="error">{error}</Aviso>}
         {(!analisis ||
           analisis.estado === "pendiente" ||
@@ -83,27 +94,41 @@ export function PanelAnalisis({
               <NivelCoincidencia nivel={analisis.nivel_coincidencia} />
             </div>
             <div>
-              <h3 className="text-sm font-medium text-slate-500">Resumen</h3>
-              <p className="whitespace-pre-line">{analisis.resumen}</p>
+              <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                Resumen
+              </h3>
+              <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
+                {analisis.resumen}
+              </p>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-slate-500">Habilidades detectadas</h3>
-              <ul className="mt-1 flex flex-wrap gap-1.5">
+              <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                Habilidades detectadas
+              </h3>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
                 {analisis.habilidades_detectadas.map((h) => (
-                  <li key={h} className="rounded bg-slate-100 px-2 py-0.5 text-sm">
+                  <li
+                    key={h}
+                    className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800"
+                  >
                     {h}
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-medium text-slate-500">Explicación de los criterios</h3>
-              <p className="whitespace-pre-line">{analisis.explicacion}</p>
+              <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
+                Explicación de los criterios
+              </h3>
+              <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
+                {analisis.explicacion}
+              </p>
             </div>
           </>
         )}
         {analisis?.reintentable && analisis.estado === "error" && (
           <Boton onClick={reintentar} disabled={reintentando} className="self-start">
+            {reintentando && <Spinner />}
             {reintentando ? "Reintentando…" : "Reintentar análisis"}
           </Boton>
         )}

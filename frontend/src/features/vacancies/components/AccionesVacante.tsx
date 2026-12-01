@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 
-import { Aviso, Boton } from "@/components/ui";
+import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
 
@@ -52,6 +52,7 @@ export function AccionesVacante({
       <div className="flex flex-wrap gap-2">
         {vacante.estado !== "publicada" && (
           <Boton onClick={() => cambiarEstado("publicar")} disabled={ocupado}>
+            {ocupado && <Spinner />}
             {vacante.estado === "cerrada" ? "Volver a publicar" : "Publicar"}
           </Boton>
         )}
