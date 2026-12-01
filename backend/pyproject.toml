@@ -1,7 +1,6 @@
 # Configuración del backend de PerfilRápido.
 # Las dependencias adicionales (pdfplumber, python-docx, argon2-cffi, PyJWT,
 # anthropic, httpx, etc.) se agregan cuando el Líder técnico las apruebe (T01).
-# La configuración de Ruff y pytest se agrega en T03.
 
 [build-system]
 requires = ["setuptools>=61"]
@@ -17,5 +16,26 @@ dependencies = [
     "uvicorn>=0.30",
 ]
 
+[project.optional-dependencies]
+# Herramientas de desarrollo: estilo y pruebas (T03).
+dev = [
+    "ruff>=0.8",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "httpx2",
+]
+
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["alembic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
