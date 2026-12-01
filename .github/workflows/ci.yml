@@ -57,8 +57,10 @@ jobs:
           alembic upgrade head
           python -c "from sqlalchemy import create_engine, inspect; from app.infrastructure.database.config import obtener_database_url as u; print(sorted(inspect(create_engine(u())).get_table_names()))"
           alembic downgrade base
-      - name: Pruebas
-        run: pytest tests/unit tests/integration
+      - name: Pruebas y cobertura de los casos de uso (mínimo 70 %, RNF-07)
+        run: >-
+          pytest tests/unit tests/integration
+          --cov=app/application --cov-report=term-missing --cov-fail-under=70
 
   sesgo:
     name: Prueba de sesgo
