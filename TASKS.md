@@ -768,6 +768,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 | E-05 | La página `/vacantes/[id]` no se generaba: el encabezado leía la ruta (`usePathname`) fuera de `Suspense`, requisito de Cache Components en rutas dinámicas. | T21 | Corregido |
 | E-06 | El formulario de vacante perdía la primera habilidad: sus claves salían de un contador a nivel de módulo que daba valores distintos al prerenderizar y en el navegador, así que el nombre del campo no coincidía al guardar. Lo detectó la prueba de extremo a extremo; ahora las claves son deterministas y los campos se leen con FormData. | T23, T26 | Corregido |
 | E-07 | En Render el inicio de sesión respondía "La solicitud no se originó en este sitio": la protección CSRF comparaba el origen completo, y detrás del proxy de Render Next.js ve `http://` mientras el navegador envía `https://`. Ahora compara solo el host, tomando el público de `X-Forwarded-Host` o `Host`. | T19 | Corregido (hotfix) |
+| E-08 | El flujo programado de borrado por inactividad fallaba en su primer paso: verificaba la configuración dentro de `backend/` antes de descargar el repositorio. Ahora descarga el repositorio primero. | T18 | Corregido (hotfix) |
 
 ## 10. Resumen de avance
 
