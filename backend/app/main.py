@@ -1,13 +1,14 @@
 """Punto de entrada de la API de PerfilRápido (FastAPI).
 
-Registra el formato único de errores y los logs sin datos personales (T05).
-Los routers de cada módulo se agregan desde T06. La documentación OpenAPI
+Registra el formato único de errores y los logs sin datos personales (T05) y
+los routers de cada módulo: autenticación (T06). La documentación OpenAPI
 queda disponible en /docs.
 """
 
 from fastapi import FastAPI
 
 from app.interfaces.api.errors import configurar_logs, registrar_manejadores
+from app.interfaces.api.routers import auth
 
 configurar_logs()
 
@@ -20,3 +21,4 @@ app = FastAPI(
     ),
 )
 registrar_manejadores(app)
+app.include_router(auth.router)

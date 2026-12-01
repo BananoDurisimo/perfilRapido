@@ -173,19 +173,21 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/users/`, `backend/app/application/users/`, `backend/app/infrastructure/email/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T04, T05
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Implementar el caso de uso de registro con hash Argon2 y registro de fecha y versión de la política.
-- [ ] Generar tokens de un solo uso con vencimiento, guardados como hash.
-- [ ] Implementar el cliente de Brevo detrás de una interfaz de envío de correo.
-- [ ] Implementar verificación y reenvío del enlace.
-- [ ] Probar CP-01, CP-02 y CP-03.
+- [x] Implementar el caso de uso de registro con hash Argon2 y registro de fecha y versión de la política.
+- [x] Generar tokens de un solo uso con vencimiento, guardados como hash.
+- [x] Implementar el cliente de Brevo detrás de una interfaz de envío de correo.
+- [x] Implementar verificación y reenvío del enlace.
+- [x] Probar CP-01, CP-02 y CP-03.
 
 **Criterio de finalización:** sin aceptar la política no se crea la cuenta, y la cuenta solo se activa con el enlace válido.
 
 **Evidencia:** reporte de pytest con CP-01 a CP-03.
+
+**Avance (01-12-2026):** endpoints `POST /auth/registro`, `/auth/verificar-correo` y `/auth/reenviar-verificacion`. Pruebas unitarias (`tests/unit/test_registro.py`, `test_brevo.py`) con dobles en memoria, y de integración contra PostgreSQL en la CI (`tests/integration/test_api_registro.py`). CP-03 se prueba aquí con la regla de dominio `Usuario.puede_ingresar()` (cuenta sin verificar → no ingresa); el endpoint de inicio de sesión que la aplica llega en T07. Archivos adicionales: `app/domain/errors.py` (errores de dominio compartidos), `app/infrastructure/database/repositorio_usuarios.py`, `app/infrastructure/reloj.py`, `.env.example` (`BREVO_REMITENTE`, `FRONTEND_URL`) y `backend/pyproject.toml` (argon2-cffi y httpx). Los estados de usuario y token pasan de `models.py` al dominio.
 
 ### T07 — Inicio de sesión, JWT y límite de intentos
 

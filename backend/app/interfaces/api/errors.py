@@ -28,6 +28,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.domain.errors import ErrorDominio, TipoError
+
 CABECERA_TRAZA = "X-Traza-Id"
 
 logger = logging.getLogger("perfilrapido.errores")
@@ -84,6 +86,24 @@ async def _error_aplicacion(request: Request, exc: Exception) -> JSONResponse:
         _traza_id(request),
     )
     return respuesta_error(request, exc.estado_http, exc.codigo, exc.mensaje)
+
+
+_ESTADO_POR_TIPO = {
+    TipoError.VALIDACION: 400,
+    TipoError.CONFLICTO: 409,
+    TipoError.NO_ENCONTRADO: 404,
+    TipoError.NO_AUTENTICADO: 401,
+    TipoError.ACCESO_DENEGADO: 403,
+    TipoError.SERVICIO_EXTERNO: 503,
+}
+
+
+async def _error_dominio(request: Request, exc: Exception) -> JSONResponse:
+    """Errores que lanzan los casos de uso (app.domain.errors.ErrorDominio)."""
+    assert isinstance(exc, ErrorDominio)
+    estado = _ESTADO_POR_TIPO[exc.tipo]
+    logger.info("Error de dominio %s (%s) traza=%s", exc.codigo, estado, _traza_id(request))
+    return respuesta_error(request, estado, exc.codigo, exc.mensaje)
 
 
 async def _error_http(request: Request, exc: Exception) -> JSONResponse:
@@ -150,6 +170,7 @@ def registrar_manejadores(app: FastAPI) -> None:
     """Conecta el identificador de traza y los manejadores de error a la aplicación."""
     app.middleware("http")(_asignar_traza)
     app.add_exception_handler(ErrorAplicacion, _error_aplicacion)
+    app.add_exception_handler(ErrorDominio, _error_dominio)
     app.add_exception_handler(StarletteHTTPException, _error_http)
     app.add_exception_handler(RequestValidationError, _error_validacion)
     app.add_exception_handler(Exception, _error_inesperado)
