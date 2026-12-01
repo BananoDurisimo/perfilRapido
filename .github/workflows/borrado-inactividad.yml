@@ -22,6 +22,8 @@ jobs:
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
+      # Primero el repositorio: los pasos corren dentro de backend/, que no existe antes.
+      - uses: actions/checkout@v4
       - name: Verificar configuración
         id: config
         run: |
@@ -29,8 +31,6 @@ jobs:
             echo "El secreto DATABASE_URL no está configurado: no se borra nada."
             echo "omitir=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.config.outputs.omitir != 'true'
       - uses: actions/setup-python@v5
         if: steps.config.outputs.omitir != 'true'
         with:
