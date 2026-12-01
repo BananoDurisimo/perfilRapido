@@ -762,7 +762,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 | E-03 | Las pruebas de integración creaban usuarios con el mismo correo en varias pruebas del mismo módulo y fallaban por la restricción única. Se usan correos únicos por prueba. | T09, T10 | Corregido |
 | E-04 | El anonimizador dejaba pasar datos en casos reales: rangos de años entre paréntesis, "Vivo en" con dirección abreviada, "C.C." sin dos puntos, "Madre de dos hijos" y campos tras un punto. Se ajustaron las reglas y se agregaron a las pruebas. | T14 | Corregido |
 | E-05 | La página `/vacantes/[id]` no se generaba: el encabezado leía la ruta (`usePathname`) fuera de `Suspense`, requisito de Cache Components en rutas dinámicas. | T21 | Corregido |
-| E-06 | El formulario de vacante perdía las habilidades escritas antes de que la página terminara de hidratarse (campos controlados en una página prerenderizada). Lo detectó la prueba de extremo a extremo; los campos pasan a no controlados y se leen con FormData. | T23, T26 | Corregido |
+| E-06 | El formulario de vacante perdía la primera habilidad: sus claves salían de un contador a nivel de módulo que daba valores distintos al prerenderizar y en el navegador, así que el nombre del campo no coincidía al guardar. Lo detectó la prueba de extremo a extremo; ahora las claves son deterministas y los campos se leen con FormData. | T23, T26 | Corregido |
 
 ## 10. Resumen de avance
 
