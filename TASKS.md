@@ -689,18 +689,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `docs/matriz-pruebas.md`, pruebas en `backend/tests/` y `frontend/` según los defectos encontrados
 - **Dependencias:** T26, T27
 - **Responsable:** Vicente Rios (valida Mariana López)
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Ejecutar CP-01 a CP-16 y los casos de error.
-- [ ] Medir la cobertura de los casos de uso (mínimo 70 %).
-- [ ] Registrar resultados y comparar con los criterios de aceptación.
-- [ ] Corregir defectos prioritarios y repetir las pruebas afectadas.
+- [x] Ejecutar CP-01 a CP-16 y los casos de error.
+- [x] Medir la cobertura de los casos de uso (mínimo 70 %).
+- [x] Registrar resultados y comparar con los criterios de aceptación.
+- [x] Corregir defectos prioritarios y repetir las pruebas afectadas.
 
 **Criterio de finalización:** todos los criterios de aceptación verificados con evidencia y cobertura mínima del 70 %.
 
 **Evidencia:** `docs/matriz-pruebas.md` y reporte de cobertura.
+
+**Avance (01-12-2026):** `docs/matriz-pruebas.md` relaciona CP-01 a CP-16, los criterios CA-01 a CA-13 y los casos de error de la sección 18 con las pruebas que los demuestran (unitarias, integración con PostgreSQL, sesgo, componentes y extremo a extremo). Cobertura de los casos de uso (`app/application`): 94 % solo con las pruebas unitarias; la CI exige como mínimo 70 % (`--cov-fail-under=70`) con unitarias e integración. Defectos encontrados y corregidos registrados en la sección 9 (E-01 a E-05).
 
 ## 8. Fase 5 — Documentación y entrega
 
@@ -751,7 +753,11 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 | ID | Error | Tarea relacionada | Estado |
 |---|---|---|---|
-| — | Sin errores registrados | — | — |
+| E-01 | La revisión de tipos de la CI fallaba: los tipos globales de Next.js (`LayoutProps`) solo existen tras `next dev` o `next build`. Se agregó `next typegen` antes de `tsc`. | T03 | Corregido |
+| E-02 | Un error inesperado llegaba al servidor y Uvicorn escribía la traza completa (con el mensaje, que puede tener datos personales) en su log. El middleware de traza responde el error antes. | T05 | Corregido |
+| E-03 | Las pruebas de integración creaban usuarios con el mismo correo en varias pruebas del mismo módulo y fallaban por la restricción única. Se usan correos únicos por prueba. | T09, T10 | Corregido |
+| E-04 | El anonimizador dejaba pasar datos en casos reales: rangos de años entre paréntesis, "Vivo en" con dirección abreviada, "C.C." sin dos puntos, "Madre de dos hijos" y campos tras un punto. Se ajustaron las reglas y se agregaron a las pruebas. | T14 | Corregido |
+| E-05 | La página `/vacantes/[id]` no se generaba: el encabezado leía la ruta (`usePathname`) fuera de `Suspense`, requisito de Cache Components en rutas dinámicas. | T21 | Corregido |
 
 ## 10. Resumen de avance
 
