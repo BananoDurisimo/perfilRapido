@@ -2,7 +2,7 @@
 
 Aplicación web de Recursos Humanos que analiza perfiles de candidatos frente a los requisitos de una vacante para apoyar la decisión de un reclutador humano. El sistema no toma decisiones automáticas de selección o descarte.
 
-> Estado: estructura inicial de carpetas (parte de T02). Aún no hay funcionalidades implementadas.
+> Estado: base del proyecto (T02). El frontend y el backend arrancan, pero aún no hay funcionalidades implementadas.
 
 ## Documentos del proyecto (SDD)
 
@@ -17,7 +17,7 @@ Aplicación web de Recursos Humanos que analiza perfiles de candidatos frente a 
 PerfilRapido/
 ├── .github/workflows/   # integración continua: lint, pruebas y prueba de sesgo
 ├── docs/                # matriz de pruebas y evidencias
-├── frontend/            # Next.js 15+ (App Router), TypeScript y Tailwind CSS
+├── frontend/            # Next.js 16 (App Router), TypeScript y Tailwind CSS 4
 │   ├── e2e/             # pruebas de extremo a extremo con Playwright
 │   └── src/
 │       ├── app/         # rutas: (auth), (candidate), (recruiter), (admin), api/
@@ -34,6 +34,26 @@ PerfilRapido/
     └── alembic/         # migraciones de base de datos
 ```
 
-## Instalación y ejecución
+## Ejecución local (provisional)
 
-Pendiente. Se documentará en T29, una vez existan los proyectos de Next.js y FastAPI.
+La guía completa de instalación y variables de entorno se documenta en T29.
+
+**Requisitos:** Node.js LTS vigente y Python 3.12 o superior.
+
+**Frontend** (http://localhost:3000):
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**Backend** (http://localhost:8000, documentación OpenAPI en `/docs`):
+
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate      # Windows (en Linux o macOS: source .venv/bin/activate)
+pip install -e .
+uvicorn app.main:app --reload
+```

@@ -11,6 +11,9 @@ __pycache__/
 .ruff_cache/
 .coverage
 htmlcov/
+*.egg-info/
+build/
+dist/
 
 # Node / Next.js
 node_modules/
@@ -26,5 +29,6 @@ frontend/playwright-report/
 # Sistema operativo / editores
 .DS_Store
 Thumbs.db
+*.pem
 .vscode/
 .idea/

@@ -1,10 +1,21 @@
 # Configuración del backend de PerfilRápido.
-# Las dependencias se agregan cuando el Líder técnico las apruebe (T01).
+# Las dependencias adicionales (pdfplumber, python-docx, argon2-cffi, PyJWT,
+# anthropic, httpx, etc.) se agregan cuando el Líder técnico las apruebe (T01).
 # La configuración de Ruff y pytest se agrega en T03.
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "perfilrapido-backend"
 version = "0.1.0"
 description = "API de PerfilRápido (FastAPI, Clean Architecture)"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
