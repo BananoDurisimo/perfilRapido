@@ -3,6 +3,8 @@
 Criterio de finalización: los candidatos solo ven vacantes publicadas.
 """
 
+from uuid import uuid4
+
 import pytest
 
 from tests.integration.conftest import requiere_base
@@ -20,14 +22,17 @@ VACANTE = {
 
 @pytest.fixture
 def reclutador(crear_cuenta, autenticar):
-    crear_cuenta("reclutador-vac@ejemplo.test", rol="reclutador")
-    return autenticar("reclutador-vac@ejemplo.test")
+    # Correos únicos por prueba: la base se conserva entre las pruebas del módulo.
+    correo = f"reclutador-{uuid4().hex[:8]}@ejemplo.test"
+    crear_cuenta(correo, rol="reclutador")
+    return autenticar(correo)
 
 
 @pytest.fixture
 def candidato(crear_cuenta, autenticar):
-    crear_cuenta("candidato-vac@ejemplo.test")
-    return autenticar("candidato-vac@ejemplo.test")
+    correo = f"candidato-{uuid4().hex[:8]}@ejemplo.test"
+    crear_cuenta(correo)
+    return autenticar(correo)
 
 
 def test_cp06_publicar_una_vacante_la_hace_visible_para_candidatos(cliente, reclutador, candidato):
