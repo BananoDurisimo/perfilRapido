@@ -38,7 +38,9 @@ PerfilRapido/
 
 La guía completa de instalación y variables de entorno se documenta en T29.
 
-**Requisitos:** Node.js LTS vigente y Python 3.12 o superior.
+**Requisitos:** Node.js LTS vigente, Python 3.12 o superior y PostgreSQL 16 o superior.
+
+**Variables de entorno:** copia `.env.example` como `backend/.env` y completa al menos `DATABASE_URL`.
 
 **Frontend** (http://localhost:3000):
 
@@ -54,6 +56,28 @@ npm run dev
 cd backend
 python -m venv .venv
 .venv\Scripts\activate      # Windows (en Linux o macOS: source .venv/bin/activate)
-pip install -e .
+pip install -e ".[dev]"
+alembic upgrade head        # crea o actualiza el esquema de la base de datos
 uvicorn app.main:app --reload
+```
+
+## Calidad y pruebas
+
+Las mismas comprobaciones se ejecutan en GitHub Actions en cada Pull Request (`.github/workflows/ci.yml`).
+
+**Backend** (desde `backend/`):
+
+```bash
+ruff check .
+ruff format --check .
+pytest                       # unitarias, integración (requiere DATABASE_URL) y sesgo
+```
+
+**Frontend** (desde `frontend/`):
+
+```bash
+npm run lint
+npm run format:check
+npm run typecheck
+npm test
 ```

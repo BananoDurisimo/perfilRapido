@@ -1,0 +1,9 @@
+# Finales de línea LF en el repositorio para que Windows y GitHub Actions (Linux)
+# vean los mismos archivos y Prettier y Ruff no marquen diferencias falsas.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.pdf binary
+*.docx binary
