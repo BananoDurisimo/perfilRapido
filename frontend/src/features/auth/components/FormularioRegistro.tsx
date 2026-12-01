@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRegistro } from "@/lib/esquemas";
 
@@ -124,7 +124,8 @@ export function FormularioRegistro() {
             </p>
           )}
         </div>
-        <Boton type="submit" disabled={enviando}>
+        <Boton type="submit" disabled={enviando} className="w-full py-2.5">
+          {enviando && <Spinner />}
           {enviando ? "Creando cuenta…" : "Crear cuenta"}
         </Boton>
       </form>

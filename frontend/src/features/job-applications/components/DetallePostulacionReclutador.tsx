@@ -12,7 +12,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Cargando, Titulo } from "@/components/ui";
+import { IconoFlechaIzquierda } from "@/components/iconos";
+import { Aviso, Boton, Esqueleto, Spinner } from "@/components/ui";
+import { InsigniaPostulacion } from "@/components/insignias";
 import { PanelAnalisis } from "@/features/analysis/components/PanelAnalisis";
 import { api, mensajeDeError } from "@/lib/api";
 import {
@@ -26,9 +28,13 @@ const MAXIMO_CONSULTAS = 24; // Dos minutos.
 
 function Dato({ titulo, valor }: { titulo: string; valor: string | null }) {
   return (
-    <div>
-      <dt className="text-sm font-medium text-slate-500">{titulo}</dt>
-      <dd className="whitespace-pre-line">{valor || "No registrado"}</dd>
+    <div className="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+      <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{titulo}</dt>
+      <dd
+        className={`mt-1 whitespace-pre-line ${valor ? "text-slate-800" : "text-slate-400 italic"}`}
+      >
+        {valor || "No registrado"}
+      </dd>
     </div>
   );
 }
@@ -87,19 +93,31 @@ export function DetallePostulacionReclutador() {
   }
 
   if (error) return <Aviso tipo="error">{error}</Aviso>;
-  if (!detalle) return <Cargando />;
+  if (!detalle) return <Esqueleto filas={3} />;
 
   return (
     <div className="flex flex-col gap-5">
       <Link
         href={`/reclutador/vacantes/${detalle.vacante_id}/postulaciones`}
-        className="text-sm text-indigo-700 underline"
+        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
       >
-        ← Volver a las postulaciones
+        <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+        Volver a las postulaciones
       </Link>
-      <div>
-        <Titulo>{detalle.nombre_candidato}</Titulo>
-        <p className="-mt-3 text-slate-600">Postulación a {detalle.cargo}</p>
+      <div className="flex flex-wrap items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-semibold text-white shadow-sm"
+        >
+          {detalle.nombre_candidato.trim().charAt(0).toUpperCase() || "?"}
+        </span>
+        <div className="flex-1">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            {detalle.nombre_candidato}
+          </h1>
+          <p className="text-sm text-slate-600">Postulación a {detalle.cargo}</p>
+        </div>
+        <InsigniaPostulacion estado={detalle.estado} />
       </div>
 
       {detalle.requiere_revision && (
@@ -111,10 +129,10 @@ export function DetallePostulacionReclutador() {
 
       <form
         onSubmit={cambiarEstado}
-        className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-5"
+        className="entrada flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
       >
-        <div className="flex flex-col gap-1">
-          <label htmlFor="estado" className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="estado" className="text-sm font-medium text-slate-700">
             Estado de la postulación
           </label>
           <select
@@ -122,7 +140,7 @@ export function DetallePostulacionReclutador() {
             name="estado"
             defaultValue={detalle.estado}
             key={detalle.estado}
-            className="rounded-md border border-slate-300 px-2 py-1.5"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
           >
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
@@ -132,6 +150,7 @@ export function DetallePostulacionReclutador() {
           </select>
         </div>
         <Boton type="submit" disabled={guardando}>
+          {guardando && <Spinner />}
           {guardando ? "Guardando…" : "Guardar estado"}
         </Boton>
         {mensajeEstado && (
@@ -152,9 +171,9 @@ export function DetallePostulacionReclutador() {
         />
         <section
           aria-labelledby="titulo-perfil"
-          className="rounded-lg border border-slate-200 bg-white p-5"
+          className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
         >
-          <h2 id="titulo-perfil" className="text-lg font-semibold">
+          <h2 id="titulo-perfil" className="text-lg font-semibold text-slate-900">
             Perfil del candidato
           </h2>
           <dl className="mt-4 flex flex-col gap-3">

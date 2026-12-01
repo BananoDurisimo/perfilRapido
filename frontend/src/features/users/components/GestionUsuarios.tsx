@@ -9,7 +9,8 @@
 
 import { useEffect, useState } from "react";
 
-import { Aviso, Boton, Cargando, Titulo } from "@/components/ui";
+import { IconoUsuarios } from "@/components/iconos";
+import { Aviso, Boton, Esqueleto, EstadoVacio, Insignia, Titulo } from "@/components/ui";
 import { FormularioUsuarioInterno } from "@/features/users/components/FormularioUsuarioInterno";
 import { api, mensajeDeError } from "@/lib/api";
 import type { UsuarioAdministrado } from "@/lib/esquemas";
@@ -74,13 +75,15 @@ export function GestionUsuarios() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Titulo>Usuarios</Titulo>
+      <Titulo descripcion="Cree cuentas para el equipo de selección y administre el acceso.">
+        Usuarios
+      </Titulo>
 
       <section
         aria-labelledby="titulo-nuevo"
-        className="rounded-lg border border-slate-200 bg-white p-5"
+        className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
       >
-        <h2 id="titulo-nuevo" className="mb-3 text-lg font-semibold">
+        <h2 id="titulo-nuevo" className="mb-4 text-lg font-semibold text-slate-900">
           Nuevo usuario interno
         </h2>
         <FormularioUsuarioInterno
@@ -92,19 +95,19 @@ export function GestionUsuarios() {
       </section>
 
       <section aria-labelledby="titulo-lista" className="flex flex-col gap-3">
-        <h2 id="titulo-lista" className="text-lg font-semibold">
+        <h2 id="titulo-lista" className="text-lg font-semibold text-slate-900">
           Cuentas
         </h2>
         <div className="flex flex-wrap gap-4">
           <div className="flex items-center gap-2">
-            <label htmlFor="filtro-rol" className="text-sm font-medium">
+            <label htmlFor="filtro-rol" className="text-sm font-medium text-slate-700">
               Rol
             </label>
             <select
               id="filtro-rol"
               value={rol}
               onChange={(e) => setRol(e.target.value)}
-              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
             >
               <option value="">Todos</option>
               {Object.entries(ETIQUETAS_ROL).map(([valor, texto]) => (
@@ -115,14 +118,14 @@ export function GestionUsuarios() {
             </select>
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="filtro-estado-cuenta" className="text-sm font-medium">
+            <label htmlFor="filtro-estado-cuenta" className="text-sm font-medium text-slate-700">
               Estado
             </label>
             <select
               id="filtro-estado-cuenta"
               value={estado}
               onChange={(e) => setEstado(e.target.value)}
-              className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
             >
               <option value="">Todos</option>
               {Object.entries(ETIQUETAS_ESTADO).map(([valor, texto]) => (
@@ -135,20 +138,38 @@ export function GestionUsuarios() {
         </div>
 
         {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
-        {!usuarios && !mensaje && <Cargando />}
+        {!usuarios && !mensaje && <Esqueleto filas={3} />}
         {usuarios?.length === 0 && (
-          <p className="text-slate-600">No hay cuentas con estos filtros.</p>
+          <EstadoVacio icono={<IconoUsuarios />}>No hay cuentas con estos filtros.</EstadoVacio>
         )}
         <ul className="flex flex-col gap-2">
-          {usuarios?.map((usuario) => (
-            <li key={usuario.id} className="rounded-lg border border-slate-200 bg-white p-4">
+          {usuarios?.map((usuario, i) => (
+            <li
+              key={usuario.id}
+              className="entrada rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-md"
+              style={{ "--retraso": `${Math.min(i, 8) * 30}ms` } as React.CSSProperties}
+            >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="font-medium">{usuario.nombre}</p>
-                  <p className="text-sm text-slate-600">
-                    {usuario.correo} · {ETIQUETAS_ROL[usuario.rol]} ·{" "}
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                      usuario.estado === "activo"
+                        ? "bg-indigo-100 text-indigo-700"
+                        : "bg-slate-100 text-slate-500"
+                    }`}
+                  >
+                    {usuario.nombre.trim().charAt(0).toUpperCase() || "?"}
+                  </span>
+                  <div>
+                    <p className="font-medium text-slate-900">{usuario.nombre}</p>
+                    <p className="text-sm text-slate-600">
+                      {usuario.correo} · {ETIQUETAS_ROL[usuario.rol]}
+                    </p>
+                  </div>
+                  <Insignia tono={usuario.estado === "activo" ? "verde" : "gris"}>
                     {ETIQUETAS_ESTADO[usuario.estado]}
-                  </p>
+                  </Insignia>
                 </div>
                 <div className="flex gap-2">
                   {usuario.rol !== "candidato" && (
@@ -174,7 +195,7 @@ export function GestionUsuarios() {
                 </div>
               </div>
               {editando === usuario.id && (
-                <div className="mt-4 border-t border-slate-200 pt-4">
+                <div className="mt-4 animate-aparecer border-t border-slate-100 pt-4">
                   <FormularioUsuarioInterno
                     usuario={usuario}
                     onCancelar={() => setEditando(null)}

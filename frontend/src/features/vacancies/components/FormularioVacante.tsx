@@ -8,7 +8,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 
-import { AreaTexto, Aviso, Boton, Campo } from "@/components/ui";
+import { IconoMas } from "@/components/iconos";
+import { AreaTexto, Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaVacante, type Vacante } from "@/lib/esquemas";
 
@@ -74,7 +75,11 @@ export function FormularioVacante({
   }
 
   return (
-    <form onSubmit={guardar} noValidate className="flex flex-col gap-4">
+    <form
+      onSubmit={guardar}
+      noValidate
+      className="entrada flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+    >
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Campo etiqueta="Cargo" nombre="cargo" defaultValue={vacante?.cargo} error={errores.cargo} />
       <AreaTexto
@@ -95,13 +100,18 @@ export function FormularioVacante({
         defaultValue={vacante?.experiencia_requerida ?? ""}
       />
 
-      <fieldset className="flex flex-col gap-2 rounded-md border border-slate-200 p-3">
-        <legend className="px-1 text-sm font-medium">Habilidades requeridas</legend>
-        {errores.requisitos && <p className="text-sm text-red-700">{errores.requisitos}</p>}
+      <fieldset className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+        <legend className="px-1 text-sm font-medium text-slate-700">Habilidades requeridas</legend>
+        {errores.requisitos && (
+          <p className="animate-aparecer-suave text-sm text-red-700">{errores.requisitos}</p>
+        )}
         {requisitos.map((requisito, indice) => (
-          <div key={requisito.clave} className="flex flex-wrap items-end gap-2">
+          <div key={requisito.clave} className="flex animate-aparecer flex-wrap items-end gap-2">
             <div className="flex flex-1 flex-col gap-1">
-              <label htmlFor={`habilidad-${requisito.clave}`} className="text-xs text-slate-600">
+              <label
+                htmlFor={`habilidad-${requisito.clave}`}
+                className="text-xs font-medium text-slate-600"
+              >
                 Habilidad {indice + 1}
               </label>
               <input
@@ -109,11 +119,14 @@ export function FormularioVacante({
                 name={`habilidad-${requisito.clave}`}
                 defaultValue={requisito.habilidad}
                 maxLength={100}
-                className="rounded-md border border-slate-300 px-3 py-1.5"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
               />
             </div>
             <div className="flex w-36 flex-col gap-1">
-              <label htmlFor={`nivel-${requisito.clave}`} className="text-xs text-slate-600">
+              <label
+                htmlFor={`nivel-${requisito.clave}`}
+                className="text-xs font-medium text-slate-600"
+              >
                 Nivel (opcional)
               </label>
               <input
@@ -121,7 +134,7 @@ export function FormularioVacante({
                 name={`nivel-${requisito.clave}`}
                 defaultValue={requisito.nivel}
                 maxLength={30}
-                className="rounded-md border border-slate-300 px-3 py-1.5"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
               />
             </div>
             <Boton
@@ -145,11 +158,13 @@ export function FormularioVacante({
             ])
           }
         >
+          <IconoMas className="h-4 w-4" />
           Agregar habilidad
         </Boton>
       </fieldset>
 
-      <Boton type="submit" disabled={enviando} className="self-start">
+      <Boton type="submit" disabled={enviando} className="self-start px-5 py-2.5">
+        {enviando && <Spinner />}
         {enviando ? "Guardando…" : vacante ? "Guardar cambios" : "Crear vacante (borrador)"}
       </Boton>
     </form>

@@ -8,7 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, cerrarSesion, mensajeDeError } from "@/lib/api";
 
 export function EliminarCuenta() {
@@ -42,7 +42,7 @@ export function EliminarCuenta() {
   return (
     <section
       aria-labelledby="titulo-eliminar"
-      className="rounded-lg border border-red-200 bg-white p-5"
+      className="entrada rounded-xl border border-red-200 bg-white p-6 shadow-xs"
     >
       <h2 id="titulo-eliminar" className="text-lg font-semibold text-red-800">
         Eliminar mi cuenta
@@ -60,12 +60,18 @@ export function EliminarCuenta() {
           required
         />
         <div className="flex items-start gap-2">
-          <input id="confirmo" name="confirmo" type="checkbox" className="mt-1" />
-          <label htmlFor="confirmo" className="text-sm">
+          <input
+            id="confirmo"
+            name="confirmo"
+            type="checkbox"
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-red-600"
+          />
+          <label htmlFor="confirmo" className="text-sm text-slate-700">
             Entiendo que se eliminarán todos mis datos.
           </label>
         </div>
         <Boton type="submit" variante="peligro" disabled={enviando} className="self-start">
+          {enviando && <Spinner />}
           {enviando ? "Eliminando…" : "Eliminar mi cuenta"}
         </Boton>
       </form>

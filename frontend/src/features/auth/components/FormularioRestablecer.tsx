@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRestablecer } from "@/lib/esquemas";
 
@@ -93,7 +93,8 @@ export function FormularioRestablecer() {
           autoComplete="new-password"
           error={errores.confirmacion}
         />
-        <Boton type="submit" disabled={enviando}>
+        <Boton type="submit" disabled={enviando} className="w-full py-2.5">
+          {enviando && <Spinner />}
           {enviando ? "Guardando…" : "Guardar contraseña"}
         </Boton>
       </form>

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
 import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
@@ -74,7 +74,8 @@ export function FormularioLogin() {
           autoComplete="current-password"
           error={errores.contrasena}
         />
-        <Boton type="submit" disabled={enviando}>
+        <Boton type="submit" disabled={enviando} className="w-full py-2.5">
+          {enviando && <Spinner />}
           {enviando ? "Ingresando…" : "Ingresar"}
         </Boton>
       </form>

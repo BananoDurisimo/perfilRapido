@@ -8,7 +8,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { Aviso, Boton } from "@/components/ui";
+import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 
 type Estado =
@@ -66,8 +66,9 @@ export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
       <Boton
         onClick={postularme}
         disabled={estado.tipo === "enviando" || estado.tipo === "error"}
-        className="self-start"
+        className="self-start px-5 py-2.5"
       >
+        {estado.tipo === "enviando" && <Spinner />}
         {estado.tipo === "enviando" ? "Enviando postulación…" : "Postularme"}
       </Boton>
     </div>

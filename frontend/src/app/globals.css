@@ -1,30 +1,105 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Estilos base de PerfilRápido.
+ *
+ * Tema claro, sobrio y profesional. Las animaciones son cortas y sutiles, y se
+ * desactivan si el sistema operativo pide reducir el movimiento (accesibilidad).
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
+@theme {
+  --font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --animate-aparecer: aparecer 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-aparecer-suave: aparecer-suave 0.25s ease-out both;
+  --animate-brillo: brillo 1.4s ease-in-out infinite;
+  --animate-girar: girar 0.8s linear infinite;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes aparecer-suave {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes brillo {
+    0% {
+      background-position: -200% 0;
+    }
+    100% {
+      background-position: 200% 0;
+    }
+  }
+
+  @keyframes girar {
+    to {
+      transform: rotate(360deg);
+    }
   }
 }
 
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
+  @apply bg-slate-50 font-sans text-slate-900;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  @apply bg-indigo-100 text-indigo-900;
+}
+
+/* Anillo de foco visible solo al navegar con teclado. */
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-indigo-500;
+}
+
+/* Entrada escalonada: style={{ "--retraso": "80ms" }} en cada elemento. */
+.entrada {
+  animation: var(--animate-aparecer);
+  animation-delay: var(--retraso, 0ms);
+}
+
+/* Bloque de carga con brillo que se desplaza. */
+.esqueleto {
+  @apply rounded-md bg-slate-200;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.6) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-brillo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
