@@ -44,9 +44,9 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await reclutador.goto("/reclutador/vacantes/nueva");
   await reclutador.getByLabel("Cargo").fill(cargo);
   await reclutador.getByLabel("Descripción").fill("Análisis de información comercial y tableros.");
-  await reclutador.getByLabel("Habilidad 1").fill("SQL");
+  await reclutador.getByLabel("Habilidad 1", { exact: true }).fill("SQL");
   await reclutador.getByRole("button", { name: "Agregar habilidad" }).click();
-  await reclutador.getByLabel("Habilidad 2").fill("Python");
+  await reclutador.getByLabel("Habilidad 2", { exact: true }).fill("Python");
   await reclutador.getByRole("button", { name: "Crear vacante (borrador)" }).click();
   await expect(reclutador.getByRole("heading", { name: cargo })).toBeVisible();
   await reclutador.getByRole("button", { name: "Publicar" }).click();
