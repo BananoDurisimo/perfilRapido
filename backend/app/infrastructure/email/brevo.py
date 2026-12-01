@@ -44,6 +44,22 @@ class EnviadorBrevo:
             ),
         )
 
+    def enviar_recuperacion(self, nombre: str, correo: str, enlace: str) -> None:
+        nombre_html = html.escape(nombre)
+        enlace_html = html.escape(enlace, quote=True)
+        self._enviar(
+            nombre,
+            correo,
+            asunto="Restablece tu contraseña de PerfilRápido",
+            contenido=(
+                f"<p>Hola {nombre_html}:</p>"
+                "<p>Recibimos una solicitud para restablecer tu contraseña. Abre este "
+                "enlace para elegir una nueva. Vence en 1 hora y solo se puede usar una vez.</p>"
+                f'<p><a href="{enlace_html}">Restablecer mi contraseña</a></p>'
+                "<p>Si no la solicitaste, ignora este mensaje: tu contraseña no cambia.</p>"
+            ),
+        )
+
     def _enviar(self, nombre: str, correo: str, asunto: str, contenido: str) -> None:
         try:
             respuesta = self._cliente.post(

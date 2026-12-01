@@ -6,6 +6,7 @@ DATABASE_URL; sin ella se omiten.
 
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 from alembic import command
@@ -15,6 +16,7 @@ from sqlalchemy import text
 
 from app.infrastructure.database.session import obtener_engine
 from app.infrastructure.security.contrasenas import HasherArgon2
+from app.interfaces.api.dependencies import obtener_enviador_correo
 from app.main import app
 
 pytestmark = pytest.mark.skipif(
@@ -186,3 +188,31 @@ def test_limite_de_intentos_de_registro(cliente):
     )
 
     assert respuesta.status_code == 429
+
+
+def test_cp05_recuperacion_de_contrasena_en_la_api(cliente, crear_usuario):
+    enlaces: list[str] = []
+
+    class Correo:
+        def enviar_recuperacion(self, nombre, correo, enlace):
+            enlaces.append(enlace)
+
+    app.dependency_overrides[obtener_enviador_correo] = Correo
+    try:
+        crear_usuario("cp05@ejemplo.test")
+        existe = cliente.post("/auth/recuperar-contrasena", json={"correo": "cp05@ejemplo.test"})
+        no_existe = cliente.post(
+            "/auth/recuperar-contrasena", json={"correo": "nadie@ejemplo.test"}
+        )
+        assert existe.status_code == no_existe.status_code == 202
+        assert existe.json() == no_existe.json()
+
+        token = parse_qs(urlparse(enlaces[-1]).query)["token"][0]
+        cuerpo = {"token": token, "nueva_contrasena": "clave-nueva-123"}
+        assert cliente.post("/auth/restablecer-contrasena", json=cuerpo).status_code == 200
+        assert cliente.post("/auth/restablecer-contrasena", json=cuerpo).status_code == 400
+
+        assert _login(cliente, "cp05@ejemplo.test", "clave-nueva-123").status_code == 200
+        assert _login(cliente, "cp05@ejemplo.test").status_code == 401
+    finally:
+        app.dependency_overrides.pop(obtener_enviador_correo, None)

@@ -12,3 +12,6 @@ logger = logging.getLogger("perfilrapido.correo")
 class EnviadorConsola:
     def enviar_verificacion(self, nombre: str, correo: str, enlace: str) -> None:
         logger.info("[desarrollo] Enlace de verificación: %s", enlace)
+
+    def enviar_recuperacion(self, nombre: str, correo: str, enlace: str) -> None:
+        logger.info("[desarrollo] Enlace de recuperación: %s", enlace)

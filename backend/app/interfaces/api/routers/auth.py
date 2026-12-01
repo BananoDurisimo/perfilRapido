@@ -2,19 +2,22 @@
 
 - T06 (RF-01, RF-02): registro, verificación de correo y reenvío del enlace.
 - T07 (RF-03): inicio de sesión, renovación, cierre de sesión y usuario actual.
+- T08 (RF-04): recuperación de contraseña.
 """
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, status
 
+from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import DatosRegistro, ServicioRegistro
 from app.application.users.sesion import ServicioSesion
 from app.domain.users.entities import ParTokens, Usuario, normalizar_correo
-from app.domain.users.errors import CredencialesInvalidas
+from app.domain.users.errors import CredencialesInvalidas, EnlaceInvalido
 from app.interfaces.api.dependencies import (
     Limitadores,
     obtener_limitadores,
+    obtener_servicio_recuperacion,
     obtener_servicio_registro,
     obtener_servicio_sesion,
 )
@@ -24,9 +27,11 @@ from app.interfaces.api.schemas.auth import (
     RespuestaSesion,
     RespuestaUsuario,
     SolicitudLogin,
+    SolicitudRecuperacion,
     SolicitudReenvio,
     SolicitudRegistro,
     SolicitudRenovacion,
+    SolicitudRestablecimiento,
     SolicitudVerificacion,
 )
 from app.interfaces.api.seguridad import UsuarioActual
@@ -36,6 +41,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticación"])
 Registro = Annotated[ServicioRegistro, Depends(obtener_servicio_registro)]
 Sesion = Annotated[ServicioSesion, Depends(obtener_servicio_sesion)]
 Limites = Annotated[Limitadores, Depends(obtener_limitadores)]
+Recuperacion = Annotated[ServicioRecuperacion, Depends(obtener_servicio_recuperacion)]
 
 
 def _ip(request: Request) -> str:
@@ -139,3 +145,41 @@ def usuario_actual(usuario: UsuarioActual) -> RespuestaUsuario:
     return RespuestaUsuario(
         id=usuario.id, nombre=usuario.nombre, correo=usuario.correo, rol=usuario.rol.value
     )
+
+
+# --- Recuperación de contraseña (T08) ---
+
+
+@router.post(
+    "/recuperar-contrasena",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=RespuestaMensaje,
+)
+def solicitar_recuperacion(
+    solicitud: SolicitudRecuperacion, servicio: Recuperacion, limites: Limites, request: Request
+) -> RespuestaMensaje:
+    clave = f"recuperar:{_ip(request)}"
+    limites.registro_ip.verificar(clave)
+    limites.registro_ip.registrar(clave)
+    servicio.solicitar(solicitud.correo)
+    # Misma respuesta exista o no el correo (RF-04).
+    return RespuestaMensaje(
+        mensaje="Si el correo está registrado, enviamos un enlace para restablecer la contraseña."
+    )
+
+
+@router.post("/restablecer-contrasena", response_model=RespuestaMensaje)
+def restablecer_contrasena(
+    solicitud: SolicitudRestablecimiento,
+    servicio: Recuperacion,
+    limites: Limites,
+    request: Request,
+) -> RespuestaMensaje:
+    clave = f"restablecer:{_ip(request)}"
+    limites.restablecer_ip.verificar(clave)
+    try:
+        servicio.restablecer(solicitud.token, solicitud.nueva_contrasena)
+    except EnlaceInvalido:
+        limites.restablecer_ip.registrar(clave)
+        raise
+    return RespuestaMensaje(mensaje="Contraseña actualizada. Ya puedes iniciar sesión.")

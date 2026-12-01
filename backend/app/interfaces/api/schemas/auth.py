@@ -60,3 +60,15 @@ class RespuestaUsuario(BaseModel):
     nombre: str
     correo: str
     rol: str
+
+
+# --- Recuperación de contraseña (T08) ---
+
+
+class SolicitudRecuperacion(BaseModel):
+    correo: str = Field(max_length=254, pattern=PATRON_CORREO)
+
+
+class SolicitudRestablecimiento(BaseModel):
+    token: str = Field(min_length=10, max_length=200)
+    nueva_contrasena: str = Field(min_length=8, max_length=128)

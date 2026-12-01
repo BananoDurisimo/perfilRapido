@@ -43,6 +43,9 @@ class RepositorioEnMemoria:
     def obtener_hash_contrasena(self, usuario_id):
         return self.hashes[usuario_id]
 
+    def actualizar_contrasena(self, usuario_id, contrasena_hash):
+        self.hashes[usuario_id] = contrasena_hash
+
     def registrar_actividad_candidato(self, usuario_id, momento):
         self.actividad[usuario_id] = momento
 
@@ -104,6 +107,11 @@ class CorreoEnMemoria:
     falla: bool = False
 
     def enviar_verificacion(self, nombre, correo, enlace):
+        if self.falla:
+            raise ErrorServicioCorreo()
+        self.enviados.append((nombre, correo, enlace))
+
+    def enviar_recuperacion(self, nombre, correo, enlace):
         if self.falla:
             raise ErrorServicioCorreo()
         self.enviados.append((nombre, correo, enlace))
