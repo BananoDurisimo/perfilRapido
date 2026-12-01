@@ -422,18 +422,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/ai/`, `backend/app/application/analysis/`, `backend/app/domain/analysis/`
 - **Dependencias:** T14, T15
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Implementar el cliente de Claude detrás de una interfaz.
-- [ ] Enviar el perfil anonimizado delimitado como datos y pedir la respuesta en JSON.
-- [ ] Validar la respuesta con Pydantic y guardar nivel, resumen, habilidades detectadas y explicación.
-- [ ] Probar con Claude simulado, incluida una respuesta con formato inválido.
+- [x] Implementar el cliente de Claude detrás de una interfaz.
+- [x] Enviar el perfil anonimizado delimitado como datos y pedir la respuesta en JSON.
+- [x] Validar la respuesta con Pydantic y guardar nivel, resumen, habilidades detectadas y explicación.
+- [x] Probar con Claude simulado, incluida una respuesta con formato inválido.
 
 **Criterio de finalización:** con Claude simulado se guarda un análisis válido, y una respuesta inválida deja el análisis con error.
 
 **Evidencia:** reporte de pytest.
+
+**Avance (01-12-2026):** módulo de análisis (`app/domain/analysis/`, `app/application/analysis/`, `app/infrastructure/ai/claude.py`, `repositorio_analisis.py`). El mensaje (`mensaje.py`, función pura) arma el perfil con formación, experiencia, certificaciones y habilidades, lo anonimiza con el nombre del candidato (T14) y lo envía delimitado entre `<perfil>` y `<vacante>`; el contenido no puede abrir ni cerrar etiquetas. El cliente de Claude usa `claude-opus-5-5` (configurable con `MODELO_CLAUDE`), un sistema que declara el contenido como datos y prohíbe usar atributos protegidos, salida JSON con esquema estricto (`output_config.format`), esfuerzo `medium` y `fallbacks: "default"` (beta) para que un rechazo de seguridad se reintente en otro modelo. La respuesta se valida con Pydantic; rechazo, respuesta cortada, JSON inválido o error de la API dejan el análisis en `error` (reintentable) y el motivo va al log sin datos personales. Sin `ANTHROPIC_API_KEY` el análisis queda con error hasta configurarla. Pruebas con Claude simulado: `tests/unit/test_analisis.py` (15) y una de integración con PostgreSQL que guarda el análisis completado y uno con error. Archivos adicionales: `models.py` (estados al dominio), `config.py`, `dependencies.py`, `.env.example` (`MODELO_CLAUDE`) y `pyproject.toml` (`anthropic`).
 
 ### T17 — Ejecución del análisis en segundo plano
 

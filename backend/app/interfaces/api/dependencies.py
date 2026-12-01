@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.application.analysis.analizar import ServicioAnalisis
 from app.application.candidates.cuenta import ServicioCuentaCandidato
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
 from app.application.candidates.perfil import ServicioPerfil
@@ -17,8 +18,11 @@ from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
 from app.application.vacancies.gestion import ServicioVacantes
+from app.domain.analysis.ports import ProveedorIA
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
+from app.infrastructure.ai.claude import ClienteClaude, ProveedorNoConfigurado
 from app.infrastructure.anonymization.anonimizador import Anonimizador
+from app.infrastructure.database.repositorio_analisis import RepositorioAnalisisSQL
 from app.infrastructure.database.repositorio_auditoria import AuditorSQL
 from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
 from app.infrastructure.database.repositorio_postulaciones import (
@@ -198,3 +202,18 @@ def obtener_servicio_postulaciones(
         auditor=AuditorSQL(sesion),
         reloj=RelojSistema(),
     )
+
+
+# --- Análisis con IA (T16) ---
+
+
+@lru_cache(maxsize=1)
+def obtener_proveedor_ia() -> ProveedorIA:
+    config = obtener_configuracion()
+    if not config.anthropic_api_key:
+        return ProveedorNoConfigurado()
+    return ClienteClaude(config.anthropic_api_key, config.modelo_claude)
+
+
+def crear_servicio_analisis(sesion: Session, proveedor: ProveedorIA) -> ServicioAnalisis:
+    return ServicioAnalisis(RepositorioAnalisisSQL(sesion), proveedor, Anonimizador())
