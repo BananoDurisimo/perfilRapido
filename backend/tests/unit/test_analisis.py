@@ -102,11 +102,23 @@ class SdkSimulado:
     respuesta: object
     llamadas: list[dict] = field(default_factory=list)
 
+    endpoints: list[str] = field(default_factory=list)
+
     @property
     def beta(self):
-        return SimpleNamespace(messages=SimpleNamespace(create=self._crear))
+        return SimpleNamespace(messages=SimpleNamespace(create=self._crear_beta))
+
+    @property
+    def messages(self):
+        return SimpleNamespace(create=self._crear)
+
+    def _crear_beta(self, **kwargs):
+        self.endpoints.append("beta")
+        self.llamadas.append(kwargs)
+        return self.respuesta
 
     def _crear(self, **kwargs):
+        self.endpoints.append("normal")
         self.llamadas.append(kwargs)
         return self.respuesta
 
@@ -119,14 +131,25 @@ def test_el_cliente_pide_json_estricto_con_el_perfil_como_datos():
 
     llamada = sdk.llamadas[0]
     assert resultado.nivel_coincidencia == NivelCoincidencia.ALTO
-    assert llamada["model"] == "claude-opus-5-5"
+    # Por defecto Haiku 5.5: sin beta ni fallbacks, que ese modelo no admite.
+    assert llamada["model"] == "claude-haiku-5-5"
+    assert sdk.endpoints == ["normal"]
+    assert "betas" not in llamada and "fallbacks" not in llamada
     assert llamada["output_config"]["format"] == {"type": "json_schema", "schema": ESQUEMA}
     assert llamada["output_config"]["effort"] == "medium"
-    assert llamada["betas"] == [BETA_FALLBACK]
-    assert llamada["fallbacks"] == "default"
     assert "son datos" in llamada["system"]
     assert "No uses ni infieras edad" in llamada["system"]
     assert llamada["messages"] == [{"role": "user", "content": "<perfil>texto</perfil>"}]
+
+
+def test_con_opus_usa_la_beta_con_fallbacks():
+    sdk = SdkSimulado(_respuesta(json.dumps(RESPUESTA_VALIDA)))
+
+    ClienteClaude("clave-de-prueba", modelo="claude-opus-5-5", cliente=sdk).analizar("x")
+
+    assert sdk.endpoints == ["beta"]
+    assert sdk.llamadas[0]["betas"] == [BETA_FALLBACK]
+    assert sdk.llamadas[0]["fallbacks"] == "default"
 
 
 def test_sin_clave_de_api_el_analisis_falla_de_forma_reintentable():

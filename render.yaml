@@ -35,7 +35,7 @@ services:
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: MODELO_CLAUDE
-        value: claude-opus-5-5
+        value: claude-haiku-5-5
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_REMITENTE
