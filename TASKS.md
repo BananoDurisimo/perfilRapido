@@ -625,16 +625,18 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(admin)/`, `frontend/src/features/users/`, `frontend/src/features/audit/`
 - **Dependencias:** T09, T18, T19
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear la gestión de usuarios internos y el estado de las cuentas.
-- [ ] Crear la consulta de auditoría.
+- [x] Crear la gestión de usuarios internos y el estado de las cuentas.
+- [x] Crear la consulta de auditoría.
 
 **Criterio de finalización:** el administrador gestiona usuarios y consulta la auditoría.
 
 **Evidencia:** pruebas de componentes y capturas.
+
+**Avance (01-12-2026):** `/admin/usuarios` (`GestionUsuarios`, `FormularioUsuarioInterno`): creación de administradores y reclutadores (roles fijos), listado con filtros por rol y estado, edición de usuarios internos (nombre, correo, rol y contraseña opcional) y desactivación o reactivación de cualquier cuenta; los datos de un candidato no se editan desde aquí. `/admin/auditoria` (`ConsultaAuditoria`): registros con fecha, usuario, operación y elemento, filtros por operación, elemento y fechas, y paginación de 50. Pruebas: `src/features/users/panel-admin.test.tsx` (4). Ajuste: `Campo` (`src/components/ui.tsx`) acepta un `id` propio para que las etiquetas sigan asociadas cuando hay varios formularios iguales en la página.
 
 ### T26 — Integración de extremo a extremo
 
