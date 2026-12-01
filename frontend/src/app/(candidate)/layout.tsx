@@ -12,7 +12,7 @@ export default function LayoutCandidato({ children }: { children: React.ReactNod
           { href: "/perfil", texto: "Mi perfil" },
         ]}
       />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <main className="entrada mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
     </>
   );
 }

@@ -4,7 +4,8 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 
-import { Aviso, Boton } from "@/components/ui";
+import { IconoSubir } from "@/components/iconos";
+import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
 
@@ -59,9 +60,9 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
   return (
     <section
       aria-labelledby="titulo-hoja"
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
     >
-      <h2 id="titulo-hoja" className="text-lg font-semibold">
+      <h2 id="titulo-hoja" className="text-lg font-semibold text-slate-900">
         Hoja de vida
       </h2>
       <p id="ayuda-hoja" className="mt-1 text-sm text-slate-600">
@@ -71,23 +72,29 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
       <div className="mt-4 flex flex-col gap-3">
         {exito && <Aviso tipo="exito">Procesamos su hoja de vida. Revise sus datos abajo.</Aviso>}
         {error && <Aviso tipo="error">{error}</Aviso>}
-        <label htmlFor="archivo" className="text-sm font-medium">
-          Seleccionar archivo
-        </label>
-        <input
-          ref={entrada}
-          id="archivo"
-          type="file"
-          accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          aria-describedby="ayuda-hoja"
-          onChange={elegir}
-          className="text-sm"
-        />
+        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center transition-colors hover:border-indigo-300 hover:bg-indigo-50/40">
+          <span className="rounded-full bg-white p-3 text-indigo-600 shadow-xs ring-1 ring-slate-200">
+            <IconoSubir />
+          </span>
+          <label htmlFor="archivo" className="text-sm font-medium text-slate-700">
+            Seleccionar archivo
+          </label>
+          <input
+            ref={entrada}
+            id="archivo"
+            type="file"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            aria-describedby="ayuda-hoja"
+            onChange={elegir}
+            className="max-w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white file:transition-colors hover:file:bg-indigo-700"
+          />
+        </div>
         <Boton
           onClick={cargar}
           disabled={!archivo || Boolean(error) || enviando}
           className="self-start"
         >
+          {enviando && <Spinner />}
           {enviando ? "Procesando hoja de vida…" : "Cargar hoja de vida"}
         </Boton>
       </div>

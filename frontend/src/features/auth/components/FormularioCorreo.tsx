@@ -8,7 +8,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaCorreo } from "@/lib/esquemas";
 
@@ -56,7 +56,8 @@ export function FormularioCorreo({ ruta, textoBoton }: Props) {
         autoComplete="email"
         error={errorCampo}
       />
-      <Boton type="submit" disabled={enviando}>
+      <Boton type="submit" disabled={enviando} className="w-full py-2.5">
+        {enviando && <Spinner />}
         {enviando ? "Enviando…" : textoBoton}
       </Boton>
     </form>

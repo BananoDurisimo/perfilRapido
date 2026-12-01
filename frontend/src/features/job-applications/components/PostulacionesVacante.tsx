@@ -10,7 +10,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import { Aviso, Cargando, Titulo } from "@/components/ui";
+import { IconoFlechaIzquierda, IconoUsuarios } from "@/components/iconos";
+import { Aviso, Esqueleto, EstadoVacio, Insignia, Titulo } from "@/components/ui";
+import { InsigniaPostulacion } from "@/components/insignias";
 import { NivelCoincidencia } from "@/features/analysis/components/PanelAnalisis";
 import { api, mensajeDeError } from "@/lib/api";
 import {
@@ -64,14 +66,15 @@ export function PostulacionesVacante() {
     <>
       <Link
         href={`/reclutador/vacantes/${vacanteId}`}
-        className="text-sm text-indigo-700 underline"
+        className="group mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
       >
-        ← Volver a la vacante
+        <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+        Volver a la vacante
       </Link>
       <Titulo>Postulaciones{vacante ? `: ${vacante.cargo}` : ""}</Titulo>
-      <div className="mb-4 flex flex-wrap gap-4">
+      <div className="mb-5 flex flex-wrap gap-4">
         <div className="flex items-center gap-2">
-          <label htmlFor="filtro-estado" className="text-sm font-medium">
+          <label htmlFor="filtro-estado" className="text-sm font-medium text-slate-700">
             Estado
           </label>
           <select
@@ -81,7 +84,7 @@ export function PostulacionesVacante() {
               setPostulaciones(null);
               setEstado(e.target.value as EstadoPostulacion | "");
             }}
-            className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
           >
             <option value="">Todos</option>
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
@@ -92,14 +95,14 @@ export function PostulacionesVacante() {
           </select>
         </div>
         <div className="flex items-center gap-2">
-          <label htmlFor="filtro-nivel" className="text-sm font-medium">
+          <label htmlFor="filtro-nivel" className="text-sm font-medium text-slate-700">
             Nivel de coincidencia
           </label>
           <select
             id="filtro-nivel"
             value={nivel}
             onChange={(e) => setNivel(e.target.value as typeof nivel)}
-            className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
           >
             <option value="">Todos</option>
             <option value="alto">Alta</option>
@@ -110,57 +113,71 @@ export function PostulacionesVacante() {
       </div>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
-      {!error && postulaciones === null && <Cargando />}
+      {!error && postulaciones === null && <Esqueleto filas={3} />}
       {postulaciones && visibles.length === 0 && (
-        <p className="text-slate-600">No hay postulaciones con estos filtros.</p>
+        <EstadoVacio icono={<IconoUsuarios />}>No hay postulaciones con estos filtros.</EstadoVacio>
       )}
       {visibles.length > 0 && (
-        <table className="w-full border-collapse overflow-hidden rounded-lg bg-white text-left text-sm">
-          <caption className="sr-only">Postulaciones de la vacante</caption>
-          <thead className="bg-slate-100 text-slate-700">
-            <tr>
-              <th scope="col" className="px-4 py-2">
-                Candidato
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Fecha
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Estado
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Análisis
-              </th>
-              <th scope="col" className="px-4 py-2">
-                Revisión
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {visibles.map((p) => (
-              <tr key={p.id} className="border-t border-slate-200">
-                <td className="px-4 py-2">
-                  <Link
-                    href={`/reclutador/postulaciones/${p.id}`}
-                    className="text-indigo-700 underline"
-                  >
-                    {p.nombre_candidato}
-                  </Link>
-                </td>
-                <td className="px-4 py-2">{formatoFecha.format(new Date(p.fecha))}</td>
-                <td className="px-4 py-2">{ETIQUETAS_ESTADO_POSTULACION[p.estado]}</td>
-                <td className="px-4 py-2">
-                  {p.nivel_coincidencia ? (
-                    <NivelCoincidencia nivel={p.nivel_coincidencia} />
-                  ) : (
-                    (p.estado_analisis && TEXTO_ANALISIS[p.estado_analisis]) || "Sin análisis"
-                  )}
-                </td>
-                <td className="px-4 py-2">{p.requiere_revision ? "Revisar perfil" : "—"}</td>
+        <div className="entrada overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Postulaciones de la vacante</caption>
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Candidato
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Fecha
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Estado
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Análisis
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  Revisión
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {visibles.map((p) => (
+                <tr key={p.id} className="transition-colors hover:bg-slate-50">
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/reclutador/postulaciones/${p.id}`}
+                      className="font-medium text-slate-900 hover:text-indigo-700"
+                    >
+                      {p.nombre_candidato}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3 text-slate-600">
+                    {formatoFecha.format(new Date(p.fecha))}
+                  </td>
+                  <td className="px-4 py-3">
+                    <InsigniaPostulacion estado={p.estado} />
+                  </td>
+                  <td className="px-4 py-3">
+                    {p.nivel_coincidencia ? (
+                      <NivelCoincidencia nivel={p.nivel_coincidencia} />
+                    ) : (
+                      <span className="text-slate-500">
+                        {(p.estado_analisis && TEXTO_ANALISIS[p.estado_analisis]) || "Sin análisis"}
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {p.requiere_revision ? (
+                      <Insignia tono="ambar">Revisar perfil</Insignia>
+                    ) : (
+                      <span className="text-slate-400">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

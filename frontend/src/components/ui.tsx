@@ -1,11 +1,19 @@
 /**
- * Componentes básicos de formulario y avisos (T20 en adelante).
+ * Componentes visuales compartidos.
  *
  * Accesibilidad básica (PROJECT_SPEC.md 13): cada campo tiene etiqueta, los errores se
- * asocian al campo con aria-describedby y los avisos no dependen solo del color.
+ * asocian al campo con aria-describedby y los avisos no dependen solo del color (llevan
+ * ícono y texto). Las transiciones son cortas y respetan "reducir movimiento".
  */
 
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
+
+import { IconoAlerta, IconoCheck, IconoInfo } from "@/components/iconos";
+
+const ESTILO_CAMPO =
+  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs transition-colors " +
+  "placeholder:text-slate-400 hover:border-slate-400 focus:border-indigo-500 focus:outline-none " +
+  "focus:ring-4 focus:ring-indigo-100 aria-invalid:border-red-500 aria-invalid:focus:ring-red-100";
 
 type PropsCampo = ComponentProps<"input"> & {
   etiqueta: string;
@@ -14,14 +22,22 @@ type PropsCampo = ComponentProps<"input"> & {
   ayuda?: string;
 };
 
-export function Campo({ etiqueta, nombre, error, ayuda, id, ...props }: PropsCampo) {
+export function Campo({
+  etiqueta,
+  nombre,
+  error,
+  ayuda,
+  id,
+  className = "",
+  ...props
+}: PropsCampo) {
   // El id puede diferir del nombre cuando hay varios formularios iguales en la página.
   const idCampo = id ?? nombre;
   const idAyuda = ayuda ? `${idCampo}-ayuda` : undefined;
   const idError = error ? `${idCampo}-error` : undefined;
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={idCampo} className="text-sm font-medium text-slate-800">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={idCampo} className="text-sm font-medium text-slate-700">
         {etiqueta}
       </label>
       <input
@@ -29,7 +45,7 @@ export function Campo({ etiqueta, nombre, error, ayuda, id, ...props }: PropsCam
         name={nombre}
         aria-invalid={error ? true : undefined}
         aria-describedby={[idAyuda, idError].filter(Boolean).join(" ") || undefined}
-        className="rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 aria-invalid:border-red-600"
+        className={`${ESTILO_CAMPO} ${className}`}
         {...props}
       />
       {ayuda && (
@@ -38,7 +54,7 @@ export function Campo({ etiqueta, nombre, error, ayuda, id, ...props }: PropsCam
         </p>
       )}
       {error && (
-        <p id={idError} className="text-sm text-red-700">
+        <p id={idError} className="animate-aparecer-suave text-sm text-red-700">
           {error}
         </p>
       )}
@@ -54,8 +70,8 @@ type PropsAreaTexto = ComponentProps<"textarea"> & {
 
 export function AreaTexto({ etiqueta, nombre, error, ...props }: PropsAreaTexto) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={nombre} className="text-sm font-medium text-slate-800">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={nombre} className="text-sm font-medium text-slate-700">
         {etiqueta}
       </label>
       <textarea
@@ -63,11 +79,11 @@ export function AreaTexto({ etiqueta, nombre, error, ...props }: PropsAreaTexto)
         name={nombre}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${nombre}-error` : undefined}
-        className="min-h-24 rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+        className={`min-h-24 ${ESTILO_CAMPO}`}
         {...props}
       />
       {error && (
-        <p id={`${nombre}-error`} className="text-sm text-red-700">
+        <p id={`${nombre}-error`} className="animate-aparecer-suave text-sm text-red-700">
           {error}
         </p>
       )}
@@ -75,56 +91,173 @@ export function AreaTexto({ etiqueta, nombre, error, ...props }: PropsAreaTexto)
   );
 }
 
-type Variante = "primario" | "secundario" | "peligro";
+type Variante = "primario" | "secundario" | "peligro" | "fantasma";
 
 const ESTILOS_BOTON: Record<Variante, string> = {
-  primario: "bg-indigo-700 text-white hover:bg-indigo-800",
-  secundario: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
-  peligro: "bg-red-700 text-white hover:bg-red-800",
+  primario:
+    "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800",
+  secundario:
+    "border border-slate-300 bg-white text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50",
+  peligro: "bg-red-600 text-white shadow-sm hover:bg-red-700 hover:shadow-md active:bg-red-800",
+  fantasma: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
 };
 
 export function Boton({
   variante = "primario",
   className = "",
+  children,
   ...props
 }: ComponentProps<"button"> & { variante?: Variante }) {
   return (
     <button
-      className={`rounded-md px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 ${ESTILOS_BOTON[variante]} ${className}`}
+      className={
+        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium " +
+        "transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 " +
+        `${ESTILOS_BOTON[variante]} ${className}`
+      }
       {...props}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Indicador circular de carga (decorativo). */
+export function Spinner({ className = "h-4 w-4" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block animate-girar rounded-full border-2 border-current border-r-transparent ${className}`}
     />
   );
 }
 
 type TipoAviso = "error" | "exito" | "info";
 
-const ESTILOS_AVISO: Record<TipoAviso, { clases: string; prefijo: string }> = {
-  error: { clases: "border-red-300 bg-red-50 text-red-900", prefijo: "Error:" },
-  exito: { clases: "border-green-300 bg-green-50 text-green-900", prefijo: "Listo:" },
-  info: { clases: "border-sky-300 bg-sky-50 text-sky-900", prefijo: "Aviso:" },
+const ESTILOS_AVISO: Record<
+  TipoAviso,
+  { clases: string; prefijo: string; Icono: typeof IconoInfo }
+> = {
+  error: { clases: "border-red-200 bg-red-50 text-red-800", prefijo: "Error:", Icono: IconoAlerta },
+  exito: {
+    clases: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    prefijo: "Listo:",
+    Icono: IconoCheck,
+  },
+  info: { clases: "border-sky-200 bg-sky-50 text-sky-800", prefijo: "Aviso:", Icono: IconoInfo },
 };
 
-/** Aviso con texto de prefijo, para no depender solo del color. */
+/** Aviso con ícono y texto de prefijo, para no depender solo del color. */
 export function Aviso({ tipo = "info", children }: { tipo?: TipoAviso; children: ReactNode }) {
-  const estilo = ESTILOS_AVISO[tipo];
+  const { clases, prefijo, Icono } = ESTILOS_AVISO[tipo];
   return (
     <div
       role={tipo === "error" ? "alert" : "status"}
-      className={`rounded-md border px-3 py-2 text-sm ${estilo.clases}`}
+      className={`flex animate-aparecer items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm ${clases}`}
     >
-      <span className="font-semibold">{estilo.prefijo}</span> {children}
+      <Icono className="mt-0.5 h-4 w-4 shrink-0" />
+      <div>
+        <span className="font-semibold">{prefijo}</span> {children}
+      </div>
     </div>
   );
 }
 
-export function Titulo({ children }: { children: ReactNode }) {
-  return <h1 className="mb-4 text-2xl font-semibold text-slate-900">{children}</h1>;
+export function Titulo({
+  children,
+  descripcion,
+}: {
+  children: ReactNode;
+  descripcion?: ReactNode;
+}) {
+  return (
+    <div className="mb-6">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{children}</h1>
+      {descripcion && <p className="mt-1 text-sm text-slate-600">{descripcion}</p>}
+    </div>
+  );
 }
 
 export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   return (
-    <p role="status" className="text-sm text-slate-500">
+    <p role="status" className="flex items-center gap-2 text-sm text-slate-500">
+      <Spinner />
       {texto}
     </p>
+  );
+}
+
+/** Bloques de carga con forma de tarjetas, mientras llegan los datos. */
+export function Esqueleto({ filas = 3 }: { filas?: number }) {
+  return (
+    <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
+      {Array.from({ length: filas }, (_, i) => (
+        <div key={i} className="rounded-xl border border-slate-200 bg-white p-5">
+          <div className="esqueleto h-4 w-1/3" />
+          <div className="esqueleto mt-3 h-3 w-full" />
+          <div className="esqueleto mt-2 h-3 w-2/3" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Tarjeta blanca con borde suave. `interactiva` agrega elevación al pasar el mouse. */
+export function Tarjeta({
+  className = "",
+  interactiva = false,
+  retraso,
+  ...props
+}: ComponentProps<"div"> & { interactiva?: boolean; retraso?: number }) {
+  return (
+    <div
+      className={
+        "entrada rounded-xl border border-slate-200 bg-white p-5 shadow-xs " +
+        (interactiva
+          ? "transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md "
+          : "") +
+        className
+      }
+      style={retraso ? ({ "--retraso": `${retraso}ms` } as CSSProperties) : undefined}
+      {...props}
+    />
+  );
+}
+
+type TonoInsignia = "gris" | "indigo" | "verde" | "ambar" | "rojo" | "azul";
+
+const ESTILOS_INSIGNIA: Record<TonoInsignia, string> = {
+  gris: "bg-slate-100 text-slate-700 ring-slate-200",
+  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  verde: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  ambar: "bg-amber-50 text-amber-800 ring-amber-200",
+  rojo: "bg-red-50 text-red-700 ring-red-200",
+  azul: "bg-sky-50 text-sky-700 ring-sky-200",
+};
+
+/** Etiqueta pequeña con texto (el color solo refuerza). */
+export function Insignia({
+  tono = "gris",
+  children,
+}: {
+  tono?: TonoInsignia;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${ESTILOS_INSIGNIA[tono]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Mensaje para listas vacías, con ícono. */
+export function EstadoVacio({ icono, children }: { icono: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex animate-aparecer flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-slate-600">
+      <span className="rounded-full bg-slate-100 p-3 text-slate-500">{icono}</span>
+      <div className="text-sm">{children}</div>
+    </div>
   );
 }

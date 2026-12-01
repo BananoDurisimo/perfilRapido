@@ -7,7 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaUsuarioInterno, type UsuarioAdministrado } from "@/lib/esquemas";
 
@@ -83,15 +83,15 @@ export function FormularioUsuarioInterno({
           autoComplete="new-password"
           error={errores.contrasena}
         />
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${prefijo}rol`} className="text-sm font-medium text-slate-800">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${prefijo}rol`} className="text-sm font-medium text-slate-700">
             Rol
           </label>
           <select
             id={`${prefijo}rol`}
             name="rol"
             defaultValue={usuario?.rol ?? "reclutador"}
-            className="rounded-md border border-slate-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
           >
             <option value="reclutador">Reclutador</option>
             <option value="administrador">Administrador</option>
@@ -101,6 +101,7 @@ export function FormularioUsuarioInterno({
       </div>
       <div className="flex gap-2">
         <Boton type="submit" disabled={enviando}>
+          {enviando && <Spinner />}
           {enviando ? "Guardando…" : usuario ? "Guardar cambios" : "Crear usuario"}
         </Boton>
         {onCancelar && (
