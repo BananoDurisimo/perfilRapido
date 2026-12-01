@@ -90,3 +90,18 @@ def test_el_comando_crea_el_primer_administrador(cliente, base_migrada, monkeypa
     )
     assert sesion.status_code == 200
     assert sesion.json()["rol"] == "administrador"
+
+
+def test_preparar_despliegue_crea_el_administrador_una_sola_vez(cliente, base_migrada, monkeypatch):
+    from app.interfaces.cli.preparar_despliegue import crear_administrador_inicial
+
+    monkeypatch.setenv("ADMIN_CORREO", "despliegue@ejemplo.test")
+    monkeypatch.setenv("ADMIN_CONTRASENA", "clave-despliegue-123")
+
+    assert crear_administrador_inicial() == "Administrador inicial creado."
+    assert crear_administrador_inicial() == "El administrador inicial ya existe."
+    sesion = cliente.post(
+        "/auth/login",
+        json={"correo": "despliegue@ejemplo.test", "contrasena": "clave-despliegue-123"},
+    )
+    assert sesion.json()["rol"] == "administrador"

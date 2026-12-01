@@ -210,3 +210,14 @@ describe("protección de rutas por rol", () => {
     expect(rutaInternaSegura("/perfil")).toBe("/perfil");
   });
 });
+
+describe("dirección de la API", () => {
+  it("acepta la dirección interna sin esquema", async () => {
+    const { urlApi } = await import("@/lib/api-servidor");
+    vi.stubEnv("API_BASE_URL", "perfilrapido-api:10000");
+    expect(urlApi("/vacantes")).toBe("http://perfilrapido-api:10000/vacantes");
+    vi.stubEnv("API_BASE_URL", "https://api.ejemplo.test/");
+    expect(urlApi("vacantes")).toBe("https://api.ejemplo.test/vacantes");
+    vi.unstubAllEnvs();
+  });
+});

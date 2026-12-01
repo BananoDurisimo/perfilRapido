@@ -6,7 +6,9 @@
  */
 
 export function urlApi(ruta: string): string {
-  const base = (process.env.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+  let base = (process.env.API_BASE_URL || "http://localhost:8000").replace(/\/+$/, "");
+  // Render entrega la dirección interna como "host:puerto", sin esquema.
+  if (!base.includes("://")) base = `http://${base}`;
   return `${base}/${ruta.replace(/^\/+/, "")}`;
 }
 

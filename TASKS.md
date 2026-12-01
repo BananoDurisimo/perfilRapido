@@ -714,18 +714,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `README.md`, `backend/app/*/README.md`, `frontend/src/features/*/README.md`
 - **Dependencias:** T28
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Completar `README.md` y el README de cada módulo.
-- [ ] Documentar instalación, variables de entorno y ejecución.
-- [ ] Verificar la documentación OpenAPI.
-- [ ] Registrar limitaciones y errores conocidos.
+- [x] Completar `README.md` y el README de cada módulo.
+- [x] Documentar instalación, variables de entorno y ejecución.
+- [x] Verificar la documentación OpenAPI.
+- [x] Registrar limitaciones y errores conocidos.
 
 **Criterio de finalización:** una persona del equipo instala y ejecuta el proyecto solo con el `README.md`.
 
 **Evidencia:** commit `docs:` y captura de OpenAPI en `/docs`.
+
+**Avance (01-12-2026):** `README.md` completo: funcionalidades por rol, arquitectura, instalación local paso a paso (PostgreSQL, backend con migraciones y primer administrador, frontend), tabla de variables de entorno, comandos, pruebas, despliegue en Render y limitaciones y errores conocidos. README breve por capa del backend (`backend/app/{domain,application,infrastructure,interfaces}/README.md`) y por funcionalidad del frontend (`frontend/src/features/*/README.md`). Para que la instalación funcione solo con el README: el backend lee `backend/.env` si existe (`app/entorno.py`, sin dependencias nuevas; las variables del sistema tienen prioridad). Despliegue en Render (decisión de T01): `render.yaml` (base de datos, API y frontend) y `python -m app.interfaces.cli.preparar_despliegue` (migraciones y administrador inicial desde variables de entorno, porque el plan gratuito no tiene consola); la API y el frontend aceptan direcciones sin esquema como las que entrega Render. La documentación OpenAPI se genera en `/docs` con todos los routers. Pruebas nuevas: `tests/unit/test_entorno.py`, `test_api_admin.py::test_preparar_despliegue_*` y la dirección sin esquema en `sesion.test.ts`.
 
 ### T30 — Entrega final
 

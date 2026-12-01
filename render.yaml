@@ -1,0 +1,69 @@
+# Despliegue en Render (decisión de T01): API, frontend y PostgreSQL.
+# En Render: New → Blueprint → conectar este repositorio. Las variables marcadas con
+# "sync: false" se piden al crear el Blueprint y nunca se guardan en el repositorio.
+#
+# Nota: la base de datos del plan gratuito vence a los 30 días (PLAN.md sección 16).
+
+databases:
+  - name: perfilrapido-db
+    plan: free
+    databaseName: perfilrapido
+    user: perfilrapido
+
+services:
+  - type: web
+    name: perfilrapido-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -e .
+    # Migraciones y administrador inicial en cada arranque (el plan gratuito no tiene consola).
+    startCommand: >-
+      python -m app.interfaces.cli.preparar_despliegue &&
+      uvicorn app.main:app --host 0.0.0.0 --port $PORT
+      --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /openapi.json
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: perfilrapido-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: MODELO_CLAUDE
+        value: claude-opus-5-5
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_REMITENTE
+        sync: false
+      - key: FRONTEND_URL
+        fromService:
+          type: web
+          name: perfilrapido-web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: ADMIN_CORREO
+        sync: false
+      - key: ADMIN_CONTRASENA
+        sync: false
+      - key: ADMIN_NOMBRE
+        value: Administrador
+
+  - type: web
+    name: perfilrapido-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start -- --port $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: perfilrapido-api
+          property: hostport
