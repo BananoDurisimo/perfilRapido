@@ -71,3 +71,16 @@ class SesionInvalida(ErrorDominio):
 
     def __init__(self) -> None:
         super().__init__("SESION_INVALIDA", "La sesión venció. Inicie sesión de nuevo.")
+
+
+class UsuarioNoEncontrado(ErrorDominio):
+    tipo = TipoError.NO_ENCONTRADO
+
+    def __init__(self) -> None:
+        super().__init__("USUARIO_NO_ENCONTRADO", "El usuario no existe.")
+
+
+class OperacionNoPermitida(ErrorDominio):
+    """Regla de administración que impide la operación (el mensaje explica cuál)."""
+
+    tipo = TipoError.CONFLICTO

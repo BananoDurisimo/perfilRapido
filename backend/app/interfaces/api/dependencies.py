@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.application.users.administracion import ServicioAdministracionUsuarios
 from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
@@ -117,3 +118,12 @@ def obtener_limitadores() -> Limitadores:
         registro_ip=LimitadorEnMemoria(maximo=5, ventana_segundos=60 * 60),
         restablecer_ip=LimitadorEnMemoria(maximo=10, ventana_segundos=60 * 60),
     )
+
+
+# --- Administración de usuarios (T09) ---
+
+
+def obtener_servicio_administracion(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioAdministracionUsuarios:
+    return ServicioAdministracionUsuarios(RepositorioUsuariosSQL(sesion), HasherArgon2())

@@ -200,7 +200,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
@@ -217,6 +217,8 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 **Avance (01-12-2026):** endpoints `POST /auth/login`, `/auth/renovar`, `/auth/cerrar-sesion` y `GET /auth/yo`. Token de acceso JWT HS256 de 15 minutos; token de renovación aleatorio de 7 días guardado como hash en `token_cuenta` (tipo `renovacion_sesion`, migración `0002`), rotado en cada uso y con revocación de todas las sesiones si se reutiliza uno rotado. Límite de intentos en memoria: 5 fallos por correo y 20 por IP cada 15 minutos; 5 registros o reenvíos por IP cada hora; responde 429 con `Retry-After`. Dependencias `obtener_usuario_actual`, `requerir_rol` y `exigir_propietario` en `app/interfaces/api/seguridad.py`. Pruebas: `tests/unit/test_sesion.py` y `test_seguridad.py` (59 unitarias en local) y `tests/integration/test_api_sesion.py` (CP-03 y CP-04 en la API, rotación, cierre y límites) en la CI. Limitación: el límite de intentos vive en la memoria del proceso (una sola instancia). Archivos adicionales: `app/domain/errors.py`, `app/domain/users/`, `app/infrastructure/database/repositorio_usuarios.py`, `backend/alembic/versions/0002_token_renovacion.py`, `backend/pyproject.toml` (PyJWT y `pythonpath` de pytest) y `backend/tests/dobles.py`.
 
+**Evidencia registrada:** CI en verde con PostgreSQL (77 pruebas, ninguna omitida): https://github.com/BananoDurisimo/perfilRapido/actions/runs/46733750404 (PR #7).
+
 ### T08 — Recuperación de contraseña
 
 - **Tipo:** Código
@@ -226,7 +228,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06, T07
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
@@ -241,6 +243,8 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 **Avance (01-12-2026):** `POST /auth/recuperar-contrasena` (misma respuesta exista o no el correo, y aunque falle el envío) y `POST /auth/restablecer-contrasena`. Enlace de un solo uso que vence en 1 hora; una nueva solicitud invalida el anterior; al restablecer se cierran todas las sesiones del usuario. Límite: 5 solicitudes por IP por hora y 10 restablecimientos fallidos por IP por hora. Pruebas: `tests/unit/test_recuperacion.py` (9) y CP-05 en la API contra PostgreSQL (`tests/integration/test_api_sesion.py`). Archivos adicionales: puertos y repositorio de usuarios, plantillas de correo (Brevo y consola) y dobles de prueba.
 
+**Evidencia registrada:** CI en verde con PostgreSQL (87 pruebas, ninguna omitida): https://github.com/BananoDurisimo/perfilRapido/actions/runs/46734449225 (PR #8).
+
 ### T09 — Administración de usuarios y roles
 
 - **Tipo:** Código
@@ -250,17 +254,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear, modificar y desactivar administradores y reclutadores, y asignarles uno de los roles fijos.
-- [ ] Desactivar cuentas de candidatos.
-- [ ] Probar que solo el administrador accede a estos endpoints.
+- [x] Crear, modificar y desactivar administradores y reclutadores, y asignarles uno de los roles fijos.
+- [x] Desactivar cuentas de candidatos.
+- [x] Probar que solo el administrador accede a estos endpoints.
 
 **Criterio de finalización:** un administrador crea un reclutador que puede iniciar sesión con su rol.
 
 **Evidencia:** reporte de pytest.
+
+**Avance (01-12-2026):** endpoints de administrador `GET/POST /admin/usuarios`, `PATCH /admin/usuarios/{id}`, `POST /admin/usuarios/{id}/desactivar` y `/reactivar`, protegidos con `requerir_rol(administrador)`. Solo se crean y modifican administradores y reclutadores; las cuentas de candidato solo se desactivan o reactivan. Un administrador no puede desactivarse ni quitarse su rol. Desactivar o cambiar la contraseña cierra las sesiones. Comando `python -m app.interfaces.cli.crear_administrador` para el primer administrador (contraseña por teclado o `ADMIN_CONTRASENA`). Pruebas: `tests/unit/test_administracion.py` (12) y `tests/integration/test_api_admin.py` (reclutador creado que ingresa con su rol, acceso solo de administrador, desactivación, comando). Archivos adicionales: puertos y repositorio de usuarios, `app/interfaces/cli/` y `tests/integration/conftest.py`.
 
 ### T10 — Gestión y consulta de vacantes
 

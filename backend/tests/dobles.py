@@ -49,6 +49,28 @@ class RepositorioEnMemoria:
     def registrar_actividad_candidato(self, usuario_id, momento):
         self.actividad[usuario_id] = momento
 
+    def listar(self, rol=None, estado=None):
+        return [
+            u
+            for u in self.usuarios.values()
+            if (rol is None or u.rol == rol) and (estado is None or u.estado == estado)
+        ]
+
+    def crear_interno(self, nombre, correo, contrasena_hash, rol):
+        if self.buscar_por_correo(correo):
+            raise CorreoYaRegistrado()
+        return self.crear_usuario(nombre, correo, contrasena_hash, rol, EstadoUsuario.ACTIVO, True)
+
+    def actualizar_datos(self, usuario_id, nombre, correo, rol):
+        otro = self.buscar_por_correo(correo)
+        if otro and otro.id != usuario_id:
+            raise CorreoYaRegistrado()
+        usuario = self.usuarios[usuario_id]
+        usuario.nombre, usuario.correo, usuario.rol = nombre, correo, rol
+
+    def cambiar_estado(self, usuario_id, estado):
+        self.usuarios[usuario_id].estado = estado
+
     def crear_usuario(self, nombre, correo, contrasena_hash, rol, estado, verificado):
         """Atajo de las pruebas para crear cuentas internas o en cualquier estado."""
         usuario = Usuario(len(self.usuarios) + 1, nombre, correo, rol, estado, verificado)
