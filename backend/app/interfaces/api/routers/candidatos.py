@@ -100,7 +100,7 @@ async def cargar_hoja_de_vida(
 
 @router.get("/perfil", response_model=PerfilSalida)
 def ver_perfil(candidato: Candidato, servicio: ServicioDePerfil) -> PerfilSalida:
-    return PerfilSalida.desde(servicio.obtener(candidato.id))
+    return PerfilSalida.desde(servicio.consultar(candidato.id))
 
 
 @router.put("/perfil", response_model=PerfilSalida)

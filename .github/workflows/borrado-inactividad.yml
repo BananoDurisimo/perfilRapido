@@ -1,0 +1,45 @@
+# Borrado diario de candidatos con más de 12 meses de inactividad (T18: RF-16).
+# Mecanismo aprobado en T01: flujo programado de GitHub Actions.
+# Requiere el secreto DATABASE_URL (Settings → Secrets and variables → Actions) con la
+# base de producción. Sin el secreto, el flujo termina sin hacer nada.
+name: Borrado por inactividad
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # Todos los días a las 2:00 a. m. de Colombia (UTC-5).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  borrar:
+    name: Borrar candidatos inactivos
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Verificar configuración
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "El secreto DATABASE_URL no está configurado: no se borra nada."
+            echo "omitir=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.omitir != 'true'
+      - uses: actions/setup-python@v5
+        if: steps.config.outputs.omitir != 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - name: Instalar dependencias
+        if: steps.config.outputs.omitir != 'true'
+        run: pip install -e .
+      - name: Borrar candidatos inactivos
+        if: steps.config.outputs.omitir != 'true'
+        run: python -m app.interfaces.cli.borrar_inactivos

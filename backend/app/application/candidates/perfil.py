@@ -95,6 +95,13 @@ class ServicioPerfil:
             raise PerfilNoEncontrado()
         return perfil
 
+    def consultar(self, usuario_id: int) -> Perfil:
+        """El candidato consulta su perfil (RF-17: también se audita al propio candidato)."""
+        perfil = self.obtener(usuario_id)
+        self._auditar(usuario_id, Operacion.CONSULTA, perfil.candidato_id)
+        self._repo.confirmar()
+        return perfil
+
     def corregir(self, usuario_id: int, cambios: DatosPerfil) -> Perfil:
         """El candidato corrige los datos extraídos (RF-10).
 
