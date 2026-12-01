@@ -38,3 +38,36 @@ class ErrorServicioCorreo(ErrorDominio):
             "ERROR_SERVICIO_CORREO",
             "No se pudo enviar el correo. Intente de nuevo en unos minutos.",
         )
+
+
+class CredencialesInvalidas(ErrorDominio):
+    """Mismo mensaje si el correo no existe o la contraseña es incorrecta (CP-04)."""
+
+    tipo = TipoError.NO_AUTENTICADO
+
+    def __init__(self) -> None:
+        super().__init__("CREDENCIALES_INVALIDAS", "El correo o la contraseña no son válidos.")
+
+
+class CorreoNoVerificado(ErrorDominio):
+    tipo = TipoError.ACCESO_DENEGADO
+
+    def __init__(self) -> None:
+        super().__init__(
+            "CORREO_NO_VERIFICADO",
+            "Debe verificar su correo antes de ingresar. Puede solicitar un nuevo enlace.",
+        )
+
+
+class CuentaInactiva(ErrorDominio):
+    tipo = TipoError.ACCESO_DENEGADO
+
+    def __init__(self) -> None:
+        super().__init__("CUENTA_INACTIVA", "La cuenta está desactivada.")
+
+
+class SesionInvalida(ErrorDominio):
+    tipo = TipoError.NO_AUTENTICADO
+
+    def __init__(self) -> None:
+        super().__init__("SESION_INVALIDA", "La sesión venció. Inicie sesión de nuevo.")

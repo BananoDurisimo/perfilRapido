@@ -28,7 +28,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.domain.errors import ErrorDominio, TipoError
+from app.domain.errors import DemasiadosIntentos, ErrorDominio, TipoError
 
 CABECERA_TRAZA = "X-Traza-Id"
 
@@ -65,7 +65,12 @@ def _traza_id(request: Request) -> str:
 
 
 def respuesta_error(
-    request: Request, estado_http: int, codigo: str, mensaje: str, **extra: object
+    request: Request,
+    estado_http: int,
+    codigo: str,
+    mensaje: str,
+    cabeceras: dict[str, str] | None = None,
+    **extra: object,
 ) -> JSONResponse:
     traza_id = _traza_id(request)
     cuerpo: dict[str, object] = {"codigo": codigo, "mensaje": mensaje, "traza_id": traza_id}
@@ -73,7 +78,7 @@ def respuesta_error(
     return JSONResponse(
         status_code=estado_http,
         content={"error": cuerpo},
-        headers={CABECERA_TRAZA: traza_id},
+        headers={CABECERA_TRAZA: traza_id, **(cabeceras or {})},
     )
 
 
@@ -95,6 +100,7 @@ _ESTADO_POR_TIPO = {
     TipoError.NO_AUTENTICADO: 401,
     TipoError.ACCESO_DENEGADO: 403,
     TipoError.SERVICIO_EXTERNO: 503,
+    TipoError.DEMASIADOS_INTENTOS: 429,
 }
 
 
@@ -103,7 +109,10 @@ async def _error_dominio(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, ErrorDominio)
     estado = _ESTADO_POR_TIPO[exc.tipo]
     logger.info("Error de dominio %s (%s) traza=%s", exc.codigo, estado, _traza_id(request))
-    return respuesta_error(request, estado, exc.codigo, exc.mensaje)
+    cabeceras = None
+    if isinstance(exc, DemasiadosIntentos):
+        cabeceras = {"Retry-After": str(exc.reintentar_en_segundos)}
+    return respuesta_error(request, estado, exc.codigo, exc.mensaje, cabeceras)
 
 
 async def _error_http(request: Request, exc: Exception) -> JSONResponse:

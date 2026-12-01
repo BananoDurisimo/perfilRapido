@@ -1,0 +1,121 @@
+"""Dobles en memoria de los puertos del módulo de usuarios, para las pruebas unitarias."""
+
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+from app.domain.users.entities import (
+    EstadoUsuario,
+    NombreRol,
+    TipoToken,
+    TokenCuenta,
+    Usuario,
+)
+from app.domain.users.errors import CorreoYaRegistrado, ErrorServicioCorreo
+
+AHORA = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+
+
+@dataclass
+class _Token:
+    usuario_id: int
+    tipo: TipoToken
+    token_hash: str
+    vence: datetime
+    usado: bool = False
+
+
+@dataclass
+class RepositorioEnMemoria:
+    usuarios: dict[int, Usuario] = field(default_factory=dict)
+    hashes: dict[int, str] = field(default_factory=dict)
+    autorizaciones: list[tuple[int, str, datetime]] = field(default_factory=list)
+    tokens: list[_Token] = field(default_factory=list)
+    confirmaciones: int = 0
+
+    actividad: dict[int, datetime] = field(default_factory=dict)
+
+    def buscar_por_correo(self, correo):
+        return next((u for u in self.usuarios.values() if u.correo == correo), None)
+
+    def buscar_por_id(self, usuario_id):
+        return self.usuarios.get(usuario_id)
+
+    def obtener_hash_contrasena(self, usuario_id):
+        return self.hashes[usuario_id]
+
+    def registrar_actividad_candidato(self, usuario_id, momento):
+        self.actividad[usuario_id] = momento
+
+    def crear_usuario(self, nombre, correo, contrasena_hash, rol, estado, verificado):
+        """Atajo de las pruebas para crear cuentas internas o en cualquier estado."""
+        usuario = Usuario(len(self.usuarios) + 1, nombre, correo, rol, estado, verificado)
+        self.usuarios[usuario.id] = usuario
+        self.hashes[usuario.id] = contrasena_hash
+        return usuario
+
+    def crear_candidato(self, nombre, correo, contrasena_hash, version_politica):
+        if self.buscar_por_correo(correo):
+            raise CorreoYaRegistrado()
+        usuario = Usuario(
+            id=len(self.usuarios) + 1,
+            nombre=nombre,
+            correo=correo,
+            rol=NombreRol.CANDIDATO,
+            estado=EstadoUsuario.PENDIENTE_VERIFICACION,
+            correo_verificado=False,
+        )
+        self.usuarios[usuario.id] = usuario
+        self.hashes[usuario.id] = contrasena_hash
+        self.autorizaciones.append((usuario.id, version_politica, AHORA))
+        return usuario
+
+    def activar(self, usuario_id):
+        usuario = self.usuarios[usuario_id]
+        usuario.estado = EstadoUsuario.ACTIVO
+        usuario.correo_verificado = True
+
+    def guardar_token(self, usuario_id, tipo, token_hash, vence):
+        self.tokens.append(_Token(usuario_id, tipo, token_hash, vence))
+
+    def buscar_token(self, token_hash, tipo):
+        for indice, t in enumerate(self.tokens):
+            if t.token_hash == token_hash and t.tipo == tipo:
+                return TokenCuenta(indice, t.usuario_id, t.tipo, t.vence, t.usado)
+        return None
+
+    def marcar_token_usado(self, token_id):
+        if self.tokens[token_id].usado:
+            return False
+        self.tokens[token_id].usado = True
+        return True
+
+    def invalidar_tokens(self, usuario_id, tipo):
+        for t in self.tokens:
+            if t.usuario_id == usuario_id and t.tipo == tipo:
+                t.usado = True
+
+    def confirmar(self):
+        self.confirmaciones += 1
+
+
+@dataclass
+class CorreoEnMemoria:
+    enviados: list[tuple[str, str, str]] = field(default_factory=list)
+    falla: bool = False
+
+    def enviar_verificacion(self, nombre, correo, enlace):
+        if self.falla:
+            raise ErrorServicioCorreo()
+        self.enviados.append((nombre, correo, enlace))
+
+    @property
+    def ultimo_token(self) -> str:
+        return self.enviados[-1][2].split("token=")[1]
+
+
+@dataclass
+class RelojFijo:
+    momento: datetime = AHORA
+
+    def ahora(self):
+        return self.momento

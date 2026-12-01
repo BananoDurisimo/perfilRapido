@@ -36,6 +36,22 @@ class RepositorioUsuariosSQL:
         fila = self._sesion.scalar(select(models.Usuario).where(models.Usuario.correo == correo))
         return _a_entidad(fila) if fila else None
 
+    def buscar_por_id(self, usuario_id: int) -> Usuario | None:
+        fila = self._sesion.get(models.Usuario, usuario_id)
+        return _a_entidad(fila) if fila else None
+
+    def obtener_hash_contrasena(self, usuario_id: int) -> str:
+        return self._sesion.scalar(
+            select(models.Usuario.contrasena_hash).where(models.Usuario.id == usuario_id)
+        )
+
+    def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
+        self._sesion.execute(
+            update(models.Candidato)
+            .where(models.Candidato.usuario_id == usuario_id)
+            .values(fecha_ultima_actividad=momento)
+        )
+
     def crear_candidato(
         self, nombre: str, correo: str, contrasena_hash: str, version_politica: str
     ) -> Usuario:

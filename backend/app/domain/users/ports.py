@@ -4,14 +4,23 @@ La infraestructura los implementa (base de datos, Argon2, Brevo); las pruebas
 unitarias usan implementaciones en memoria.
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.users.entities import TipoToken, TokenCuenta, Usuario
+from app.domain.users.entities import NombreRol, TipoToken, TokenCuenta, Usuario
 
 
 class RepositorioUsuarios(Protocol):
     def buscar_por_correo(self, correo: str) -> Usuario | None: ...
+
+    def buscar_por_id(self, usuario_id: int) -> Usuario | None: ...
+
+    def obtener_hash_contrasena(self, usuario_id: int) -> str: ...
+
+    def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
+        """Actualiza fecha_ultima_actividad (controla el borrado por inactividad)."""
+        ...
 
     def crear_candidato(
         self, nombre: str, correo: str, contrasena_hash: str, version_politica: str
@@ -73,3 +82,29 @@ class EnviadorCorreo(Protocol):
 
 class Reloj(Protocol):
     def ahora(self) -> datetime: ...
+
+
+@dataclass(frozen=True)
+class DatosAcceso:
+    """Lo que trae un token de acceso válido."""
+
+    usuario_id: int
+    rol: NombreRol
+
+
+class EmisorTokensAcceso(Protocol):
+    def emitir(self, usuario: Usuario, ahora: datetime) -> str: ...
+
+    def validar(self, token: str) -> DatosAcceso:
+        """Lanza NoAutenticado si el token es inválido o venció."""
+        ...
+
+
+class LimitadorIntentos(Protocol):
+    def verificar(self, clave: str) -> None:
+        """Lanza DemasiadosIntentos si la clave superó el límite."""
+        ...
+
+    def registrar(self, clave: str) -> None: ...
+
+    def reiniciar(self, clave: str) -> None: ...
