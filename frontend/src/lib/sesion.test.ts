@@ -221,3 +221,37 @@ describe("dirección de la API", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("origen detrás de un proxy (Render)", () => {
+  function peticionDetrasDeProxy(origin: string) {
+    // Render termina HTTPS: Next.js recibe HTTP en una dirección interna.
+    return new NextRequest("http://10.0.0.5:10000/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ correo: "admin@ejemplo.test", contrasena: "x" }),
+      headers: {
+        "content-type": "application/json",
+        origin,
+        "x-forwarded-host": "perfilrapido-web.onrender.com",
+        "x-forwarded-proto": "https",
+      },
+    });
+  }
+
+  it("acepta el inicio de sesión desde el sitio público con HTTPS", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(SESION_API)));
+
+    const respuesta = await login(peticionDetrasDeProxy("https://perfilrapido-web.onrender.com"));
+
+    expect(respuesta.status).toBe(200);
+  });
+
+  it("sigue rechazando otro sitio", async () => {
+    const fetchSimulado = vi.fn();
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    const respuesta = await login(peticionDetrasDeProxy("https://malicioso.onrender.com"));
+
+    expect(respuesta.status).toBe(403);
+    expect(fetchSimulado).not.toHaveBeenCalled();
+  });
+});
