@@ -128,7 +128,7 @@ La plantilla completa está en `.env.example`. El backend lee `backend/.env` si 
 | `JWT_SECRET_KEY` | API | Sí en producción | Clave para firmar los JWT (mínimo 32 caracteres). Sin ella se usa una temporal y las sesiones se pierden al reiniciar. |
 | `FRONTEND_URL` | API | Sí | URL pública del frontend; los enlaces de los correos apuntan aquí. |
 | `ANTHROPIC_API_KEY` | API | Para el análisis | Clave de la API de Claude. |
-| `MODELO_CLAUDE` | API | No | Modelo de Claude (por defecto `claude-opus-5-5`, decisión de T01). |
+| `MODELO_CLAUDE` | API | No | Modelo de Claude (por defecto `claude-haiku-5-5`, el de menor costo: unos USD 0,002 por análisis). Con `claude-opus-5-5` el análisis es más profundo y cuesta unas 25 veces más. |
 | `BREVO_API_KEY` | API | Para enviar correos | Clave de Brevo. |
 | `BREVO_REMITENTE` | API | Con Brevo | Correo remitente verificado en Brevo. |
 | `ADMIN_CORREO`, `ADMIN_CONTRASENA`, `ADMIN_NOMBRE` | API | No | Administrador inicial que crea `preparar_despliegue`. |

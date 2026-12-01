@@ -32,7 +32,7 @@ Construir PerfilRápido como una aplicación web de dos partes: un frontend en N
 | Pydantic | Validación de entradas y salidas de la API | v2 (incluida con FastAPI) |
 | PostgreSQL | Base de datos | 16+ |
 | SQLAlchemy y Alembic | ORM y migraciones | SQLAlchemy 2 |
-| Anthropic API (Claude) | Análisis de perfiles | `claude-opus-5-5` |
+| Anthropic API (Claude) | Análisis de perfiles | `claude-haiku-5-5` (configurable) |
 | Brevo | Correos de verificación y recuperación de contraseña | API transaccional |
 | pytest, Vitest, React Testing Library y Playwright | Pruebas | pytest 8+, Vitest 5, React Testing Library 16+ (Playwright en T26) |
 | ESLint, Prettier y Ruff | Estilo de código en la integración continua | ESLint 9, Prettier 3, Ruff 0.8+ |
@@ -294,7 +294,8 @@ Cada fase corresponde a una fase de `TASKS.md`.
 | 30-11-2026 | Usar Brevo como servicio de correo transaccional | Cubre la verificación de cuenta y la recuperación de contraseña permitidas en la Constitución | Equipo PerfilRápido (aprobado por el Líder técnico el 01-12-2026) |
 | 01-12-2026 | Filtrar los atributos protegidos con las reglas del anonimizador antes de guardar el perfil; el anonimizador (T14) se implementa antes de la extracción (T12) | La Constitución 6 prohíbe guardar atributos protegidos, no solo enviarlos a la IA | Equipo PerfilRápido (aprobado por el Líder técnico el 01-12-2026; pendiente del Responsable de datos) |
 | 01-12-2026 | Usar Next.js 16.4.6 (cumple "15+"), React 19.3 y Tailwind CSS 4.3; la protección de rutas por rol va en `src/proxy.ts`, que en Next.js 16 reemplaza a `middleware.ts`. Backend con FastAPI 0.165 y Uvicorn 0.55 como servidor ASGI | Versiones estables vigentes al iniciar T02; `middleware.ts` está obsoleto en Next.js 16 | Equipo PerfilRápido (aprobado por el Líder técnico el 01-12-2026) |
-| 01-12-2026 | Usar el modelo `claude-opus-5-5` para el análisis | Modelo actual recomendado para análisis con explicación; si el costo lo exige, se puede cambiar a `claude-sonnet-5-5` o `claude-haiku-5-5` sin tocar la arquitectura | Líder técnico |
+| 01-12-2026 | Cambiar el modelo por defecto a `claude-haiku-5-5` (configurable con `MODELO_CLAUDE`) | Reduce el costo por análisis de unos USD 0,05 a unos USD 0,002, suficiente para el proyecto; Haiku no admite el respaldo `fallbacks`, así que un rechazo de seguridad deja el análisis con error reintentable | Líder técnico |
+| 01-12-2026 | Usar el modelo `claude-opus-5-5` para el análisis (reemplazada por la decisión anterior) | Modelo actual recomendado para análisis con explicación; si el costo lo exige, se puede cambiar a `claude-sonnet-5-5` o `claude-haiku-5-5` sin tocar la arquitectura | Líder técnico |
 | 01-12-2026 | Desplegar en Render: backend (web service), frontend (web service Node) y PostgreSQL gestionado | Plan gratuito y despliegue desde GitHub; la base gratuita vence a los 30 días, por lo que la entrega usa un plan de pago o se recrea | Líder técnico |
 | 01-12-2026 | Ejecutar el borrado por inactividad con un flujo programado diario de GitHub Actions que corre el script de borrado contra la base de datos | Sin costo en un repositorio público y sin infraestructura nueva; los cron jobs de Render son de pago | Líder técnico |
 | 01-12-2026 | Usar `filetype` en lugar de `python-magic` y agregar `SQLAlchemy` 2, `Alembic` y `psycopg` 3 | `filetype` no depende de librerías del sistema; el driver es necesario para PostgreSQL | Líder técnico |
