@@ -117,6 +117,9 @@ class Candidato(Base):
     telefono: Mapped[str | None] = mapped_column(String(30))
     formacion: Mapped[str | None] = mapped_column(Text)
     experiencia: Mapped[str | None] = mapped_column(Text)
+    certificaciones: Mapped[str | None] = mapped_column(Text)
+    # Fecha en que se procesó la última hoja de vida (None: aún no ha cargado una).
+    fecha_carga_hoja_de_vida: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     requiere_revision: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
     fecha_ultima_actividad: Mapped[datetime] = _ahora()
 
@@ -153,6 +156,8 @@ class HabilidadCandidato(Base):
         ForeignKey("habilidad.id", ondelete="CASCADE"), index=True
     )
     nivel: Mapped[str | None] = mapped_column(String(30))
+
+    habilidad: Mapped[Habilidad] = relationship(lazy="joined")
 
 
 # --- Vacantes ---

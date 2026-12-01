@@ -1,8 +1,9 @@
 """Dobles en memoria de los puertos del módulo de usuarios, para las pruebas unitarias."""
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 
+from app.domain.candidates.entities import DatosPerfil, Perfil
 from app.domain.users.entities import (
     EstadoUsuario,
     NombreRol,
@@ -149,3 +150,43 @@ class RelojFijo:
 
     def ahora(self):
         return self.momento
+
+
+@dataclass
+class RepositorioCandidatosEnMemoria:
+    """Perfiles de candidato en memoria, indexados por usuario_id."""
+
+    perfiles: dict[int, Perfil] = field(default_factory=dict)
+    catalogo: list[str] = field(default_factory=list)
+    confirmaciones: int = 0
+
+    def agregar_candidato(self, usuario_id: int) -> None:
+        self.perfiles[usuario_id] = Perfil(
+            candidato_id=usuario_id + 1000,
+            usuario_id=usuario_id,
+            datos=DatosPerfil(),
+            requiere_revision=False,
+            fecha_carga_hoja_de_vida=None,
+            fecha_ultima_actividad=AHORA,
+        )
+
+    def obtener_perfil(self, usuario_id):
+        return self.perfiles.get(usuario_id)
+
+    def guardar_perfil(self, usuario_id, datos, requiere_revision, fecha_carga, momento):
+        anterior = self.perfiles[usuario_id]
+        perfil = replace(
+            anterior,
+            datos=datos,
+            requiere_revision=requiere_revision,
+            fecha_carga_hoja_de_vida=fecha_carga or anterior.fecha_carga_hoja_de_vida,
+            fecha_ultima_actividad=momento,
+        )
+        self.perfiles[usuario_id] = perfil
+        return perfil
+
+    def habilidades_del_catalogo(self):
+        return list(self.catalogo)
+
+    def confirmar(self):
+        self.confirmaciones += 1

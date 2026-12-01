@@ -9,15 +9,19 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
+from app.application.candidates.perfil import ServicioPerfil
 from app.application.users.administracion import ServicioAdministracionUsuarios
 from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
 from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
+from app.infrastructure.anonymization.anonimizador import Anonimizador
+from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
 from app.infrastructure.database.repositorio_vacantes import RepositorioVacantesSQL
 from app.infrastructure.database.session import obtener_sesion
+from app.infrastructure.documents.extractor import ExtractorDocumentos
 from app.infrastructure.documents.tipo_archivo import DetectorFiletype
 from app.infrastructure.email.brevo import EnviadorBrevo
 from app.infrastructure.email.consola import EnviadorConsola
@@ -147,3 +151,16 @@ def obtener_servicio_vacantes(
 
 def obtener_validador_hoja_de_vida() -> ValidadorHojaDeVida:
     return ValidadorHojaDeVida(DetectorFiletype())
+
+
+def obtener_servicio_perfil(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+    validador: Annotated[ValidadorHojaDeVida, Depends(obtener_validador_hoja_de_vida)],
+) -> ServicioPerfil:
+    return ServicioPerfil(
+        repositorio=RepositorioCandidatosSQL(sesion),
+        validador=validador,
+        extractor=ExtractorDocumentos(),
+        filtro=Anonimizador(),
+        reloj=RelojSistema(),
+    )

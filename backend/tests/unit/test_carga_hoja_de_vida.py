@@ -8,14 +8,20 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
+from app.application.candidates.perfil import ServicioPerfil
 from app.domain.candidates.entities import TAMANO_MAXIMO_BYTES, TipoDocumento
 from app.domain.candidates.errors import ArchivoDemasiadoGrande, ArchivoNoPermitido
 from app.domain.users.entities import EstadoUsuario, NombreRol, Usuario
+from app.infrastructure.anonymization.anonimizador import Anonimizador
+from app.infrastructure.documents.extractor import ExtractorDocumentos
 from app.infrastructure.documents.tipo_archivo import DetectorFiletype
+from app.interfaces.api.dependencies import obtener_servicio_perfil
 from app.interfaces.api.seguridad import obtener_usuario_actual
 from app.main import app
+from tests.dobles import RelojFijo, RepositorioCandidatosEnMemoria
+from tests.fixtures.documentos import crear_pdf
 
-PDF = b"%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << >>\n%%EOF\n"
+PDF = crear_pdf(["Experiencia", "Analista de datos (2018-2021)"])
 EXE = b"MZ\x90\x00" + b"\x00" * 200
 
 
@@ -64,6 +70,23 @@ def test_acepta_exactamente_5_mb(validador):
 
 
 # --- Endpoint ---
+@pytest.fixture(autouse=True)
+def servicio_en_memoria():
+    """El endpoint usa un perfil en memoria (sin base de datos)."""
+    repo = RepositorioCandidatosEnMemoria()
+    for usuario_id in (1, 2):
+        repo.agregar_candidato(usuario_id)
+    app.dependency_overrides[obtener_servicio_perfil] = lambda: ServicioPerfil(
+        repo,
+        ValidadorHojaDeVida(DetectorFiletype()),
+        ExtractorDocumentos(),
+        Anonimizador(),
+        RelojFijo(),
+    )
+    yield repo
+    app.dependency_overrides.pop(obtener_servicio_perfil, None)
+
+
 @pytest.fixture
 def cliente_candidato():
     candidato = Usuario(
@@ -86,7 +109,8 @@ def test_endpoint_acepta_un_pdf(cliente_candidato):
     respuesta = _cargar(cliente_candidato, "Hoja de vida Ana Peña.pdf", PDF)
 
     assert respuesta.status_code == 200
-    assert respuesta.json()["tipo"] == "pdf"
+    assert respuesta.json()["tiene_hoja_de_vida"] is True
+    assert respuesta.json()["experiencia"] == "Analista de datos (2018-2021)"
 
 
 def test_cp07_endpoint_rechaza_un_archivo_renombrado(cliente_candidato):
