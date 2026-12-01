@@ -40,11 +40,9 @@ services:
         sync: false
       - key: BREVO_REMITENTE
         sync: false
+      # URL pública del frontend, por ejemplo https://perfilrapido-web.onrender.com
       - key: FRONTEND_URL
-        fromService:
-          type: web
-          name: perfilrapido-web
-          envVarKey: RENDER_EXTERNAL_URL
+        sync: false
       - key: ADMIN_CORREO
         sync: false
       - key: ADMIN_CONTRASENA
@@ -62,8 +60,7 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # URL pública de la API, por ejemplo https://perfilrapido-api.onrender.com
+      # (en el plan gratuito los servicios no reciben tráfico por la red privada).
       - key: API_BASE_URL
-        fromService:
-          type: web
-          name: perfilrapido-api
-          property: hostport
+        sync: false

@@ -153,7 +153,7 @@ La CI de GitHub Actions ejecuta todo en cada Pull Request (con PostgreSQL 16) y 
 ## Despliegue en Render
 
 1. En Render: **New → Blueprint** y conecte este repositorio. `render.yaml` crea la base de datos, la API y el frontend.
-2. Complete las variables que pide: `ANTHROPIC_API_KEY`, `BREVO_API_KEY`, `BREVO_REMITENTE`, `ADMIN_CORREO` y `ADMIN_CONTRASENA`.
+2. Complete las variables que pide: `ANTHROPIC_API_KEY`, `BREVO_API_KEY`, `BREVO_REMITENTE`, `ADMIN_CORREO`, `ADMIN_CONTRASENA`, y las URL públicas de cada servicio: `FRONTEND_URL` en la API (por ejemplo `https://perfilrapido-web.onrender.com`) y `API_BASE_URL` en el frontend (por ejemplo `https://perfilrapido-api.onrender.com`). Render muestra la URL de cada servicio en su página; si cambia, actualice la variable y vuelva a desplegar.
 3. Al arrancar, la API aplica las migraciones y crea el administrador inicial. Ingrese con él en la URL del frontend.
 4. Para el borrado diario por inactividad, agregue en GitHub el secreto `DATABASE_URL` (Settings → Secrets and variables → Actions) con la URL **externa** de la base de Render.
 
