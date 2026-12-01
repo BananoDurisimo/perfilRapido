@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
 from app.application.users.administracion import ServicioAdministracionUsuarios
 from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
@@ -17,6 +18,7 @@ from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
 from app.infrastructure.database.repositorio_vacantes import RepositorioVacantesSQL
 from app.infrastructure.database.session import obtener_sesion
+from app.infrastructure.documents.tipo_archivo import DetectorFiletype
 from app.infrastructure.email.brevo import EnviadorBrevo
 from app.infrastructure.email.consola import EnviadorConsola
 from app.infrastructure.reloj import RelojSistema
@@ -138,3 +140,10 @@ def obtener_servicio_vacantes(
     sesion: Annotated[Session, Depends(obtener_sesion)],
 ) -> ServicioVacantes:
     return ServicioVacantes(RepositorioVacantesSQL(sesion))
+
+
+# --- Hoja de vida (T11) ---
+
+
+def obtener_validador_hoja_de_vida() -> ValidadorHojaDeVida:
+    return ValidadorHojaDeVida(DetectorFiletype())

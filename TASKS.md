@@ -300,18 +300,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/infrastructure/documents/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Validar el tipo real del archivo (PDF o DOCX), no solo la extensión.
-- [ ] Rechazar archivos mayores a 5 MB.
-- [ ] Mantener el archivo solo en memoria temporal.
-- [ ] Probar CP-07.
+- [x] Validar el tipo real del archivo (PDF o DOCX), no solo la extensión.
+- [x] Rechazar archivos mayores a 5 MB.
+- [x] Mantener el archivo solo en memoria temporal.
+- [x] Probar CP-07.
 
 **Criterio de finalización:** archivos con formato no permitido, renombrados o mayores a 5 MB se rechazan con el mensaje correcto.
 
 **Evidencia:** reporte de pytest con CP-07.
+
+**Avance (01-12-2026):** `PUT /candidato/hoja-de-vida` (solo candidatos). El archivo llega como cuerpo binario con el nombre en la cabecera `X-Nombre-Archivo`, para no agregar `python-multipart` (dependencia no aprobada en T01). Se lee por partes y se corta al pasar de 5 MB, sin cargarlo entero; nunca se escribe en disco. El tipo real se detecta por la firma del contenido con `filetype` (PDF o DOCX) y la extensión debe coincidir, así que un ejecutable o un DOCX renombrado como PDF se rechazan. Pruebas: `tests/unit/test_carga_hoja_de_vida.py` (12, CP-07). La extracción del contenido llega en T12. Archivos adicionales: `app/domain/candidates/` y `backend/pyproject.toml` (`filetype`).
 
 ### T12 — Extracción de información y detección de texto oculto
 
