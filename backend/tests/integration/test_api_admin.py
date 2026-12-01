@@ -4,6 +4,8 @@ Criterio de finalización: un administrador crea un reclutador que puede iniciar
 sesión con su rol, y solo el administrador accede a estos endpoints.
 """
 
+from uuid import uuid4
+
 import pytest
 
 from app.interfaces.cli.crear_administrador import main as crear_administrador
@@ -14,8 +16,10 @@ pytestmark = requiere_base
 
 @pytest.fixture
 def admin(crear_cuenta, autenticar):
-    crear_cuenta("admin@ejemplo.test", rol="administrador")
-    return autenticar("admin@ejemplo.test")
+    # Correo único por prueba: la base se conserva entre las pruebas del módulo.
+    correo = f"admin-{uuid4().hex[:8]}@ejemplo.test"
+    crear_cuenta(correo, rol="administrador")
+    return autenticar(correo)
 
 
 def test_el_administrador_crea_un_reclutador_que_ingresa_con_su_rol(cliente, admin):
