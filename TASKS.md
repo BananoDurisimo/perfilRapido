@@ -646,17 +646,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/e2e/`, `frontend/playwright.config.ts`
 - **Dependencias:** T20, T21, T22, T23, T24, T25
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Automatizar con Playwright: registro, inicio de sesión, carga de hoja de vida, postulación y análisis.
-- [ ] Verificar entradas y salidas entre frontend, API, Claude simulado y Brevo simulado.
-- [ ] Registrar los defectos en la sección 9.
+- [x] Automatizar con Playwright: registro, inicio de sesión, carga de hoja de vida, postulación y análisis.
+- [x] Verificar entradas y salidas entre frontend, API, Claude simulado y Brevo simulado.
+- [x] Registrar los defectos en la sección 9.
 
 **Criterio de finalización:** los flujos críticos pasan en Playwright.
 
 **Evidencia:** reporte de Playwright.
+
+**Avance (01-12-2026):** Playwright (`frontend/playwright.config.ts`, `frontend/e2e/`) levanta la API con PostgreSQL y el frontend en modo de producción. Claude y Brevo van simulados solo con variables de entorno: `PROVEEDOR_IA=simulado` (`app/infrastructure/ai/simulado.py`, resultado determinista según las habilidades) y `CORREO_SIMULADO_ARCHIVO` (`app/infrastructure/email/archivo.py`, la prueba lee el enlace de verificación). `flujo-completo.spec.ts`: el administrador crea un reclutador; el reclutador crea y publica una vacante; la candidata se registra, no puede ingresar sin verificar (CP-03), verifica, carga su hoja de vida (el estado civil no se guarda), se postula, la segunda postulación se rechaza (CP-09), ve su postulación sin análisis y no entra al panel del reclutador; el reclutador ve el análisis y cambia el estado a mano; la candidata ve el nuevo estado; el administrador ve la consulta en la auditoría (CP-14). Otra prueba verifica que las cookies de sesión son `httpOnly`, `Secure` y `SameSite=Strict` y no aparecen en `document.cookie`. Trabajo `E2E (Playwright)` en `.github/workflows/ci.yml` con reporte como artefacto. Archivos adicionales del backend: `config.py`, `dependencies.py` y `tests/unit/test_simulados.py`.
 
 ## 7. Fase 4 — Pruebas
 
