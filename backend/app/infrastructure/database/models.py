@@ -24,27 +24,11 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken
 from app.infrastructure.database.base import Base
 
 
 # --- Estados y valores fijos (PROJECT_SPEC.md sección 12) ---
-class NombreRol(enum.StrEnum):
-    ADMINISTRADOR = "administrador"
-    RECLUTADOR = "reclutador"
-    CANDIDATO = "candidato"
-
-
-class EstadoUsuario(enum.StrEnum):
-    PENDIENTE_VERIFICACION = "pendiente_verificacion"
-    ACTIVO = "activo"
-    INACTIVO = "inactivo"
-
-
-class TipoToken(enum.StrEnum):
-    VERIFICACION_CORREO = "verificacion_correo"
-    RECUPERACION_CONTRASENA = "recuperacion_contrasena"
-
-
 class EstadoVacante(enum.StrEnum):
     BORRADOR = "borrador"
     PUBLICADA = "publicada"
