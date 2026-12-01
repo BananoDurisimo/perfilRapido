@@ -9,6 +9,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.application.analysis.analizar import ServicioAnalisis
+from app.application.audit.consulta import ServicioConsultaAuditoria
 from app.application.candidates.cuenta import ServicioCuentaCandidato
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
 from app.application.candidates.perfil import ServicioPerfil
@@ -23,7 +24,10 @@ from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.ai.claude import ClienteClaude, ProveedorNoConfigurado
 from app.infrastructure.anonymization.anonimizador import Anonimizador
 from app.infrastructure.database.repositorio_analisis import RepositorioAnalisisSQL
-from app.infrastructure.database.repositorio_auditoria import AuditorSQL
+from app.infrastructure.database.repositorio_auditoria import (
+    AuditorSQL,
+    RepositorioAuditoriaSQL,
+)
 from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
 from app.infrastructure.database.repositorio_postulaciones import (
     RepositorioPostulacionesSQL,
@@ -68,6 +72,7 @@ def obtener_servicio_registro(
         correo=correo,
         reloj=RelojSistema(),
         construir_enlace=lambda token: f"{url_frontend}/verificar-correo?token={quote(token)}",
+        auditor=AuditorSQL(sesion),
     )
 
 
@@ -144,7 +149,9 @@ def obtener_limitadores() -> Limitadores:
 def obtener_servicio_administracion(
     sesion: Annotated[Session, Depends(obtener_sesion)],
 ) -> ServicioAdministracionUsuarios:
-    return ServicioAdministracionUsuarios(RepositorioUsuariosSQL(sesion), HasherArgon2())
+    return ServicioAdministracionUsuarios(
+        RepositorioUsuariosSQL(sesion), HasherArgon2(), AuditorSQL(sesion)
+    )
 
 
 # --- Vacantes (T10) ---
@@ -224,3 +231,12 @@ def obtener_servicio_analisis(
     proveedor: Annotated[ProveedorIA, Depends(obtener_proveedor_ia)],
 ) -> ServicioAnalisis:
     return crear_servicio_analisis(sesion, proveedor)
+
+
+# --- Auditoría (T18) ---
+
+
+def obtener_servicio_consulta_auditoria(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioConsultaAuditoria:
+    return ServicioConsultaAuditoria(RepositorioAuditoriaSQL(sesion))

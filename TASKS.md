@@ -470,17 +470,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/audit/`, `backend/app/infrastructure/database/`, `backend/app/interfaces/api/`
 - **Dependencias:** T13, T15, T01 (mecanismo de la tarea programada)
 - **Responsable:** Felipe Echeverri
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Registrar consultas, creaciones, modificaciones y eliminaciones.
-- [ ] Implementar el borrado de candidatos con `fecha_ultima_actividad` mayor a 12 meses y su registro.
-- [ ] Probar CP-14.
+- [x] Registrar consultas, creaciones, modificaciones y eliminaciones.
+- [x] Implementar el borrado de candidatos con `fecha_ultima_actividad` mayor a 12 meses y su registro.
+- [x] Probar CP-14.
 
 **Criterio de finalización:** cada operación sobre datos de candidatos genera su registro de auditoría.
 
 **Evidencia:** reporte de pytest con CP-14.
+
+**Avance (01-12-2026):** auditoría de consultas, creaciones, modificaciones y eliminaciones sobre datos de candidatos: registro de la cuenta, consulta y corrección del propio perfil, carga de hoja de vida, eliminación de la cuenta, postulación, consulta del perfil por el reclutador (CP-14), cambios de estado, y creación, modificación, desactivación y reactivación por el administrador. Cada registro guarda usuario, operación, fecha y elemento (`candidato:12`), sin datos personales. `GET /admin/auditoria` (solo administrador) con filtros por operación, elemento, usuario y fechas, y paginación. Borrado por inactividad (`app/application/audit/borrado_inactividad.py`): candidatos con `fecha_ultima_actividad` de más de 12 meses (365 días), con registro `eliminacion_por_inactividad`; comando `python -m app.interfaces.cli.borrar_inactivos` y flujo programado diario `.github/workflows/borrado-inactividad.yml` (mecanismo de T01; sin el secreto `DATABASE_URL` no hace nada). Pruebas: `tests/unit/test_borrado_inactividad.py` y `tests/integration/test_auditoria.py` (CP-14, auditoría del registro, borrado de un candidato con 13 meses de inactividad y acceso solo del administrador).
 
 ## 6. Fase 3 — Interfaz e integración
 

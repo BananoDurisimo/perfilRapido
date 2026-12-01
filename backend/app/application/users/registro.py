@@ -12,6 +12,8 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from app.domain.audit.entities import Operacion, elemento
+from app.domain.audit.ports import Auditor
 from app.domain.users.entities import (
     VERSION_POLITICA_DATOS,
     VIGENCIA_VERIFICACION,
@@ -55,7 +57,9 @@ class ServicioRegistro:
         correo: EnviadorCorreo,
         reloj: Reloj,
         construir_enlace: Callable[[str], str],
+        auditor: Auditor | None = None,
     ) -> None:
+        self._auditor = auditor
         self._repo = repositorio
         self._hasher = hasher
         self._tokens = tokens
@@ -74,6 +78,8 @@ class ServicioRegistro:
             version_politica=VERSION_POLITICA_DATOS,
         )
         token = self._nuevo_token(usuario.id)
+        if self._auditor is not None:
+            self._auditor.registrar(usuario.id, Operacion.CREACION, elemento("usuario", usuario.id))
         self._repo.confirmar()
         logger.info("Candidato registrado usuario_id=%s", usuario.id)
 
