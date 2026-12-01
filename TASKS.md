@@ -119,18 +119,20 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/infrastructure/database/`, `backend/alembic/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Configurar PostgreSQL 16+, SQLAlchemy 2 y Alembic.
-- [ ] Crear los modelos: Usuario, Rol, TokenCuenta, Candidato, Autorización, Vacante, Habilidad, HabilidadCandidato, RequisitoVacante, Postulación, Análisis y Auditoría, con los atributos de `PROJECT_SPEC.md` sección 11 (incluidos `requiere_revision`, `fecha_ultima_actividad` y `habilidades_detectadas`).
-- [ ] Agregar la restricción única de postulación por candidato y vacante.
-- [ ] Cargar los roles administrador, reclutador y candidato.
+- [x] Configurar PostgreSQL 16+, SQLAlchemy 2 y Alembic.
+- [x] Crear los modelos: Usuario, Rol, TokenCuenta, Candidato, Autorización, Vacante, Habilidad, HabilidadCandidato, RequisitoVacante, Postulación, Análisis y Auditoría, con los atributos de `PROJECT_SPEC.md` sección 11 (incluidos `requiere_revision`, `fecha_ultima_actividad` y `habilidades_detectadas`).
+- [x] Agregar la restricción única de postulación por candidato y vacante.
+- [x] Cargar los roles administrador, reclutador y candidato.
 
 **Criterio de finalización:** `alembic upgrade head` crea el esquema completo en una base vacía.
 
 **Evidencia:** salida de la migración y listado de tablas.
+
+**Avance (01-12-2026):** modelos en `backend/app/infrastructure/database/models.py` y migración `backend/alembic/versions/0001_esquema_inicial.py` (12 tablas, estados como texto con restricción CHECK, roles fijos cargados). La CI levanta PostgreSQL 16, ejecuta `alembic upgrade head`, lista las tablas, ejecuta `alembic downgrade base` y corre `tests/integration/test_migraciones.py` (tablas, roles, `alembic check`, postulación única y estado inválido). En local se verificó el SQL generado con `alembic upgrade head --sql` (no hay PostgreSQL instalado). Archivos adicionales: `backend/pyproject.toml` (dependencias, configuración de Alembic sin `alembic.ini` y de Ruff), `.github/workflows/ci.yml` (servicio PostgreSQL) y pruebas en `backend/tests/`.
 
 ### T05 — Formato único de errores y logs
 

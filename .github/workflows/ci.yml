@@ -22,6 +22,23 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      # Base vacía para probar las migraciones (T04). Credenciales solo de prueba.
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: perfilrapido
+          POSTGRES_PASSWORD: perfilrapido
+          POSTGRES_DB: perfilrapido_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U perfilrapido"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://perfilrapido:perfilrapido@localhost:5432/perfilrapido_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -35,6 +52,11 @@ jobs:
         run: ruff check .
       - name: Ruff (formato)
         run: ruff format --check .
+      - name: Migraciones (alembic upgrade head en una base vacía)
+        run: |
+          alembic upgrade head
+          python -c "from sqlalchemy import create_engine, inspect; from app.infrastructure.database.config import obtener_database_url as u; print(sorted(inspect(create_engine(u())).get_table_names()))"
+          alembic downgrade base
       - name: Pruebas
         run: pytest tests/unit tests/integration
 
