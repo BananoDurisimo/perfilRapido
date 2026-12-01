@@ -27,17 +27,18 @@ Construir PerfilRápido como una aplicación web de dos partes: un frontend en N
 |---|---|---|
 | Node.js | Entorno de ejecución del frontend | LTS vigente |
 | Next.js (App Router), TypeScript y Tailwind CSS | Frontend | Next.js 15+ |
-| Zod | Validación de formularios y respuestas en el frontend | Por fijar en la Fase 1 |
+| Zod | Validación de formularios y respuestas en el frontend | Se fija al instalarse (T19) |
 | Python y FastAPI | API y lógica de negocio | Python 3.12+ |
 | Pydantic | Validación de entradas y salidas de la API | v2 (incluida con FastAPI) |
 | PostgreSQL | Base de datos | 16+ |
 | SQLAlchemy y Alembic | ORM y migraciones | SQLAlchemy 2 |
 | Anthropic API (Claude) | Análisis de perfiles | Modelo por definir (Líder técnico) |
 | Brevo | Correos de verificación y recuperación de contraseña | API transaccional |
-| pytest, Vitest, React Testing Library y Playwright | Pruebas | Por fijar en la Fase 1 |
-| ESLint, Prettier y Ruff | Estilo de código en la integración continua | Por fijar en la Fase 1 |
+| pytest, Vitest, React Testing Library y Playwright | Pruebas | Fijadas en `pyproject.toml` y `package.json` (T03) |
+| ESLint, Prettier y Ruff | Estilo de código en la integración continua | Fijadas en `pyproject.toml` y `package.json` (T03) |
 
-- **Dependencias adicionales (propuestas, pendientes de aprobación del Líder técnico):**
+- **Dependencias adicionales (aprobadas por el equipo el 01-12-2026):**
+  - `psycopg` 3: driver de PostgreSQL para SQLAlchemy.
   - `pdfplumber` y `python-docx`: extracción de texto de PDF y DOCX.
   - `python-magic` (o equivalente): validación del tipo real del archivo, no solo la extensión.
   - `argon2-cffi`: hash de contraseñas con Argon2.

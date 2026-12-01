@@ -66,107 +66,25 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ## 5. Requisitos funcionales
 
-### RF-01 — Registro de candidatos y autorización
-
-- **Descripción:** permitir que un candidato cree su cuenta y registrar su autorización previa, expresa e informada para el tratamiento de datos. Sin autorización no se crea la cuenta. El formulario no pide atributos protegidos.
-- **Entrada:** nombre, correo, contraseña y aceptación de la política de datos.
-- **Salida:** cuenta pendiente de verificación, autorización registrada con fecha y versión de la política, y correo de verificación enviado; o error si el correo ya existe.
-
-### RF-02 — Verificación de correo
-
-- **Descripción:** activar la cuenta del candidato con un enlace de un solo uso y con vencimiento.
-- **Entrada:** enlace de verificación.
-- **Salida:** cuenta activa, o aviso de enlace inválido con opción de reenvío.
-
-### RF-03 — Inicio de sesión
-
-- **Descripción:** permitir el ingreso de administradores, reclutadores y candidatos. Los candidatos solo ingresan con el correo verificado.
-- **Entrada:** correo electrónico y contraseña.
-- **Salida:** acceso según el rol, o error si las credenciales son incorrectas o la cuenta no está verificada.
-
-### RF-04 — Recuperación de contraseña
-
-- **Descripción:** restablecer la contraseña con un enlace de un solo uso y con vencimiento enviado al correo.
-- **Entrada:** correo y nueva contraseña.
-- **Salida:** contraseña actualizada, sin revelar si el correo está registrado.
-
-### RF-05 — Administración de usuarios y roles
-
-- **Descripción:** permitir al administrador crear, modificar y desactivar usuarios internos, asignarles uno de los roles fijos (administrador o reclutador) y desactivar cuentas de candidatos. Los roles y sus permisos son fijos; no se configuran desde la aplicación.
-- **Entrada:** nombre, correo, contraseña y rol.
-- **Salida:** usuario registrado o actualizado con los permisos de su rol.
-
-### RF-06 — Gestión de vacantes
-
-- **Descripción:** permitir al reclutador crear, modificar, publicar, cerrar y eliminar vacantes. Solo las publicadas son visibles para los candidatos.
-- **Entrada:** cargo, descripción, formación, experiencia y habilidades requeridas, o acción sobre una vacante.
-- **Salida:** vacante registrada (en borrador) o actualizada.
-
-### RF-07 — Consulta de vacantes publicadas
-
-- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas.
-- **Entrada:** palabra clave opcional.
-- **Salida:** listado y detalle de vacantes publicadas.
-
-### RF-08 — Carga de hojas de vida
-
-- **Descripción:** permitir al candidato cargar o reemplazar su hoja de vida en PDF o DOCX de máximo 5 MB.
-- **Entrada:** archivo de hoja de vida.
-- **Salida:** carga confirmada o mensaje con el error encontrado.
-
-### RF-09 — Extracción de información y habilidades
-
-- **Descripción:** extraer la información profesional de la hoja de vida, identificar las habilidades, eliminar los atributos protegidos antes de guardar el perfil, detectar texto oculto o en blanco y eliminar el archivo original.
-- **Entrada:** archivo PDF o DOCX validado.
-- **Salida:** formación, experiencia, certificaciones y habilidades estructuradas, sin atributos protegidos. Si se detectó texto oculto o en blanco, el perfil queda marcado para revisión (`requiere_revision`).
-
-### RF-10 — Gestión del perfil del candidato
-
-- **Descripción:** permitir al candidato consultar y corregir la información extraída de su hoja de vida, y eliminar su cuenta.
-- **Entrada:** datos modificados o solicitud de eliminación.
-- **Salida:** perfil actualizado o cuenta eliminada, con registro en auditoría.
-
-### RF-11 — Postulación a vacantes
-
-- **Descripción:** permitir al candidato con hoja de vida procesada postularse a una vacante publicada. Cada postulación inicia el análisis.
-- **Entrada:** vacante seleccionada.
-- **Salida:** postulación en estado recibida, o error si ya existe, la vacante no está publicada o no hay hoja de vida.
-
-### RF-12 — Estado de postulaciones
-
-- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia.
-- **Entrada:** candidato autenticado.
-- **Salida:** listado con vacante, fecha y estado.
-
-### RF-13 — Análisis del perfil
-
-- **Descripción:** al recibir una postulación, analizar el perfil con la API de Claude sin atributos protegidos ni datos de contacto.
-- **Entrada:** información profesional anonimizada.
-- **Salida:** resumen del perfil y habilidades detectadas.
-
-### RF-14 — Comparación y clasificación
-
-- **Descripción:** comparar habilidades, formación y experiencia del candidato con los requisitos de la vacante y clasificar el resultado.
-- **Entrada:** perfil analizado y requisitos de la vacante.
-- **Salida:** nivel de coincidencia alto, medio o bajo con explicación de los criterios.
-
-### RF-15 — Revisión de postulaciones
-
-- **Descripción:** permitir al reclutador listar y filtrar las postulaciones de sus vacantes, consultar su análisis y cambiar su estado manualmente.
-- **Entrada:** vacante, postulación y nuevo estado.
-- **Salida:** resumen, habilidades detectadas, nivel de coincidencia, explicación y marca de revisión del perfil, o estado actualizado, con registro en auditoría.
-
-### RF-16 — Eliminación de perfiles
-
-- **Descripción:** eliminar los datos de un candidato cuando elimine su cuenta, lo solicite o cumpla 12 meses de inactividad. Se considera actividad iniciar sesión, editar el perfil o postularse, y se mide con `fecha_ultima_actividad`.
-- **Entrada:** perfil a eliminar.
-- **Salida:** datos eliminados y operación registrada en auditoría.
-
-### RF-17 — Auditoría
-
-- **Descripción:** registrar quién consulta, crea, modifica o elimina datos de candidatos, incluido el propio candidato.
-- **Entrada:** usuario, operación, fecha y elemento afectado.
-- **Salida:** registro de auditoría.
+| ID | Requisito | Descripción | Entrada | Salida |
+|---|---|---|---|---|
+| RF-01 | Registro de candidatos y autorización | Permitir que un candidato cree su cuenta y registrar su autorización previa, expresa e informada para el tratamiento de datos. Sin autorización no se crea la cuenta. El formulario no pide atributos protegidos. | Nombre, correo, contraseña y aceptación de la política de datos. | Cuenta pendiente de verificación, autorización registrada con fecha y versión de la política, y correo de verificación enviado; o error si el correo ya existe. |
+| RF-02 | Verificación de correo | Activar la cuenta del candidato con un enlace de un solo uso y con vencimiento. | Enlace de verificación. | Cuenta activa, o aviso de enlace inválido con opción de reenvío. |
+| RF-03 | Inicio de sesión | Permitir el ingreso de administradores, reclutadores y candidatos. Los candidatos solo ingresan con el correo verificado. | Correo electrónico y contraseña. | Acceso según el rol, o error si las credenciales son incorrectas o la cuenta no está verificada. |
+| RF-04 | Recuperación de contraseña | Restablecer la contraseña con un enlace de un solo uso y con vencimiento enviado al correo. | Correo y nueva contraseña. | Contraseña actualizada, sin revelar si el correo está registrado. |
+| RF-05 | Administración de usuarios y roles | Permitir al administrador crear, modificar y desactivar usuarios internos, asignarles uno de los roles fijos (administrador o reclutador) y desactivar cuentas de candidatos. Los roles y sus permisos son fijos; no se configuran desde la aplicación. | Nombre, correo, contraseña y rol. | Usuario registrado o actualizado con los permisos de su rol. |
+| RF-06 | Gestión de vacantes | Permitir al reclutador crear, modificar, publicar, cerrar y eliminar vacantes. Solo las publicadas son visibles para los candidatos. | Cargo, descripción, formación, experiencia y habilidades requeridas, o acción sobre una vacante. | Vacante registrada (en borrador) o actualizada. |
+| RF-07 | Consulta de vacantes publicadas | Permitir al candidato listar y buscar por palabra clave las vacantes publicadas. | Palabra clave opcional. | Listado y detalle de vacantes publicadas. |
+| RF-08 | Carga de hojas de vida | Permitir al candidato cargar o reemplazar su hoja de vida en PDF o DOCX de máximo 5 MB. | Archivo de hoja de vida. | Carga confirmada o mensaje con el error encontrado. |
+| RF-09 | Extracción de información y habilidades | Extraer la información profesional de la hoja de vida, identificar las habilidades, eliminar los atributos protegidos antes de guardar el perfil, detectar texto oculto o en blanco y eliminar el archivo original. | Archivo PDF o DOCX validado. | Formación, experiencia, certificaciones y habilidades estructuradas, sin atributos protegidos. Si se detectó texto oculto o en blanco, el perfil queda marcado para revisión (`requiere_revision`). |
+| RF-10 | Gestión del perfil del candidato | Permitir al candidato consultar y corregir la información extraída de su hoja de vida, y eliminar su cuenta. | Datos modificados o solicitud de eliminación. | Perfil actualizado o cuenta eliminada, con registro en auditoría. |
+| RF-11 | Postulación a vacantes | Permitir al candidato con hoja de vida procesada postularse a una vacante publicada. Cada postulación inicia el análisis. | Vacante seleccionada. | Postulación en estado recibida, o error si ya existe, la vacante no está publicada o no hay hoja de vida. |
+| RF-12 | Estado de postulaciones | Permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. | Candidato autenticado. | Listado con vacante, fecha y estado. |
+| RF-13 | Análisis del perfil | Al recibir una postulación, analizar el perfil con la API de Claude sin atributos protegidos ni datos de contacto. | Información profesional anonimizada. | Resumen del perfil y habilidades detectadas. |
+| RF-14 | Comparación y clasificación | Comparar habilidades, formación y experiencia del candidato con los requisitos de la vacante y clasificar el resultado. | Perfil analizado y requisitos de la vacante. | Nivel de coincidencia alto, medio o bajo con explicación de los criterios. |
+| RF-15 | Revisión de postulaciones | Permitir al reclutador listar y filtrar las postulaciones de sus vacantes, consultar su análisis y cambiar su estado manualmente. | Vacante, postulación y nuevo estado. | Resumen, habilidades detectadas, nivel de coincidencia, explicación y marca de revisión del perfil, o estado actualizado, con registro en auditoría. |
+| RF-16 | Eliminación de perfiles | Eliminar los datos de un candidato cuando elimine su cuenta, lo solicite o cumpla 12 meses de inactividad. Se considera actividad iniciar sesión, editar el perfil o postularse, y se mide con `fecha_ultima_actividad`. | Perfil a eliminar. | Datos eliminados y operación registrada en auditoría. |
+| RF-17 | Auditoría | Registrar quién consulta, crea, modifica o elimina datos de candidatos, incluido el propio candidato. | Usuario, operación, fecha y elemento afectado. | Registro de auditoría. |
 
 ## 6. Requisitos no funcionales
 
@@ -227,41 +145,14 @@ PerfilRapido/
 
 ## 10. Módulos
 
-### Módulo 1 — Autenticación y usuarios
-
-- **Responsabilidad:** registro, acceso y permisos de los usuarios.
-- **Funciones:** registro y verificación de candidatos, inicio de sesión, recuperación de contraseña, tokens JWT, usuarios internos y roles.
-- **Requisitos relacionados:** RF-01 a RF-05.
-
-### Módulo 2 — Candidatos
-
-- **Responsabilidad:** información profesional de los candidatos.
-- **Funciones:** carga y validación de hojas de vida, extracción de información, gestión del perfil y eliminación de datos.
-- **Requisitos relacionados:** RF-08, RF-09, RF-10 y RF-16.
-
-### Módulo 3 — Vacantes
-
-- **Responsabilidad:** vacantes y sus requisitos.
-- **Funciones:** crear, modificar, publicar, cerrar y eliminar vacantes, y mostrar las publicadas a los candidatos.
-- **Requisitos relacionados:** RF-06 y RF-07.
-
-### Módulo 4 — Postulaciones
-
-- **Responsabilidad:** relación entre candidatos y vacantes.
-- **Funciones:** registrar postulaciones sin duplicados, iniciar su análisis, mostrar su estado al candidato y permitir su revisión al reclutador.
-- **Requisitos relacionados:** RF-11, RF-12 y RF-15.
-
-### Módulo 5 — Análisis de perfiles
-
-- **Responsabilidad:** analizar y comparar perfiles con vacantes.
-- **Funciones:** anonimizar, integrar Claude, comparar, clasificar y explicar resultados.
-- **Requisitos relacionados:** RF-13 y RF-14.
-
-### Módulo 6 — Auditoría
-
-- **Responsabilidad:** registrar las operaciones sobre datos de candidatos.
-- **Funciones:** registrar y consultar consultas, creaciones, modificaciones y eliminaciones.
-- **Requisitos relacionados:** RF-16 y RF-17.
+| Módulo | Responsabilidad | Funciones | Requisitos |
+|---|---|---|---|
+| 1. Autenticación y usuarios | Registro, acceso y permisos de los usuarios. | Registro y verificación de candidatos, inicio de sesión, recuperación de contraseña, tokens JWT, usuarios internos y roles. | RF-01 a RF-05 |
+| 2. Candidatos | Información profesional de los candidatos. | Carga y validación de hojas de vida, extracción de información, gestión del perfil y eliminación de datos. | RF-08, RF-09, RF-10 y RF-16 |
+| 3. Vacantes | Vacantes y sus requisitos. | Crear, modificar, publicar, cerrar y eliminar vacantes, y mostrar las publicadas a los candidatos. | RF-06 y RF-07 |
+| 4. Postulaciones | Relación entre candidatos y vacantes. | Registrar postulaciones sin duplicados, iniciar su análisis, mostrar su estado al candidato y permitir su revisión al reclutador. | RF-11, RF-12 y RF-15 |
+| 5. Análisis de perfiles | Analizar y comparar perfiles con vacantes. | Anonimizar, integrar Claude, comparar, clasificar y explicar resultados. | RF-13 y RF-14 |
+| 6. Auditoría | Registrar las operaciones sobre datos de candidatos. | Registrar y consultar consultas, creaciones, modificaciones y eliminaciones. | RF-16 y RF-17 |
 
 ## 11. Entidades y datos principales
 
@@ -323,8 +214,8 @@ PerfilRapido/
 - **RN-07:** el análisis muestra nivel alto, medio o bajo con explicación, y solo lo ve el reclutador.
 - **RN-08:** el estado de una postulación solo lo cambia un reclutador; la decisión final siempre es humana.
 - **RN-09:** los datos se eliminan a los 12 meses de inactividad (sin iniciar sesión, editar el perfil ni postularse) o antes si el candidato lo solicita.
-- **RN-11:** si una hoja de vida contiene texto oculto o en blanco, ese texto no se usa en el análisis y el perfil se marca para revisión del reclutador.
 - **RN-10:** toda operación sobre datos de candidatos queda en auditoría, y el proveedor de IA no usa los datos para entrenar modelos.
+- **RN-11:** si una hoja de vida contiene texto oculto o en blanco, ese texto no se usa en el análisis y el perfil se marca para revisión del reclutador.
 
 ## 17. Restricciones negativas
 
@@ -435,4 +326,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 |---|---|---|---|
 | 1.0 | 29-11-2026 | Especificación inicial | Equipo PerfilRápido |
 | 1.1 | 30-11-2026 | Registro de candidatos y postulación a vacantes (Constitución 1.1) | Equipo PerfilRápido |
-| 1.2 | 01-12-2026 | Corrección de inconsistencias (Constitución 1.2): Brevo como servicio de correo, roles fijos, atributos protegidos no se guardan, `requiere_revision`, `habilidades_detectadas`, actividad única para el borrado, sin exportación, RNF-01 medible, CA-12 y CA-13, CP-15 y CP-16 | Equipo PerfilRápido. RNF-01 (2 segundos) validado por Mariana López (Product Owner) el 01-12-2026; el resto, pendiente de aprobación |
+| 1.2 | 01-12-2026 | Corrección de inconsistencias (Constitución 1.2): Brevo como servicio de correo, roles fijos, atributos protegidos no se guardan, `requiere_revision`, `habilidades_detectadas`, actividad única para el borrado, sin exportación, RNF-01 medible, CA-12 y CA-13, CP-15 y CP-16. Requisitos funcionales y módulos en tablas para mantener el documento por debajo de 350 líneas, sin cambiar su contenido | Equipo PerfilRápido. RNF-01 (2 segundos) validado por Mariana López (Product Owner) el 01-12-2026; el resto, pendiente de aprobación |

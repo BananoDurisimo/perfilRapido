@@ -56,7 +56,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 
 **Actividades:**
 
-- [ ] Aprobar las dependencias propuestas (pdfplumber, python-docx, python-magic, argon2-cffi, PyJWT, anthropic, httpx).
+- [x] Aprobar las dependencias propuestas (pdfplumber, python-docx, python-magic, argon2-cffi, PyJWT, anthropic, httpx), más psycopg 3 y las herramientas de calidad y pruebas. Aprobadas por el equipo el 01-12-2026.
 - [ ] Definir el modelo de Claude, el proveedor de despliegue y el mecanismo de la tarea programada de borrado.
 - [x] Registrar la URL del repositorio: https://github.com/BananoDurisimo/perfilRapido (01-12-2026).
 - [ ] Aprobar `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.1 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
@@ -73,7 +73,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `frontend/`, `backend/`, `.env.example`, `.gitignore`, `README.md`
 - **Dependencias:** T01
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión (PR #1 hacia `develop`, pendiente de aprobación)
+- **Estado:** Completada (PR #1 fusionado en `develop` el 01-12-2026)
 
 **Actividades:**
 
@@ -700,7 +700,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
 | T01 | Vicente Rios | Pendiente | — |
-| T02 | Vicente Rios | En revisión | PR #1, servicios arrancan (ver T02) |
+| T02 | Vicente Rios | Completada | PR #1 fusionado; servicios arrancan (ver T02) |
 | T03 | Vicente Rios | Pendiente | — |
 | T04 | Vicente Rios | Pendiente | — |
 | T05 | Vicente Rios | Pendiente | — |
