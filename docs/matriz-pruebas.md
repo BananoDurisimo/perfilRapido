@@ -83,7 +83,7 @@ Medida con `pytest-cov` sobre `app/application`. Con solo las pruebas unitarias 
 | `vacancies/gestion.py` | 100 % |
 | **Total** | **94 %** |
 
-La CI exige un mínimo de 70 % (`--cov-fail-under=70`) con las pruebas unitarias y de integración.
+La CI exige un mínimo de 70 % (`--cov-fail-under=70`) con las pruebas unitarias y de integración. En la CI del PR #28 (221 pruebas con PostgreSQL) la cobertura fue **98 %**: https://github.com/BananoDurisimo/perfilRapido/actions/runs/46757994281
 
 ## 6. Defectos encontrados y corregidos
 

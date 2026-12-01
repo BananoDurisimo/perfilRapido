@@ -816,6 +816,6 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 - **Estado del proyecto:** listo para la entrega (T30). Todo está en `develop`.
 - **Tareas completadas:** 28 de 30 (T02 a T29). T01 en revisión (aprobación de documentos por el Product Owner y el Responsable de datos) y T30 pendiente (tarea de equipo).
-- **Pruebas ejecutadas en la CI:** backend unitarias e integración con PostgreSQL, prueba de sesgo, frontend (Vitest) y extremo a extremo (Playwright). Cobertura de los casos de uso: 94 % con las unitarias (mínimo exigido 70 %).
+- **Pruebas ejecutadas en la CI:** backend unitarias e integración con PostgreSQL, prueba de sesgo, frontend (Vitest) y extremo a extremo (Playwright). Cobertura de los casos de uso: 98 % en la CI con unitarias e integración (mínimo exigido 70 %).
 - **Errores pendientes:** 0 (sección 9).
 - **Observaciones:** para T30 falta abrir el Pull Request de `develop` a `main` con 2 aprobaciones, preparar la demostración y desplegar en Render con las claves reales de Anthropic y Brevo (ver `README.md`).
