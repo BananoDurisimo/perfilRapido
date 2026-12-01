@@ -369,18 +369,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/anonymization/`, `backend/tests/fixtures/`, `backend/tests/unit/`
 - **Dependencias:** T03 (trabaja sobre texto con datos ficticios; debe completarse antes de T12)
 - **Responsable:** Felipe Echeverri
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Definir las reglas y expresiones regulares para contacto y cada atributo protegido de la Constitución.
-- [ ] Crear un conjunto de hojas de vida ficticias con esos datos.
-- [ ] Implementar el anonimizador.
-- [ ] Probar CP-11.
+- [x] Definir las reglas y expresiones regulares para contacto y cada atributo protegido de la Constitución.
+- [x] Crear un conjunto de hojas de vida ficticias con esos datos.
+- [x] Implementar el anonimizador.
+- [x] Probar CP-11.
 
 **Criterio de finalización:** ningún dato de contacto ni atributo protegido del conjunto de prueba aparece en el texto anonimizado.
 
 **Evidencia:** reporte de pytest con CP-11.
+
+**Avance (01-12-2026):** `app/infrastructure/anonymization/anonimizador.py`, determinista, por reglas y expresiones regulares insensibles a tildes. `filtrar_atributos_protegidos` (antes de guardar el perfil) quita campos con etiqueta ("Edad:", "Estado civil:", "Dirección:"…) y frases de texto libre de cada atributo protegido de la Constitución 5.1 (edad, nacimiento, estado civil, género, orientación sexual, origen étnico y color de piel, religión, embarazo, discapacidad, nacionalidad en contexto, opinión política, fotografía, dirección y residencia, maternidad o paternidad). `anonimizar_para_ia` además quita correo, teléfonos, enlaces, documento de identidad y el nombre del candidato. No toca texto profesional parecido ("5 años de experiencia", "ASP.NET", "2018-2021", "Escuela Colombiana de…"). Hojas de vida ficticias en `tests/fixtures/hojas_de_vida.py`. Pruebas: `tests/unit/test_anonimizador.py` (CP-11) y `tests/bias/test_sesgo.py` (16 pares que solo cambian un atributo protegido producen el mismo texto; ya corre en la CI). Limitación: no detecta el género implícito en la forma de una palabra ("ingeniera"/"ingeniero").
 
 ### T15 — Postulaciones
 
