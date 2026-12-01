@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,6 +13,7 @@ from app.domain.job_applications.entities import (
     Postulacion,
     PostulacionDelCandidato,
     PostulacionParaReclutador,
+    ResumenReclutador,
 )
 from app.domain.job_applications.errors import PostulacionDuplicada
 from app.infrastructure.database import models
@@ -91,6 +92,59 @@ class RepositorioPostulacionesSQL:
             )
             for p, nombre, revision, estado_analisis, nivel in self._sesion.execute(consulta).all()
         ]
+
+    def resumen_de_reclutador(self, reclutador_id: int) -> ResumenReclutador:
+        de_sus_vacantes = select(models.Vacante.id).where(
+            models.Vacante.reclutador_id == reclutador_id
+        )
+
+        def contar(columna, *condiciones, desde=models.Postulacion) -> dict[str, int]:
+            filas = self._sesion.execute(
+                select(columna, func.count())
+                .select_from(desde)
+                .where(*condiciones)
+                .group_by(columna)
+            ).all()
+            return {str(clave.value if hasattr(clave, "value") else clave): n for clave, n in filas}
+
+        vacantes = contar(
+            models.Vacante.estado,
+            models.Vacante.reclutador_id == reclutador_id,
+            desde=models.Vacante,
+        )
+        postulaciones = contar(
+            models.Postulacion.estado, models.Postulacion.vacante_id.in_(de_sus_vacantes)
+        )
+        con_analisis = (
+            select(models.Analisis.estado, models.Analisis.nivel_coincidencia)
+            .join(models.Postulacion, models.Postulacion.id == models.Analisis.postulacion_id)
+            .where(models.Postulacion.vacante_id.in_(de_sus_vacantes))
+        )
+        niveles: dict[str, int] = {}
+        pendientes = errores = 0
+        for estado, nivel in self._sesion.execute(con_analisis).all():
+            if nivel is not None and estado == "completado":
+                niveles[nivel.value] = niveles.get(nivel.value, 0) + 1
+            elif estado in ("pendiente", "en_procesamiento"):
+                pendientes += 1
+            elif estado == "error":
+                errores += 1
+        en_revision = self._sesion.scalar(
+            select(func.count(func.distinct(models.Candidato.id)))
+            .join(models.Postulacion, models.Postulacion.candidato_id == models.Candidato.id)
+            .where(
+                models.Postulacion.vacante_id.in_(de_sus_vacantes),
+                models.Candidato.requiere_revision.is_(True),
+            )
+        )
+        return ResumenReclutador(
+            vacantes_por_estado=vacantes,
+            postulaciones_por_estado=postulaciones,
+            analisis_por_nivel=niveles,
+            analisis_pendientes=pendientes,
+            analisis_con_error=errores,
+            perfiles_en_revision=en_revision or 0,
+        )
 
     def detalle(self, postulacion_id: int) -> DetallePostulacion | None:
         fila = self._sesion.execute(

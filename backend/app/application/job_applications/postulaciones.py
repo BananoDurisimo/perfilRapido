@@ -20,6 +20,7 @@ from app.domain.job_applications.entities import (
     Postulacion,
     PostulacionDelCandidato,
     PostulacionParaReclutador,
+    ResumenReclutador,
 )
 from app.domain.job_applications.errors import (
     PostulacionNoEncontrada,
@@ -118,6 +119,10 @@ class ServicioPostulaciones:
             raise PostulacionNoEncontrada()
         self._exigir_vacante_propia(reclutador_id, postulacion.vacante_id)
         return postulacion
+
+    def resumen(self, reclutador_id: int) -> ResumenReclutador:
+        """Conteos de sus vacantes, postulaciones y análisis (dashboard, T23)."""
+        return self._postulaciones.resumen_de_reclutador(reclutador_id)
 
     def detalle_para_reclutador(
         self, reclutador_id: int, postulacion_id: int

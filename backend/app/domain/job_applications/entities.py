@@ -69,3 +69,15 @@ class DetallePostulacion:
     habilidades: list[str] = field(default_factory=list)
     requiere_revision: bool = False
     analisis: Analisis | None = None
+
+
+@dataclass(frozen=True)
+class ResumenReclutador:
+    """Conteos para el dashboard del reclutador (T23). Sin datos de candidatos."""
+
+    vacantes_por_estado: dict[str, int]
+    postulaciones_por_estado: dict[str, int]
+    analisis_por_nivel: dict[str, int]
+    analisis_pendientes: int
+    analisis_con_error: int
+    perfiles_en_revision: int

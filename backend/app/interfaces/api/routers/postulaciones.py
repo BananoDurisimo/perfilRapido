@@ -227,3 +227,25 @@ def reintentar_analisis(
     pendiente = analisis.marcar_para_reintento(postulacion_id)
     tareas.add_task(ejecutar_analisis, postulacion_id, proveedor)
     return AnalisisSalida.desde(pendiente)
+
+
+class ResumenSalida(BaseModel):
+    vacantes_por_estado: dict[str, int]
+    postulaciones_por_estado: dict[str, int]
+    analisis_por_nivel: dict[str, int]
+    analisis_pendientes: int
+    analisis_con_error: int
+    perfiles_en_revision: int
+
+
+@router_reclutador.get("/resumen", response_model=ResumenSalida)
+def resumen_reclutador(reclutador: Reclutador, servicio: Servicio) -> ResumenSalida:
+    r = servicio.resumen(reclutador.id)
+    return ResumenSalida(
+        vacantes_por_estado=r.vacantes_por_estado,
+        postulaciones_por_estado=r.postulaciones_por_estado,
+        analisis_por_nivel=r.analisis_por_nivel,
+        analisis_pendientes=r.analisis_pendientes,
+        analisis_con_error=r.analisis_con_error,
+        perfiles_en_revision=r.perfiles_en_revision,
+    )

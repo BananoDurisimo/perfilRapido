@@ -582,16 +582,18 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(recruiter)/`, `frontend/src/features/vacancies/`
 - **Dependencias:** T10, T19
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear el dashboard con resumen de vacantes, postulaciones y análisis.
-- [ ] Crear el formulario de vacante con requisitos y las acciones de publicar y cerrar.
+- [x] Crear el dashboard con resumen de vacantes, postulaciones y análisis.
+- [x] Crear el formulario de vacante con requisitos y las acciones de publicar y cerrar.
 
 **Criterio de finalización:** el reclutador crea y publica una vacante desde la interfaz.
 
 **Evidencia:** pruebas de componentes y capturas.
+
+**Avance (01-12-2026):** `/reclutador` (`DashboardReclutador`): total de vacantes por estado, postulaciones por estado, análisis por nivel, pendientes, con error y perfiles para revisar. Para no consultar las postulaciones de cada vacante (cada consulta queda auditada), se agregó al backend `GET /reclutador/resumen`, que solo devuelve conteos de las vacantes del reclutador. `/reclutador/vacantes` (`VacantesReclutador`): listado con filtro por estado y acciones publicar, cerrar, volver a publicar y eliminar borrador (con confirmación). `/reclutador/vacantes/nueva` y `/reclutador/vacantes/[id]` (`FormularioVacante`, `EditorVacante`): cargo, descripción, formación, experiencia y habilidades requeridas con nivel opcional; una vacante cerrada no se edita. Pruebas: `src/features/vacancies/panel-reclutador.test.tsx` (5) y `test_resumen_del_reclutador` en `backend/tests/integration/test_analisis_segundo_plano.py`. Archivos adicionales del backend: `app/domain/job_applications/` (`ResumenReclutador`), `repositorio_postulaciones.py`, `postulaciones.py` (servicio y router).
 
 ### T24 — Panel del reclutador: postulaciones y análisis
 
