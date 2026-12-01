@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
@@ -51,6 +52,23 @@ def obtener_servicio_registro(
     )
 
 
+def obtener_servicio_recuperacion(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+    correo: Annotated[EnviadorCorreo, Depends(obtener_enviador_correo)],
+) -> ServicioRecuperacion:
+    url_frontend = obtener_configuracion().url_frontend
+    return ServicioRecuperacion(
+        repositorio=RepositorioUsuariosSQL(sesion),
+        hasher=HasherArgon2(),
+        tokens=GeneradorTokensSeguro(),
+        correo=correo,
+        reloj=RelojSistema(),
+        construir_enlace=lambda token: (
+            f"{url_frontend}/restablecer-contrasena?token={quote(token)}"
+        ),
+    )
+
+
 # --- Sesión (T07) ---
 
 
@@ -85,8 +103,10 @@ class Limitadores:
     # Fallos de inicio de sesión: 5 por correo y 20 por IP cada 15 minutos.
     login_correo: LimitadorIntentos
     login_ip: LimitadorIntentos
-    # Registro y reenvío de enlaces: 5 por IP cada hora.
+    # Registro, reenvío de enlaces y solicitudes de recuperación: 5 por IP cada hora.
     registro_ip: LimitadorIntentos
+    # Restablecimientos con enlace inválido: 10 por IP cada hora.
+    restablecer_ip: LimitadorIntentos
 
 
 @lru_cache(maxsize=1)
@@ -95,4 +115,5 @@ def obtener_limitadores() -> Limitadores:
         login_correo=LimitadorEnMemoria(maximo=5, ventana_segundos=15 * 60),
         login_ip=LimitadorEnMemoria(maximo=20, ventana_segundos=15 * 60),
         registro_ip=LimitadorEnMemoria(maximo=5, ventana_segundos=60 * 60),
+        restablecer_ip=LimitadorEnMemoria(maximo=10, ventana_segundos=60 * 60),
     )

@@ -226,18 +226,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06, T07
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Implementar solicitud y restablecimiento con enlace de un solo uso.
-- [ ] Responder igual exista o no el correo.
-- [ ] Aplicar el límite de intentos.
-- [ ] Probar CP-05.
+- [x] Implementar solicitud y restablecimiento con enlace de un solo uso.
+- [x] Responder igual exista o no el correo.
+- [x] Aplicar el límite de intentos.
+- [x] Probar CP-05.
 
 **Criterio de finalización:** la contraseña cambia con un enlace válido y el enlace no se puede reutilizar.
 
 **Evidencia:** reporte de pytest con CP-05.
+
+**Avance (01-12-2026):** `POST /auth/recuperar-contrasena` (misma respuesta exista o no el correo, y aunque falle el envío) y `POST /auth/restablecer-contrasena`. Enlace de un solo uso que vence en 1 hora; una nueva solicitud invalida el anterior; al restablecer se cierran todas las sesiones del usuario. Límite: 5 solicitudes por IP por hora y 10 restablecimientos fallidos por IP por hora. Pruebas: `tests/unit/test_recuperacion.py` (9) y CP-05 en la API contra PostgreSQL (`tests/integration/test_api_sesion.py`). Archivos adicionales: puertos y repositorio de usuarios, plantillas de correo (Brevo y consola) y dobles de prueba.
 
 ### T09 — Administración de usuarios y roles
 

@@ -45,6 +45,13 @@ class RepositorioUsuariosSQL:
             select(models.Usuario.contrasena_hash).where(models.Usuario.id == usuario_id)
         )
 
+    def actualizar_contrasena(self, usuario_id: int, contrasena_hash: str) -> None:
+        self._sesion.execute(
+            update(models.Usuario)
+            .where(models.Usuario.id == usuario_id)
+            .values(contrasena_hash=contrasena_hash)
+        )
+
     def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
         self._sesion.execute(
             update(models.Candidato)

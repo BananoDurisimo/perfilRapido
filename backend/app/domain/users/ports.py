@@ -18,6 +18,8 @@ class RepositorioUsuarios(Protocol):
 
     def obtener_hash_contrasena(self, usuario_id: int) -> str: ...
 
+    def actualizar_contrasena(self, usuario_id: int, contrasena_hash: str) -> None: ...
+
     def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
         """Actualiza fecha_ultima_actividad (controla el borrado por inactividad)."""
         ...
@@ -77,6 +79,10 @@ class EnviadorCorreo(Protocol):
 
         Lanza ErrorServicioCorreo si el servicio falla.
         """
+        ...
+
+    def enviar_recuperacion(self, nombre: str, correo: str, enlace: str) -> None:
+        """Envía el enlace para restablecer la contraseña. Lanza ErrorServicioCorreo."""
         ...
 
 

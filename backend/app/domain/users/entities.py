@@ -18,6 +18,9 @@ VERSION_POLITICA_DATOS = "1.0"
 # Vigencia del enlace de verificación de correo.
 VIGENCIA_VERIFICACION = timedelta(hours=24)
 
+# Vigencia del enlace de recuperación de contraseña.
+VIGENCIA_RECUPERACION = timedelta(hours=1)
+
 # Sesión (Constitución 6): acceso de 15 minutos y renovación de 7 días con revocación.
 VIGENCIA_ACCESO = timedelta(minutes=15)
 VIGENCIA_RENOVACION = timedelta(days=7)
