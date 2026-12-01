@@ -324,20 +324,22 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/infrastructure/documents/`, `backend/app/application/candidates/`, `backend/tests/`
 - **Dependencias:** T11, T14 (las reglas del anonimizador filtran el perfil antes de guardarlo)
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Extraer texto con pdfplumber y python-docx.
-- [ ] Estructurar formación, experiencia, certificaciones y habilidades.
-- [ ] Detectar texto oculto o en blanco, excluirlo y activar `requiere_revision`.
-- [ ] Eliminar los atributos protegidos con las reglas del anonimizador antes de guardar el perfil.
-- [ ] Eliminar el archivo original tras la extracción.
-- [ ] Probar CP-08 y CP-15 con hojas de vida ficticias.
+- [x] Extraer texto con pdfplumber y python-docx.
+- [x] Estructurar formación, experiencia, certificaciones y habilidades.
+- [x] Detectar texto oculto o en blanco, excluirlo y activar `requiere_revision`.
+- [x] Eliminar los atributos protegidos con las reglas del anonimizador antes de guardar el perfil.
+- [x] Eliminar el archivo original tras la extracción.
+- [x] Probar CP-08 y CP-15 con hojas de vida ficticias.
 
 **Criterio de finalización:** la información queda estructurada sin atributos protegidos, el texto oculto se marca y ningún archivo original queda guardado.
 
 **Evidencia:** reporte de pytest con CP-08 y CP-15.
+
+**Avance (01-12-2026):** `PUT /candidato/hoja-de-vida` ahora procesa la hoja de vida y devuelve el perfil; `GET /candidato/perfil` lo consulta. Flujo (`app/application/candidates/perfil.py`): validación (T11) → extracción en memoria con pdfplumber y python-docx (`app/infrastructure/documents/extractor.py`) → exclusión de texto oculto o en blanco (PDF: blanco, menor a 2 pt o fuera de la página; DOCX: oculto, blanco o menor a 2 pt) → exclusión de líneas que dan órdenes a la IA (Constitución 5.2) → estructuración por títulos en formación, experiencia, certificaciones y habilidades, más teléfono y habilidades del catálogo mencionadas (`estructuracion.py`; las secciones de datos personales y referencias se descartan) → filtro de atributos protegidos del anonimizador (T14) **antes de guardar** → guardado con `requiere_revision` si hubo texto oculto o instrucciones. El archivo nunca se escribe en disco ni en la base. Migración `0003`: columnas `certificaciones` y `fecha_carga_hoja_de_vida` en `candidato` (RF-09 incluye certificaciones; la fecha indica que la hoja de vida está procesada, RN-05). Pruebas: `tests/unit/test_extraccion.py` (23: CP-08, CP-15 en PDF y DOCX, instrucciones visibles, archivo dañado, sin escritura en disco) y `tests/integration/test_api_candidatos.py` (flujo completo contra PostgreSQL, ninguna columna binaria). Archivos adicionales: `models.py`, `repositorio_candidatos.py`, `tests/fixtures/documentos.py` (PDF y DOCX ficticios generados en memoria) y `pyproject.toml` (pdfplumber y python-docx).
 
 ### T13 — Gestión del perfil del candidato
 
