@@ -1,7 +1,11 @@
 """Configuración de la API leída de variables de entorno (ver .env.example)."""
 
+import logging
 import os
+import secrets
 from dataclasses import dataclass
+
+logger = logging.getLogger("perfilrapido.config")
 
 
 @dataclass(frozen=True)
@@ -11,6 +15,8 @@ class Configuracion:
     # Sin BREVO_API_KEY los correos se escriben en el log (solo desarrollo).
     brevo_api_key: str
     brevo_remitente: str
+    # Clave para firmar los JWT (mínimo 32 caracteres).
+    jwt_secret: str
 
 
 def leer_configuracion() -> Configuracion:
@@ -18,4 +24,14 @@ def leer_configuracion() -> Configuracion:
         url_frontend=os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/"),
         brevo_api_key=os.environ.get("BREVO_API_KEY", "").strip(),
         brevo_remitente=os.environ.get("BREVO_REMITENTE", "").strip(),
+        jwt_secret=_clave_jwt(),
     )
+
+
+def _clave_jwt() -> str:
+    clave = os.environ.get("JWT_SECRET_KEY", "").strip()
+    if clave:
+        return clave
+    # Solo para desarrollo: sin clave fija, las sesiones se pierden al reiniciar.
+    logger.warning("JWT_SECRET_KEY no está definida: se usa una clave temporal.")
+    return secrets.token_urlsafe(48)

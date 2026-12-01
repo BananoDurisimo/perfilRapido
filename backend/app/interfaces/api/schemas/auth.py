@@ -32,3 +32,31 @@ class SolicitudReenvio(BaseModel):
 
 class RespuestaMensaje(BaseModel):
     mensaje: str
+
+
+# --- Sesión (T07) ---
+
+
+class SolicitudLogin(BaseModel):
+    correo: str = Field(max_length=254)
+    contrasena: str = Field(min_length=1, max_length=128)
+
+
+class SolicitudRenovacion(BaseModel):
+    token_renovacion: str = Field(min_length=10, max_length=200)
+
+
+class RespuestaSesion(BaseModel):
+    token_acceso: str
+    token_renovacion: str
+    tipo_token: str = "bearer"
+    expira_en: int = Field(description="Segundos de vigencia del token de acceso")
+    rol: str
+    nombre: str
+
+
+class RespuestaUsuario(BaseModel):
+    id: int
+    nombre: str
+    correo: str
+    rol: str

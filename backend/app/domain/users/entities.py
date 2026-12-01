@@ -18,6 +18,10 @@ VERSION_POLITICA_DATOS = "1.0"
 # Vigencia del enlace de verificación de correo.
 VIGENCIA_VERIFICACION = timedelta(hours=24)
 
+# Sesión (Constitución 6): acceso de 15 minutos y renovación de 7 días con revocación.
+VIGENCIA_ACCESO = timedelta(minutes=15)
+VIGENCIA_RENOVACION = timedelta(days=7)
+
 
 class NombreRol(enum.StrEnum):
     ADMINISTRADOR = "administrador"
@@ -34,6 +38,8 @@ class EstadoUsuario(enum.StrEnum):
 class TipoToken(enum.StrEnum):
     VERIFICACION_CORREO = "verificacion_correo"
     RECUPERACION_CONTRASENA = "recuperacion_contrasena"
+    # Token de renovación de sesión: se rota en cada uso y se puede revocar.
+    RENOVACION_SESION = "renovacion_sesion"
 
 
 @dataclass
@@ -60,6 +66,13 @@ class TokenCuenta:
 
     def es_valido(self, ahora: datetime) -> bool:
         return not self.usado and ahora < self.fecha_vencimiento
+
+
+@dataclass(frozen=True)
+class ParTokens:
+    acceso: str
+    renovacion: str
+    acceso_expira_en: int  # segundos
 
 
 def normalizar_correo(correo: str) -> str:

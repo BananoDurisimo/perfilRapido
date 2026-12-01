@@ -173,7 +173,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/users/`, `backend/app/application/users/`, `backend/app/infrastructure/email/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T04, T05
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
@@ -187,7 +187,9 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 **Evidencia:** reporte de pytest con CP-01 a CP-03.
 
-**Avance (01-12-2026):** endpoints `POST /auth/registro`, `/auth/verificar-correo` y `/auth/reenviar-verificacion`. Pruebas unitarias (`tests/unit/test_registro.py`, `test_brevo.py`) con dobles en memoria, y de integración contra PostgreSQL en la CI (`tests/integration/test_api_registro.py`). CP-03 se prueba aquí con la regla de dominio `Usuario.puede_ingresar()` (cuenta sin verificar → no ingresa); el endpoint de inicio de sesión que la aplica llega en T07. Archivos adicionales: `app/domain/errors.py` (errores de dominio compartidos), `app/infrastructure/database/repositorio_usuarios.py`, `app/infrastructure/reloj.py`, `.env.example` (`BREVO_REMITENTE`, `FRONTEND_URL`) y `backend/pyproject.toml` (argon2-cffi y httpx). Los estados de usuario y token pasan de `models.py` al dominio.
+**Evidencia registrada (01-12-2026):** CI en verde con PostgreSQL (42 pruebas aprobadas, ninguna omitida): https://github.com/BananoDurisimo/perfilRapido/actions/runs/46732616596 (PR #6, fusionado por el administrador).
+
+**Detalle:** endpoints `POST /auth/registro`, `/auth/verificar-correo` y `/auth/reenviar-verificacion`. Pruebas unitarias (`tests/unit/test_registro.py`, `test_brevo.py`) con dobles en memoria, y de integración contra PostgreSQL en la CI (`tests/integration/test_api_registro.py`). CP-03 se prueba aquí con la regla de dominio `Usuario.puede_ingresar()` (cuenta sin verificar → no ingresa); el endpoint de inicio de sesión que la aplica llega en T07. Archivos adicionales: `app/domain/errors.py` (errores de dominio compartidos), `app/infrastructure/database/repositorio_usuarios.py`, `app/infrastructure/reloj.py`, `.env.example` (`BREVO_REMITENTE`, `FRONTEND_URL`) y `backend/pyproject.toml` (argon2-cffi y httpx). Los estados de usuario y token pasan de `models.py` al dominio.
 
 ### T07 — Inicio de sesión, JWT y límite de intentos
 
@@ -198,20 +200,22 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/users/`, `backend/app/infrastructure/security/`, `backend/app/interfaces/api/`
 - **Dependencias:** T06
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Emitir token de acceso de 15 minutos y de renovación de 7 días con revocación.
-- [ ] Bloquear el ingreso de candidatos sin correo verificado.
-- [ ] Actualizar `fecha_ultima_actividad` del candidato al iniciar sesión.
-- [ ] Implementar el límite de intentos de inicio de sesión y registro.
-- [ ] Crear las dependencias de seguridad por rol y por propietario del recurso.
-- [ ] Probar CP-04.
+- [x] Emitir token de acceso de 15 minutos y de renovación de 7 días con revocación.
+- [x] Bloquear el ingreso de candidatos sin correo verificado.
+- [x] Actualizar `fecha_ultima_actividad` del candidato al iniciar sesión.
+- [x] Implementar el límite de intentos de inicio de sesión y registro.
+- [x] Crear las dependencias de seguridad por rol y por propietario del recurso.
+- [x] Probar CP-04.
 
 **Criterio de finalización:** cada rol ingresa solo a sus endpoints y un candidato no accede a recursos de otro.
 
 **Evidencia:** reporte de pytest con CP-04 y pruebas de acceso por rol.
+
+**Avance (01-12-2026):** endpoints `POST /auth/login`, `/auth/renovar`, `/auth/cerrar-sesion` y `GET /auth/yo`. Token de acceso JWT HS256 de 15 minutos; token de renovación aleatorio de 7 días guardado como hash en `token_cuenta` (tipo `renovacion_sesion`, migración `0002`), rotado en cada uso y con revocación de todas las sesiones si se reutiliza uno rotado. Límite de intentos en memoria: 5 fallos por correo y 20 por IP cada 15 minutos; 5 registros o reenvíos por IP cada hora; responde 429 con `Retry-After`. Dependencias `obtener_usuario_actual`, `requerir_rol` y `exigir_propietario` en `app/interfaces/api/seguridad.py`. Pruebas: `tests/unit/test_sesion.py` y `test_seguridad.py` (59 unitarias en local) y `tests/integration/test_api_sesion.py` (CP-03 y CP-04 en la API, rotación, cierre y límites) en la CI. Limitación: el límite de intentos vive en la memoria del proceso (una sola instancia). Archivos adicionales: `app/domain/errors.py`, `app/domain/users/`, `app/infrastructure/database/repositorio_usuarios.py`, `backend/alembic/versions/0002_token_renovacion.py`, `backend/pyproject.toml` (PyJWT y `pythonpath` de pytest) y `backend/tests/dobles.py`.
 
 ### T08 — Recuperación de contraseña
 
