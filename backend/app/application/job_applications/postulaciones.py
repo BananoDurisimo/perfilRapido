@@ -15,6 +15,7 @@ from app.domain.audit.ports import Auditor
 from app.domain.candidates.ports import RepositorioCandidatos
 from app.domain.errors import AccesoDenegado
 from app.domain.job_applications.entities import (
+    DetallePostulacion,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
@@ -117,6 +118,18 @@ class ServicioPostulaciones:
             raise PostulacionNoEncontrada()
         self._exigir_vacante_propia(reclutador_id, postulacion.vacante_id)
         return postulacion
+
+    def detalle_para_reclutador(
+        self, reclutador_id: int, postulacion_id: int
+    ) -> DetallePostulacion:
+        """Perfil y análisis de la postulación. La consulta del perfil queda auditada (CP-14)."""
+        postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
+        detalle = self._postulaciones.detalle(postulacion.id)
+        self._auditor.registrar(
+            reclutador_id, Operacion.CONSULTA, elemento("candidato", postulacion.candidato_id)
+        )
+        self._postulaciones.confirmar()
+        return detalle
 
     def _exigir_vacante_propia(self, reclutador_id: int, vacante_id: int) -> None:
         vacante = self._vacantes.obtener(vacante_id)

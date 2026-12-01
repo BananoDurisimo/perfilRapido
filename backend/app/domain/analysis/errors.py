@@ -37,3 +37,13 @@ class AnalisisNoEncontrado(ErrorDominio):
 
     def __init__(self) -> None:
         super().__init__("ANALISIS_NO_ENCONTRADO", "La postulación no tiene análisis.")
+
+
+class AnalisisNoReintentable(ErrorDominio):
+    tipo = TipoError.CONFLICTO
+
+    def __init__(self) -> None:
+        super().__init__(
+            "ANALISIS_NO_REINTENTABLE",
+            "Solo se reintenta un análisis pendiente o con error.",
+        )

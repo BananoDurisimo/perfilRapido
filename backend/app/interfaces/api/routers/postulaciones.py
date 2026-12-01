@@ -1,18 +1,28 @@
-"""Endpoints de postulaciones (T15: RF-11, RF-12 y RF-15)."""
+"""Endpoints de postulaciones (T15: RF-11, RF-12 y RF-15; T17: análisis en segundo plano)."""
 
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from pydantic import BaseModel
 
+from app.application.analysis.analizar import ServicioAnalisis
 from app.application.job_applications.postulaciones import ServicioPostulaciones
+from app.domain.analysis.entities import Analisis
+from app.domain.analysis.ports import ProveedorIA
 from app.domain.job_applications.entities import EstadoPostulacion
 from app.domain.users.entities import NombreRol, Usuario
-from app.interfaces.api.dependencies import obtener_servicio_postulaciones
+from app.interfaces.api.dependencies import (
+    obtener_proveedor_ia,
+    obtener_servicio_analisis,
+    obtener_servicio_postulaciones,
+)
 from app.interfaces.api.seguridad import requerir_rol
+from app.interfaces.api.tareas import ejecutar_analisis
 
 Servicio = Annotated[ServicioPostulaciones, Depends(obtener_servicio_postulaciones)]
+ServicioDeAnalisis = Annotated[ServicioAnalisis, Depends(obtener_servicio_analisis)]
+Proveedor = Annotated[ProveedorIA, Depends(obtener_proveedor_ia)]
 Candidato = Annotated[Usuario, Depends(requerir_rol(NombreRol.CANDIDATO))]
 Reclutador = Annotated[Usuario, Depends(requerir_rol(NombreRol.RECLUTADOR))]
 
@@ -49,6 +59,49 @@ class PostulacionReclutadorSalida(BaseModel):
     estado: str
     fecha: datetime
     requiere_revision: bool
+    estado_analisis: str | None
+    nivel_coincidencia: str | None
+
+
+class AnalisisSalida(BaseModel):
+    estado: str
+    fecha_actualizacion: datetime
+    resumen: str | None = None
+    habilidades_detectadas: list[str] = []
+    nivel_coincidencia: str | None = None
+    explicacion: str | None = None
+    reintentable: bool
+
+    @classmethod
+    def desde(cls, analisis: Analisis) -> "AnalisisSalida":
+        r = analisis.resultado
+        return cls(
+            estado=analisis.estado.value,
+            fecha_actualizacion=analisis.fecha_actualizacion,
+            resumen=r.resumen if r else None,
+            habilidades_detectadas=r.habilidades_detectadas if r else [],
+            nivel_coincidencia=r.nivel_coincidencia.value if r else None,
+            explicacion=r.explicacion if r else None,
+            reintentable=analisis.reintentable,
+        )
+
+
+class DetallePostulacionSalida(BaseModel):
+    id: int
+    vacante_id: int
+    cargo: str
+    estado: str
+    fecha: datetime
+    candidato_id: int
+    nombre_candidato: str
+    correo_candidato: str
+    telefono: str | None
+    formacion: str | None
+    experiencia: str | None
+    certificaciones: str | None
+    habilidades: list[str]
+    requiere_revision: bool
+    analisis: AnalisisSalida | None
 
 
 class SolicitudCambioEstado(BaseModel):
@@ -60,9 +113,17 @@ class SolicitudCambioEstado(BaseModel):
 
 @router_candidato.post("", status_code=status.HTTP_201_CREATED, response_model=PostulacionCreada)
 def postularse(
-    solicitud: SolicitudPostulacion, candidato: Candidato, servicio: Servicio
+    solicitud: SolicitudPostulacion,
+    candidato: Candidato,
+    servicio: Servicio,
+    analisis: ServicioDeAnalisis,
+    proveedor: Proveedor,
+    tareas: BackgroundTasks,
 ) -> PostulacionCreada:
     p = servicio.postularse(candidato.id, solicitud.vacante_id)
+    # El análisis queda pendiente y se ejecuta después de responder (RNF-01, CP-16).
+    analisis.preparar(p.id)
+    tareas.add_task(ejecutar_analisis, p.id, proveedor)
     return PostulacionCreada(id=p.id, vacante_id=p.vacante_id, estado=p.estado.value, fecha=p.fecha)
 
 
@@ -107,6 +168,8 @@ def postulaciones_de_vacante(
             estado=p.estado.value,
             fecha=p.fecha,
             requiere_revision=p.requiere_revision,
+            estado_analisis=p.estado_analisis.value if p.estado_analisis else None,
+            nivel_coincidencia=p.nivel_coincidencia.value if p.nivel_coincidencia else None,
         )
         for p in servicio.listar_de_vacante(reclutador.id, vacante_id, estado)
     ]
@@ -121,3 +184,46 @@ def cambiar_estado(
 ) -> PostulacionCreada:
     p = servicio.cambiar_estado(reclutador.id, postulacion_id, solicitud.estado)
     return PostulacionCreada(id=p.id, vacante_id=p.vacante_id, estado=p.estado.value, fecha=p.fecha)
+
+
+@router_reclutador.get("/postulaciones/{postulacion_id}", response_model=DetallePostulacionSalida)
+def detalle_postulacion(
+    postulacion_id: int, reclutador: Reclutador, servicio: Servicio
+) -> DetallePostulacionSalida:
+    d = servicio.detalle_para_reclutador(reclutador.id, postulacion_id)
+    return DetallePostulacionSalida(
+        id=d.postulacion.id,
+        vacante_id=d.postulacion.vacante_id,
+        cargo=d.cargo,
+        estado=d.postulacion.estado.value,
+        fecha=d.postulacion.fecha,
+        candidato_id=d.postulacion.candidato_id,
+        nombre_candidato=d.nombre_candidato,
+        correo_candidato=d.correo_candidato,
+        telefono=d.telefono,
+        formacion=d.formacion,
+        experiencia=d.experiencia,
+        certificaciones=d.certificaciones,
+        habilidades=d.habilidades,
+        requiere_revision=d.requiere_revision,
+        analisis=AnalisisSalida.desde(d.analisis) if d.analisis else None,
+    )
+
+
+@router_reclutador.post(
+    "/postulaciones/{postulacion_id}/analisis/reintentar",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=AnalisisSalida,
+)
+def reintentar_analisis(
+    postulacion_id: int,
+    reclutador: Reclutador,
+    servicio: Servicio,
+    analisis: ServicioDeAnalisis,
+    proveedor: Proveedor,
+    tareas: BackgroundTasks,
+) -> AnalisisSalida:
+    servicio.obtener_para_reclutador(reclutador.id, postulacion_id)
+    pendiente = analisis.marcar_para_reintento(postulacion_id)
+    tareas.add_task(ejecutar_analisis, postulacion_id, proveedor)
+    return AnalisisSalida.desde(pendiente)
