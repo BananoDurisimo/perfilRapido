@@ -10,6 +10,7 @@ from app.application.analysis.mensaje import construir_mensaje
 from app.domain.analysis.entities import Analisis, EstadoAnalisis
 from app.domain.analysis.errors import (
     AnalisisNoEncontrado,
+    AnalisisNoReintentable,
     ErrorProveedorIA,
     RespuestaIAInvalida,
 )
@@ -34,6 +35,21 @@ class ServicioAnalisis:
         analisis = self._repo.obtener_o_crear(postulacion_id)
         self._repo.confirmar()
         return analisis
+
+    def marcar_para_reintento(self, postulacion_id: int) -> Analisis:
+        """Deja pendiente un análisis con error o pendiente para volver a ejecutarlo.
+
+        Lanza AnalisisNoReintentable si está en procesamiento o ya se completó.
+        """
+        analisis = self._repo.obtener_o_crear(postulacion_id)
+        if not analisis.reintentable:
+            raise AnalisisNoReintentable()
+        self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.PENDIENTE)
+        self._repo.confirmar()
+        return self._repo.obtener(postulacion_id)
+
+    def pendientes_o_con_error(self) -> list[int]:
+        return self._repo.pendientes_o_con_error()
 
     def analizar(self, postulacion_id: int) -> Analisis:
         datos = self._repo.datos_para_analisis(postulacion_id)

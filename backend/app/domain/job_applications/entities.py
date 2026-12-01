@@ -6,8 +6,10 @@ sistema no toma decisiones automáticas (Constitución 5.3).
 """
 
 import enum
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
+
+from app.domain.analysis.entities import Analisis, EstadoAnalisis, NivelCoincidencia
 
 
 class EstadoPostulacion(enum.StrEnum):
@@ -39,7 +41,7 @@ class PostulacionDelCandidato:
 
 @dataclass(frozen=True)
 class PostulacionParaReclutador:
-    """Fila del listado del reclutador. El análisis se agrega en T16 y T17."""
+    """Fila del listado del reclutador, con el estado y el nivel del análisis."""
 
     id: int
     vacante_id: int
@@ -48,3 +50,22 @@ class PostulacionParaReclutador:
     estado: EstadoPostulacion
     fecha: datetime
     requiere_revision: bool
+    estado_analisis: EstadoAnalisis | None = None
+    nivel_coincidencia: NivelCoincidencia | None = None
+
+
+@dataclass(frozen=True)
+class DetallePostulacion:
+    """Lo que el reclutador revisa de una postulación (RF-15)."""
+
+    postulacion: Postulacion
+    cargo: str
+    nombre_candidato: str
+    correo_candidato: str
+    telefono: str | None
+    formacion: str | None
+    experiencia: str | None
+    certificaciones: str | None
+    habilidades: list[str] = field(default_factory=list)
+    requiere_revision: bool = False
+    analisis: Analisis | None = None
