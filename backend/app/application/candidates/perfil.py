@@ -16,8 +16,10 @@ ni en la base, así que al terminar queda eliminado.
 
 import logging
 
-from app.application.candidates.estructuracion import estructurar
+from app.application.candidates.estructuracion import es_instruccion, estructurar
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
+from app.domain.audit.entities import Operacion, elemento
+from app.domain.audit.ports import Auditor
 from app.domain.candidates.entities import DatosPerfil, Perfil
 from app.domain.candidates.errors import ArchivoDanado
 from app.domain.candidates.ports import (
@@ -27,6 +29,7 @@ from app.domain.candidates.ports import (
 )
 from app.domain.errors import ErrorDominio, TipoError
 from app.domain.users.ports import Reloj
+from app.domain.vacancies.entities import normalizar_habilidad
 
 logger = logging.getLogger("perfilrapido.candidatos")
 
@@ -46,7 +49,9 @@ class ServicioPerfil:
         extractor: ExtractorTexto,
         filtro: FiltroAtributosProtegidos,
         reloj: Reloj,
+        auditor: Auditor | None = None,
     ) -> None:
+        self._auditor = auditor
         self._repo = repositorio
         self._validador = validador
         self._extractor = extractor
@@ -74,6 +79,7 @@ class ServicioPerfil:
         requiere_revision = extraido.hubo_texto_oculto or estructura.hubo_instrucciones
         ahora = self._reloj.ahora()
         perfil = self._repo.guardar_perfil(usuario_id, datos, requiere_revision, ahora, ahora)
+        self._auditar(usuario_id, Operacion.MODIFICACION, perfil.candidato_id)
         self._repo.confirmar()
         logger.info(
             "Hoja de vida procesada usuario_id=%s requiere_revision=%s habilidades=%s",
@@ -88,6 +94,44 @@ class ServicioPerfil:
         if perfil is None:
             raise PerfilNoEncontrado()
         return perfil
+
+    def corregir(self, usuario_id: int, cambios: DatosPerfil) -> Perfil:
+        """El candidato corrige los datos extraídos (RF-10).
+
+        Lo que escribe pasa por el mismo filtro que la hoja de vida: no se guardan
+        atributos protegidos ni líneas con instrucciones para la IA. La corrección
+        manual no quita la marca `requiere_revision`: la decide el reclutador.
+        """
+        actual = self.obtener(usuario_id)
+
+        def limpiar(texto: str | None) -> str | None:
+            if not texto:
+                return None
+            lineas = [linea for linea in texto.splitlines() if not es_instruccion(linea)]
+            return self._seccion(lineas)
+
+        habilidades = [normalizar_habilidad(h) for h in cambios.habilidades]
+        datos = DatosPerfil(
+            telefono=(cambios.telefono or "").strip()[:30] or None,
+            formacion=limpiar(cambios.formacion),
+            experiencia=limpiar(cambios.experiencia),
+            certificaciones=limpiar(cambios.certificaciones),
+            habilidades=[
+                h
+                for h in dict.fromkeys(habilidades)
+                if 2 <= len(h) <= 60 and self._filtro.filtrar_atributos_protegidos(h) == h
+            ],
+        )
+        perfil = self._repo.guardar_perfil(
+            usuario_id, datos, actual.requiere_revision, None, self._reloj.ahora()
+        )
+        self._auditar(usuario_id, Operacion.MODIFICACION, perfil.candidato_id)
+        self._repo.confirmar()
+        return perfil
+
+    def _auditar(self, usuario_id: int, operacion: Operacion, candidato_id: int) -> None:
+        if self._auditor is not None:
+            self._auditor.registrar(usuario_id, operacion, elemento("candidato", candidato_id))
 
     def _seccion(self, lineas: list[str]) -> str | None:
         texto = self._filtro.filtrar_atributos_protegidos("\n".join(lineas))

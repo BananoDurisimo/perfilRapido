@@ -8,6 +8,7 @@ from urllib.parse import quote
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
+from app.application.candidates.cuenta import ServicioCuentaCandidato
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
 from app.application.candidates.perfil import ServicioPerfil
 from app.application.users.administracion import ServicioAdministracionUsuarios
@@ -17,6 +18,7 @@ from app.application.users.sesion import ServicioSesion
 from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.anonymization.anonimizador import Anonimizador
+from app.infrastructure.database.repositorio_auditoria import AuditorSQL
 from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
 from app.infrastructure.database.repositorio_vacantes import RepositorioVacantesSQL
@@ -163,4 +165,17 @@ def obtener_servicio_perfil(
         extractor=ExtractorDocumentos(),
         filtro=Anonimizador(),
         reloj=RelojSistema(),
+        auditor=AuditorSQL(sesion),
+    )
+
+
+def obtener_servicio_cuenta_candidato(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioCuentaCandidato:
+    # Los repositorios comparten la sesión: todo se confirma en una sola transacción.
+    return ServicioCuentaCandidato(
+        RepositorioUsuariosSQL(sesion),
+        RepositorioCandidatosSQL(sesion),
+        HasherArgon2(),
+        AuditorSQL(sesion),
     )

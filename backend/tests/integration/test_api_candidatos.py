@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import text
 
 from tests.fixtures.documentos import LineaPdf, crear_pdf
-from tests.integration.conftest import requiere_base
+from tests.integration.conftest import CONTRASENA, requiere_base
 
 pytestmark = requiere_base
 
@@ -81,3 +81,59 @@ def test_cp07_rechaza_un_archivo_renombrado(cliente, candidato):
 
     assert respuesta.status_code == 400
     assert respuesta.json()["error"]["codigo"] == "ARCHIVO_NO_PERMITIDO"
+
+
+def test_corregir_el_perfil(cliente, candidato):
+    _, cabecera = candidato
+
+    respuesta = cliente.put(
+        "/candidato/perfil",
+        headers=cabecera,
+        json={"experiencia": "Analista de datos. Religión: católica", "habilidades": ["Excel"]},
+    )
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["experiencia"] == "Analista de datos."
+    assert respuesta.json()["habilidades"] == ["excel"]
+
+
+def test_cp13_eliminar_la_cuenta_borra_todo_salvo_la_auditoria(cliente, candidato, base_migrada):
+    usuario_id, cabecera = candidato
+    _cargar(cliente, cabecera, crear_pdf(["Habilidades", "Python"]))
+    with base_migrada.connect() as conexion:
+        candidato_id = conexion.execute(
+            text("SELECT id FROM candidato WHERE usuario_id = :u"), {"u": usuario_id}
+        ).scalar_one()
+
+    incorrecta = cliente.post(
+        "/candidato/cuenta/eliminar", headers=cabecera, json={"contrasena": "otra"}
+    )
+    assert incorrecta.status_code == 401
+
+    respuesta = cliente.post(
+        "/candidato/cuenta/eliminar", headers=cabecera, json={"contrasena": CONTRASENA}
+    )
+
+    assert respuesta.status_code == 204
+    with base_migrada.connect() as conexion:
+        restantes = {
+            tabla: conexion.execute(
+                text(f"SELECT count(*) FROM {tabla} WHERE {columna} = :id"),
+                {"id": valor},
+            ).scalar_one()
+            for tabla, columna, valor in [
+                ("usuario", "id", usuario_id),
+                ("candidato", "id", candidato_id),
+                ("autorizacion", "candidato_id", candidato_id),
+                ("habilidad_candidato", "candidato_id", candidato_id),
+                ("token_cuenta", "usuario_id", usuario_id),
+            ]
+        }
+        auditoria = conexion.execute(
+            text("SELECT usuario_id, operacion FROM auditoria WHERE elemento_afectado = :e"),
+            {"e": f"candidato:{candidato_id}"},
+        ).all()
+    assert set(restantes.values()) == {0}, restantes
+    assert (None, "eliminacion") in [tuple(fila) for fila in auditoria]
+    # La sesión deja de servir.
+    assert cliente.get("/candidato/perfil", headers=cabecera).status_code == 401

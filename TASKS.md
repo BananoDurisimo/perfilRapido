@@ -350,17 +350,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/candidates/`, `backend/app/interfaces/api/`
 - **Dependencias:** T12
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Implementar consulta y corrección de los datos extraídos (actualiza `fecha_ultima_actividad`).
-- [ ] Implementar la eliminación de la cuenta con borrado de todos los datos del candidato.
-- [ ] Probar CP-13.
+- [x] Implementar consulta y corrección de los datos extraídos (actualiza `fecha_ultima_actividad`).
+- [x] Implementar la eliminación de la cuenta con borrado de todos los datos del candidato.
+- [x] Probar CP-13.
 
 **Criterio de finalización:** al eliminar la cuenta no quedan datos del candidato, salvo el registro de auditoría.
 
 **Evidencia:** reporte de pytest con CP-13.
+
+**Avance (01-12-2026):** `GET /candidato/perfil`, `PUT /candidato/perfil` (corrección) y `POST /candidato/cuenta/eliminar`. La corrección pasa por el mismo filtro que la hoja de vida (sin atributos protegidos ni instrucciones para la IA), normaliza las habilidades, actualiza `fecha_ultima_actividad` y no quita la marca `requiere_revision`. La eliminación pide la contraseña actual, borra el usuario y en cascada perfil, autorización, habilidades, tokens, postulaciones y análisis, y deja un registro de auditoría sin usuario ni datos personales (`candidato:<id>`, operación `eliminacion`). Se agrega el registro mínimo de auditoría (`app/domain/audit/`, `repositorio_auditoria.py`) que T18 amplía; las modificaciones del perfil también se auditan. Pruebas: `tests/unit/test_perfil.py` (5) y `tests/integration/test_api_candidatos.py` (corrección y CP-13: no queda ninguna fila del candidato salvo la auditoría y la sesión deja de servir).
 
 ### T14 — Anonimizador
 
