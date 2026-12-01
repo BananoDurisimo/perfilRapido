@@ -1,0 +1,94 @@
+"use client";
+
+/** Inicio de sesión (T20: RF-03). */
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useState, type FormEvent } from "react";
+
+import { Aviso, Boton, Campo, Titulo } from "@/components/ui";
+import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
+import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
+import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
+
+export function FormularioLogin() {
+  const router = useRouter();
+  const parametros = useSearchParams();
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<{ codigo: string; mensaje: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const datos = Object.fromEntries(new FormData(evento.currentTarget));
+    const validacion = esquemaLogin.safeParse(datos);
+    if (!validacion.success) {
+      setErrores(erroresPorCampo(validacion.error));
+      return;
+    }
+    setErrores({});
+    setError(null);
+    setEnviando(true);
+    try {
+      const { rol } = await iniciarSesion(validacion.data.correo, validacion.data.contrasena);
+      const siguiente = rutaInternaSegura(parametros.get("siguiente"));
+      const destino =
+        siguiente && esRol(rol) && rolDeRuta(siguiente.split("?")[0]) === rol
+          ? siguiente
+          : esRol(rol)
+            ? INICIO_POR_ROL[rol]
+            : "/";
+      router.replace(destino);
+      router.refresh();
+    } catch (e) {
+      setError({ codigo: e instanceof ErrorApi ? e.codigo : "ERROR", mensaje: mensajeDeError(e) });
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <>
+      <Titulo>Iniciar sesión</Titulo>
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+        {error && (
+          <Aviso tipo="error">
+            {error.mensaje}{" "}
+            {error.codigo === "CORREO_NO_VERIFICADO" && (
+              <Link href="/verificar-correo" className="underline">
+                Reenviar el enlace de verificación
+              </Link>
+            )}
+          </Aviso>
+        )}
+        <Campo
+          etiqueta="Correo electrónico"
+          nombre="correo"
+          type="email"
+          autoComplete="email"
+          error={errores.correo}
+        />
+        <Campo
+          etiqueta="Contraseña"
+          nombre="contrasena"
+          type="password"
+          autoComplete="current-password"
+          error={errores.contrasena}
+        />
+        <Boton type="submit" disabled={enviando}>
+          {enviando ? "Ingresando…" : "Ingresar"}
+        </Boton>
+      </form>
+      <div className="mt-4 flex flex-col gap-2 text-sm">
+        <Link href="/recuperar" className="text-indigo-700 underline">
+          ¿Olvidó su contraseña?
+        </Link>
+        <p>
+          ¿Busca empleo?{" "}
+          <Link href="/registro" className="text-indigo-700 underline">
+            Cree su cuenta de candidato
+          </Link>
+        </p>
+      </div>
+    </>
+  );
+}

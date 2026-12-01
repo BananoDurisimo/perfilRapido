@@ -1,0 +1,139 @@
+"use client";
+
+/**
+ * Registro de candidatos (T20: RF-01).
+ *
+ * No pide atributos protegidos: solo nombre, correo, contraseña y la aceptación de la
+ * política de tratamiento de datos, con enlace para leerla. Sin aceptarla no se envía.
+ */
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+
+import { Aviso, Boton, Campo, Titulo } from "@/components/ui";
+import { api, mensajeDeError } from "@/lib/api";
+import { erroresPorCampo, esquemaRegistro } from "@/lib/esquemas";
+
+type Respuesta = { mensaje: string; correo_enviado: boolean };
+
+export function FormularioRegistro() {
+  const [errores, setErrores] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [resultado, setResultado] = useState<Respuesta | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  async function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const formulario = new FormData(evento.currentTarget);
+    const validacion = esquemaRegistro.safeParse({
+      ...Object.fromEntries(formulario),
+      acepta_politica: formulario.get("acepta_politica") === "on",
+    });
+    if (!validacion.success) {
+      setErrores(erroresPorCampo(validacion.error));
+      return;
+    }
+    setErrores({});
+    setError(null);
+    setEnviando(true);
+    try {
+      const { nombre, correo, contrasena, acepta_politica } = validacion.data;
+      setResultado(
+        await api<Respuesta>("/auth/registro", {
+          metodo: "POST",
+          cuerpo: { nombre, correo, contrasena, acepta_politica },
+        }),
+      );
+    } catch (e) {
+      setError(mensajeDeError(e));
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  if (resultado) {
+    return (
+      <>
+        <Titulo>Revise su correo</Titulo>
+        <Aviso tipo={resultado.correo_enviado ? "exito" : "info"}>{resultado.mensaje}</Aviso>
+        <p className="mt-4 text-sm text-slate-700">
+          Debe verificar su correo antes de ingresar. ¿No le llegó?{" "}
+          <Link href="/verificar-correo" className="text-indigo-700 underline">
+            Solicitar un nuevo enlace
+          </Link>
+          .
+        </p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Titulo>Crear cuenta de candidato</Titulo>
+      <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        <Campo
+          etiqueta="Nombre completo"
+          nombre="nombre"
+          autoComplete="name"
+          error={errores.nombre}
+        />
+        <Campo
+          etiqueta="Correo electrónico"
+          nombre="correo"
+          type="email"
+          autoComplete="email"
+          error={errores.correo}
+        />
+        <Campo
+          etiqueta="Contraseña"
+          nombre="contrasena"
+          type="password"
+          autoComplete="new-password"
+          ayuda="Mínimo 8 caracteres."
+          error={errores.contrasena}
+        />
+        <Campo
+          etiqueta="Confirmar contraseña"
+          nombre="confirmacion"
+          type="password"
+          autoComplete="new-password"
+          error={errores.confirmacion}
+        />
+        <div className="flex flex-col gap-1">
+          <div className="flex items-start gap-2">
+            <input
+              id="acepta_politica"
+              name="acepta_politica"
+              type="checkbox"
+              className="mt-1"
+              aria-invalid={errores.acepta_politica ? true : undefined}
+              aria-describedby={errores.acepta_politica ? "acepta_politica-error" : undefined}
+            />
+            <label htmlFor="acepta_politica" className="text-sm text-slate-800">
+              Autorizo el tratamiento de mis datos personales según la{" "}
+              <Link href="/politica-de-datos" target="_blank" className="text-indigo-700 underline">
+                política de tratamiento de datos
+              </Link>{" "}
+              (Ley 1581 de 2012).
+            </label>
+          </div>
+          {errores.acepta_politica && (
+            <p id="acepta_politica-error" className="text-sm text-red-700">
+              {errores.acepta_politica}
+            </p>
+          )}
+        </div>
+        <Boton type="submit" disabled={enviando}>
+          {enviando ? "Creando cuenta…" : "Crear cuenta"}
+        </Boton>
+      </form>
+      <p className="mt-4 text-sm">
+        ¿Ya tiene cuenta?{" "}
+        <Link href="/login" className="text-indigo-700 underline">
+          Inicie sesión
+        </Link>
+      </p>
+    </>
+  );
+}

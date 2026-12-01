@@ -514,17 +514,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(auth)/`, `frontend/src/features/auth/`
 - **Dependencias:** T06, T08, T19
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear los formularios con validación Zod y la casilla de la política con enlace.
-- [ ] Mostrar errores comprensibles según `PROJECT_SPEC.md` sección 18.
-- [ ] Probar el recorrido con React Testing Library.
+- [x] Crear los formularios con validación Zod y la casilla de la política con enlace.
+- [x] Mostrar errores comprensibles según `PROJECT_SPEC.md` sección 18.
+- [x] Probar el recorrido con React Testing Library.
 
 **Criterio de finalización:** un candidato se registra, verifica y entra desde la interfaz.
 
 **Evidencia:** pruebas de componentes y captura del recorrido.
+
+**Avance (01-12-2026):** pantallas `/login`, `/registro`, `/verificar-correo`, `/recuperar` y `/restablecer-contrasena` (`src/features/auth/components/`), con validación Zod, etiquetas en todos los campos, errores asociados a cada campo y avisos con texto (no solo color). El registro solo pide nombre, correo y contraseña, y la casilla de autorización enlaza a `/politica-de-datos` (versión 1.0, resume la Constitución 6; el texto definitivo lo aprueba el Responsable de datos). Errores de la sección 18: credenciales inválidas, correo sin verificar (con enlace para reenviar), demasiados intentos, enlace vencido o usado (con opción de pedir otro). Tras ingresar, cada rol va a su inicio o a la ruta que pidió si es suya. Página de inicio con acceso a registro e inicio de sesión. Pruebas: `src/features/auth/auth.test.tsx` (10: CP-01, CP-02, CP-03 y CP-04 en la interfaz, redirección por rol, verificación válida y vencida). Archivos adicionales: `src/components/ui.tsx` (campos, botones y avisos accesibles), `src/app/page.tsx`, `src/app/politica-de-datos/page.tsx` y `vitest.setup.ts` (limpieza del DOM entre pruebas). Falta la captura del recorrido completo con la API (T26).
 
 ### T21 — Portal del candidato: vacantes y postulación
 
