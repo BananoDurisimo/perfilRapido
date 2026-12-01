@@ -119,7 +119,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/infrastructure/database/`, `backend/alembic/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión
+- **Estado:** Completada
 
 **Actividades:**
 
@@ -132,7 +132,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 
 **Evidencia:** salida de la migración y listado de tablas.
 
-**Avance (01-12-2026):** modelos en `backend/app/infrastructure/database/models.py` y migración `backend/alembic/versions/0001_esquema_inicial.py` (12 tablas, estados como texto con restricción CHECK, roles fijos cargados). La CI levanta PostgreSQL 16, ejecuta `alembic upgrade head`, lista las tablas, ejecuta `alembic downgrade base` y corre `tests/integration/test_migraciones.py` (tablas, roles, `alembic check`, postulación única y estado inválido). En local se verificó el SQL generado con `alembic upgrade head --sql` (no hay PostgreSQL instalado). Archivos adicionales: `backend/pyproject.toml` (dependencias, configuración de Alembic sin `alembic.ini` y de Ruff), `.github/workflows/ci.yml` (servicio PostgreSQL) y pruebas en `backend/tests/`.
+**Avance (01-12-2026):** modelos en `backend/app/infrastructure/database/models.py` y migración `backend/alembic/versions/0001_esquema_inicial.py` (12 tablas, estados como texto con restricción CHECK, roles fijos cargados). La CI levanta PostgreSQL 16, ejecuta `alembic upgrade head`, lista las tablas, ejecuta `alembic downgrade base` y corre `tests/integration/test_migraciones.py` (tablas, roles, `alembic check`, postulación única y estado inválido). Ejecución en verde con PostgreSQL 16 (12 tablas creadas, `downgrade` correcto, 10 pruebas aprobadas): https://github.com/BananoDurisimo/perfilRapido/actions/runs/46730568706 (PR #4, fusionado por el administrador). En local se verificó el SQL generado con `alembic upgrade head --sql` (no hay PostgreSQL instalado). Archivos adicionales: `backend/pyproject.toml` (dependencias, configuración de Alembic sin `alembic.ini` y de Ruff), `.github/workflows/ci.yml` (servicio PostgreSQL) y pruebas en `backend/tests/`.
 
 ### T05 — Formato único de errores y logs
 
@@ -142,17 +142,25 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `backend/app/interfaces/api/errors.py`, `backend/app/main.py`, `backend/tests/unit/`
 - **Dependencias:** T02
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear el manejador global de errores de FastAPI.
-- [ ] Configurar logs sin datos personales.
-- [ ] Probar un error controlado y uno inesperado.
+- [x] Crear el manejador global de errores de FastAPI.
+- [x] Configurar logs sin datos personales.
+- [x] Probar un error controlado y uno inesperado.
 
 **Criterio de finalización:** ningún error expone trazas internas ni datos personales.
 
 **Evidencia:** prueba de pytest y ejemplo de respuesta de error.
+
+**Avance (01-12-2026):** `backend/tests/unit/test_errores.py` (9 pruebas) pasa en local. Cubre un error controlado (409), uno inesperado (500, cuyo mensaje trae un correo ficticio que no aparece ni en la respuesta ni en el log), uno de validación (422, indica el campo sin repetir el valor), una ruta inexistente (404) y el enmascarado de correos y números en los logs. Ejemplo de respuesta:
+
+```json
+{"error": {"codigo": "ERROR_INTERNO", "mensaje": "Ocurrió un error inesperado. Intente de nuevo más tarde.", "traza_id": "f56182ece9f941098b17b666a38338bd"}}
+```
+
+Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde los errores inesperados para que la excepción no llegue al servidor (Uvicorn escribiría la traza completa con el mensaje en su log).
 
 ## 5. Fase 2 — Desarrollo del núcleo
 
