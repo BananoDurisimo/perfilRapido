@@ -1,21 +1,18 @@
 "use client";
 
-/** Formulario de vacante con requisitos (T23: RF-06). Sirve para crear y para modificar. */
+/**
+ * Formulario de vacante con requisitos (T23: RF-06). Sirve para crear y para modificar.
+ *
+ * Los campos de habilidad no son controlados y se leen con FormData al guardar.
+ */
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { AreaTexto, Aviso, Boton, Campo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaVacante, type Vacante } from "@/lib/esquemas";
 
 type Requisito = { clave: number; habilidad: string; nivel: string };
-
-let siguienteClave = 0;
-const nuevoRequisito = (habilidad = "", nivel = ""): Requisito => ({
-  clave: siguienteClave++,
-  habilidad,
-  nivel,
-});
 
 export function FormularioVacante({
   vacante,
@@ -24,20 +21,21 @@ export function FormularioVacante({
   vacante?: Vacante;
   onGuardada: (vacante: Vacante) => void;
 }) {
+  // Claves deterministas (0, 1, 2…): el servidor y el navegador generan los mismos
+  // nombres de campo al hidratar la página prerenderizada (defecto E-06).
   const [requisitos, setRequisitos] = useState<Requisito[]>(() =>
     vacante?.requisitos.length
-      ? vacante.requisitos.map((r) => nuevoRequisito(r.habilidad, r.nivel ?? ""))
-      : [nuevoRequisito()],
+      ? vacante.requisitos.map((r, i) => ({
+          clave: i,
+          habilidad: r.habilidad,
+          nivel: r.nivel ?? "",
+        }))
+      : [{ clave: 0, habilidad: "", nivel: "" }],
   );
+  const siguienteClave = useRef(Math.max(vacante?.requisitos.length ?? 0, 1));
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
-
-  function cambiarRequisito(clave: number, campo: "habilidad" | "nivel", valor: string) {
-    setRequisitos((actuales) =>
-      actuales.map((r) => (r.clave === clave ? { ...r, [campo]: valor } : r)),
-    );
-  }
 
   async function guardar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -49,8 +47,11 @@ export function FormularioVacante({
       formacion_requerida: texto("formacion_requerida"),
       experiencia_requerida: texto("experiencia_requerida"),
       requisitos: requisitos
-        .filter((r) => r.habilidad.trim())
-        .map((r) => ({ habilidad: r.habilidad.trim(), nivel: r.nivel.trim() || undefined })),
+        .map((r) => ({
+          habilidad: String(datos.get(`habilidad-${r.clave}`) ?? "").trim(),
+          nivel: String(datos.get(`nivel-${r.clave}`) ?? "").trim() || undefined,
+        }))
+        .filter((r) => r.habilidad),
     });
     if (!validacion.success) {
       setErrores(erroresPorCampo(validacion.error));
@@ -105,9 +106,9 @@ export function FormularioVacante({
               </label>
               <input
                 id={`habilidad-${requisito.clave}`}
-                value={requisito.habilidad}
+                name={`habilidad-${requisito.clave}`}
+                defaultValue={requisito.habilidad}
                 maxLength={100}
-                onChange={(e) => cambiarRequisito(requisito.clave, "habilidad", e.target.value)}
                 className="rounded-md border border-slate-300 px-3 py-1.5"
               />
             </div>
@@ -117,9 +118,9 @@ export function FormularioVacante({
               </label>
               <input
                 id={`nivel-${requisito.clave}`}
-                value={requisito.nivel}
+                name={`nivel-${requisito.clave}`}
+                defaultValue={requisito.nivel}
                 maxLength={30}
-                onChange={(e) => cambiarRequisito(requisito.clave, "nivel", e.target.value)}
                 className="rounded-md border border-slate-300 px-3 py-1.5"
               />
             </div>
@@ -137,7 +138,12 @@ export function FormularioVacante({
           type="button"
           variante="secundario"
           className="self-start"
-          onClick={() => setRequisitos((r) => [...r, nuevoRequisito()])}
+          onClick={() =>
+            setRequisitos((r) => [
+              ...r,
+              { clave: siguienteClave.current++, habilidad: "", nivel: "" },
+            ])
+          }
         >
           Agregar habilidad
         </Boton>
