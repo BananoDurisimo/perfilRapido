@@ -1,0 +1,80 @@
+"""Vacantes y sus reglas (T10: RF-06 y RF-07).
+
+Estados (PROJECT_SPEC.md sección 12): borrador, publicada y cerrada.
+
+- Se crea en borrador.
+- Se publica desde borrador o cerrada (reabrir); se cierra solo si está publicada.
+- Se modifica mientras no esté cerrada.
+- Solo se elimina en borrador: una vacante que ya se publicó se cierra, para no perder
+  las postulaciones que recibió.
+- Los candidatos solo ven las vacantes publicadas.
+"""
+
+import enum
+from dataclasses import dataclass, field
+from datetime import datetime
+
+
+class EstadoVacante(enum.StrEnum):
+    BORRADOR = "borrador"
+    PUBLICADA = "publicada"
+    CERRADA = "cerrada"
+
+
+@dataclass(frozen=True)
+class Requisito:
+    habilidad: str
+    nivel: str | None = None
+
+
+@dataclass(frozen=True)
+class DatosVacante:
+    cargo: str
+    descripcion: str
+    formacion_requerida: str | None = None
+    experiencia_requerida: str | None = None
+    requisitos: list[Requisito] = field(default_factory=list)
+
+
+@dataclass
+class Vacante:
+    id: int
+    reclutador_id: int
+    cargo: str
+    descripcion: str
+    formacion_requerida: str | None
+    experiencia_requerida: str | None
+    estado: EstadoVacante
+    fecha_creacion: datetime
+    requisitos: list[Requisito] = field(default_factory=list)
+
+    def puede_publicarse(self) -> bool:
+        return self.estado in (EstadoVacante.BORRADOR, EstadoVacante.CERRADA)
+
+    def puede_cerrarse(self) -> bool:
+        return self.estado == EstadoVacante.PUBLICADA
+
+    def puede_modificarse(self) -> bool:
+        return self.estado != EstadoVacante.CERRADA
+
+    def puede_eliminarse(self) -> bool:
+        return self.estado == EstadoVacante.BORRADOR
+
+    def visible_para_candidatos(self) -> bool:
+        return self.estado == EstadoVacante.PUBLICADA
+
+
+def normalizar_habilidad(nombre: str) -> str:
+    """Las habilidades se guardan una sola vez, sin mayúsculas ni espacios extra."""
+    return " ".join(nombre.split()).lower()
+
+
+def normalizar_requisitos(requisitos: list[Requisito]) -> list[Requisito]:
+    """Quita vacíos y repetidos (gana el último nivel indicado para cada habilidad)."""
+    unicos: dict[str, Requisito] = {}
+    for requisito in requisitos:
+        nombre = normalizar_habilidad(requisito.habilidad)
+        if nombre:
+            nivel = requisito.nivel.strip() if requisito.nivel else None
+            unicos[nombre] = Requisito(nombre, nivel or None)
+    return list(unicos.values())

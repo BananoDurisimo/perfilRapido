@@ -1,0 +1,120 @@
+"""Vacantes contra PostgreSQL (T10: CP-06).
+
+Criterio de finalización: los candidatos solo ven vacantes publicadas.
+"""
+
+import pytest
+
+from tests.integration.conftest import requiere_base
+
+pytestmark = requiere_base
+
+VACANTE = {
+    "cargo": "Analista de datos",
+    "descripcion": "Análisis de información comercial y tableros.",
+    "formacion_requerida": "Profesional en estadística o afines",
+    "experiencia_requerida": "2 años",
+    "requisitos": [{"habilidad": "Python", "nivel": "avanzado"}, {"habilidad": "SQL"}],
+}
+
+
+@pytest.fixture
+def reclutador(crear_cuenta, autenticar):
+    crear_cuenta("reclutador-vac@ejemplo.test", rol="reclutador")
+    return autenticar("reclutador-vac@ejemplo.test")
+
+
+@pytest.fixture
+def candidato(crear_cuenta, autenticar):
+    crear_cuenta("candidato-vac@ejemplo.test")
+    return autenticar("candidato-vac@ejemplo.test")
+
+
+def test_cp06_publicar_una_vacante_la_hace_visible_para_candidatos(cliente, reclutador, candidato):
+    creada = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE)
+    assert creada.status_code == 201
+    vacante = creada.json()
+    assert vacante["estado"] == "borrador"
+    assert vacante["requisitos"] == [
+        {"habilidad": "python", "nivel": "avanzado"},
+        {"habilidad": "sql", "nivel": None},
+    ]
+
+    # En borrador no la ve el candidato.
+    assert cliente.get(f"/vacantes/{vacante['id']}", headers=candidato).status_code == 404
+    ids = [v["id"] for v in cliente.get("/vacantes", headers=candidato).json()]
+    assert vacante["id"] not in ids
+
+    publicada = cliente.post(f"/reclutador/vacantes/{vacante['id']}/publicar", headers=reclutador)
+    assert publicada.json()["estado"] == "publicada"
+
+    assert cliente.get(f"/vacantes/{vacante['id']}", headers=candidato).status_code == 200
+    ids = [v["id"] for v in cliente.get("/vacantes", headers=candidato).json()]
+    assert vacante["id"] in ids
+
+
+def test_busqueda_por_palabra_clave_y_habilidad(cliente, reclutador, candidato):
+    vacante = cliente.post(
+        "/reclutador/vacantes",
+        headers=reclutador,
+        json=VACANTE | {"cargo": "Ingeniero de software", "requisitos": [{"habilidad": "Kotlin"}]},
+    ).json()
+    cliente.post(f"/reclutador/vacantes/{vacante['id']}/publicar", headers=reclutador)
+
+    por_cargo = cliente.get("/vacantes", params={"q": "ingeniero"}, headers=candidato).json()
+    por_habilidad = cliente.get("/vacantes", params={"q": "KOTLIN"}, headers=candidato).json()
+    sin_resultado = cliente.get("/vacantes", params={"q": "astronauta"}, headers=candidato).json()
+    comodin = cliente.get("/vacantes", params={"q": "%"}, headers=candidato).json()
+
+    assert vacante["id"] in [v["id"] for v in por_cargo]
+    assert vacante["id"] in [v["id"] for v in por_habilidad]
+    assert sin_resultado == []
+    assert comodin == []  # El % se busca literalmente, no como comodín.
+
+
+def test_cerrar_oculta_la_vacante_y_no_se_puede_eliminar(cliente, reclutador, candidato):
+    vacante = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+    cliente.post(f"/reclutador/vacantes/{vacante['id']}/publicar", headers=reclutador)
+
+    cerrada = cliente.post(f"/reclutador/vacantes/{vacante['id']}/cerrar", headers=reclutador)
+
+    assert cerrada.json()["estado"] == "cerrada"
+    assert cliente.get(f"/vacantes/{vacante['id']}", headers=candidato).status_code == 404
+    eliminar = cliente.delete(f"/reclutador/vacantes/{vacante['id']}", headers=reclutador)
+    assert eliminar.status_code == 409
+
+
+def test_modificar_y_eliminar_un_borrador(cliente, reclutador):
+    vacante = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+
+    modificada = cliente.put(
+        f"/reclutador/vacantes/{vacante['id']}",
+        headers=reclutador,
+        json=VACANTE | {"cargo": "Analista senior", "requisitos": [{"habilidad": "Power BI"}]},
+    )
+    assert modificada.json()["cargo"] == "Analista senior"
+    assert modificada.json()["requisitos"] == [{"habilidad": "power bi", "nivel": None}]
+
+    assert (
+        cliente.delete(f"/reclutador/vacantes/{vacante['id']}", headers=reclutador).status_code
+        == 204
+    )
+    assert (
+        cliente.get(f"/reclutador/vacantes/{vacante['id']}", headers=reclutador).status_code == 404
+    )
+
+
+def test_un_candidato_no_gestiona_vacantes(cliente, candidato):
+    assert cliente.post("/reclutador/vacantes", headers=candidato, json=VACANTE).status_code == 403
+
+
+def test_un_reclutador_no_ve_las_vacantes_de_otro(cliente, reclutador, crear_cuenta, autenticar):
+    vacante = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+    crear_cuenta("otro-reclutador@ejemplo.test", rol="reclutador")
+    otro = autenticar("otro-reclutador@ejemplo.test")
+
+    assert cliente.get(f"/reclutador/vacantes/{vacante['id']}", headers=otro).status_code == 404
+    assert (
+        cliente.post(f"/reclutador/vacantes/{vacante['id']}/publicar", headers=otro).status_code
+        == 404
+    )

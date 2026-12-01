@@ -12,8 +12,10 @@ from app.application.users.administracion import ServicioAdministracionUsuarios
 from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
+from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
+from app.infrastructure.database.repositorio_vacantes import RepositorioVacantesSQL
 from app.infrastructure.database.session import obtener_sesion
 from app.infrastructure.email.brevo import EnviadorBrevo
 from app.infrastructure.email.consola import EnviadorConsola
@@ -127,3 +129,12 @@ def obtener_servicio_administracion(
     sesion: Annotated[Session, Depends(obtener_sesion)],
 ) -> ServicioAdministracionUsuarios:
     return ServicioAdministracionUsuarios(RepositorioUsuariosSQL(sesion), HasherArgon2())
+
+
+# --- Vacantes (T10) ---
+
+
+def obtener_servicio_vacantes(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioVacantes:
+    return ServicioVacantes(RepositorioVacantesSQL(sesion))
