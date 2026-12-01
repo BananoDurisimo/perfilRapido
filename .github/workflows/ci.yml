@@ -76,7 +76,11 @@ jobs:
       - name: Prettier
         run: npm run format:check
       - name: Tipos de TypeScript
-        run: npx tsc --noEmit
+        # next typegen genera los tipos globales de rutas (LayoutProps, PageProps)
+        # que en local crean `next dev` o `next build`.
+        run: |
+          npx next typegen
+          npx tsc --noEmit
       - name: Pruebas
         run: npm test
       - name: Build
