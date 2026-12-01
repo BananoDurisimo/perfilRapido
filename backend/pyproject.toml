@@ -1,0 +1,10 @@
+# Configuración del backend de PerfilRápido.
+# Las dependencias se agregan cuando el Líder técnico las apruebe (T01).
+# La configuración de Ruff y pytest se agrega en T03.
+
+[project]
+name = "perfilrapido-backend"
+version = "0.1.0"
+description = "API de PerfilRápido (FastAPI, Clean Architecture)"
+requires-python = ">=3.12"
+dependencies = []
