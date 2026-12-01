@@ -52,14 +52,14 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `PLAN.md`, `PROJECT_SPEC.md`, `CONSTITUTION.md`
 - **Dependencias:** Ninguna
 - **Responsable:** Vicente Rios (aprueba Mariana López)
-- **Estado:** Pendiente
+- **Estado:** En revisión (decisiones técnicas aprobadas; falta la aprobación de los documentos por el Product Owner y el Responsable de datos)
 
 **Actividades:**
 
-- [ ] Aprobar las dependencias propuestas (pdfplumber, python-docx, python-magic, argon2-cffi, PyJWT, anthropic, httpx).
-- [ ] Definir el modelo de Claude, el proveedor de despliegue y el mecanismo de la tarea programada de borrado.
+- [x] Aprobar las dependencias propuestas (pdfplumber, python-docx, argon2-cffi, PyJWT, anthropic, httpx; `filetype` en lugar de python-magic; SQLAlchemy, Alembic y psycopg). Líder técnico, 01-12-2026.
+- [x] Definir el modelo de Claude (`claude-opus-5-5`), el proveedor de despliegue (Render) y el mecanismo de la tarea programada de borrado (flujo programado de GitHub Actions). Líder técnico, 01-12-2026.
 - [x] Registrar la URL del repositorio: https://github.com/BananoDurisimo/perfilRapido (01-12-2026).
-- [ ] Aprobar `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.1 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
+- [ ] Aprobar (Líder técnico: aprobado el 01-12-2026; pendiente Product Owner y Responsable de datos) `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.2 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
 
 **Criterio de finalización:** `PLAN.md` sin decisiones pendientes y documentos actualizados con su versión.
 
@@ -73,7 +73,7 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `frontend/`, `backend/`, `.env.example`, `.gitignore`, `README.md`
 - **Dependencias:** T01
 - **Responsable:** Vicente Rios
-- **Estado:** En revisión (PR #1 hacia `develop`, pendiente de aprobación)
+- **Estado:** Completada (PR #1 fusionado en `develop`)
 
 **Actividades:**
 
