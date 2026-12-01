@@ -25,16 +25,11 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken
+from app.domain.vacancies.entities import EstadoVacante
 from app.infrastructure.database.base import Base
 
 
 # --- Estados y valores fijos (PROJECT_SPEC.md sección 12) ---
-class EstadoVacante(enum.StrEnum):
-    BORRADOR = "borrador"
-    PUBLICADA = "publicada"
-    CERRADA = "cerrada"
-
-
 class EstadoPostulacion(enum.StrEnum):
     RECIBIDA = "recibida"
     EN_REVISION = "en_revision"
@@ -180,6 +175,10 @@ class Vacante(Base):
     )
     fecha_creacion: Mapped[datetime] = _ahora()
 
+    requisitos: Mapped[list["RequisitoVacante"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin", order_by="RequisitoVacante.id"
+    )
+
 
 class RequisitoVacante(Base):
     __tablename__ = "requisito_vacante"
@@ -191,6 +190,8 @@ class RequisitoVacante(Base):
         ForeignKey("habilidad.id", ondelete="CASCADE"), index=True
     )
     nivel: Mapped[str | None] = mapped_column(String(30))
+
+    habilidad: Mapped[Habilidad] = relationship(lazy="joined")
 
 
 # --- Postulaciones y análisis ---

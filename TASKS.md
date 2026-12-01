@@ -277,17 +277,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/domain/vacancies/`, `backend/app/application/vacancies/`, `backend/app/interfaces/api/`
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Implementar el CRUD de vacantes y requisitos con estados borrador, publicada y cerrada.
-- [ ] Implementar el listado y la búsqueda por palabra clave solo de vacantes publicadas.
-- [ ] Probar CP-06.
+- [x] Implementar el CRUD de vacantes y requisitos con estados borrador, publicada y cerrada.
+- [x] Implementar el listado y la búsqueda por palabra clave solo de vacantes publicadas.
+- [x] Probar CP-06.
 
 **Criterio de finalización:** los candidatos solo ven vacantes publicadas.
 
 **Evidencia:** reporte de pytest con CP-06.
+
+**Avance (01-12-2026):** módulo de vacantes con Clean Architecture (`app/domain/vacancies/`, `app/application/vacancies/gestion.py`, `app/infrastructure/database/repositorio_vacantes.py`). Reclutador (`/reclutador/vacantes`): crear (borrador), listar las suyas, ver, modificar (si no está cerrada), publicar (desde borrador o cerrada), cerrar (si está publicada) y eliminar (solo borradores, para no perder postulaciones). Un reclutador no ve ni gestiona vacantes de otro (404). Candidatos y demás usuarios con sesión (`/vacantes`): listado y búsqueda por palabra clave en cargo, descripción, formación, experiencia y habilidades, solo de vacantes publicadas; el detalle de una no publicada responde 404. Las habilidades se normalizan (minúsculas, sin repetidos) y forman un catálogo compartido. Pruebas: `tests/unit/test_vacantes.py` (9) y `tests/integration/test_api_vacantes.py` (CP-06, búsqueda, cierre, modificación, permisos). Archivos adicionales: `models.py` (relaciones de requisitos; el estado de la vacante pasa al dominio) y `app/main.py`.
 
 ### T11 — Carga y validación de hojas de vida
 
