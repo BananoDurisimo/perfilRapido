@@ -668,18 +668,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/tests/bias/`, `backend/tests/fixtures/`, `.github/workflows/ci.yml`
 - **Dependencias:** T14, T16
 - **Responsable:** Felipe Echeverri
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear pares de perfiles ficticios que solo cambian en un atributo protegido.
-- [ ] Verificar que generan exactamente el mismo texto anonimizado enviado a Claude.
-- [ ] Activar la prueba en GitHub Actions.
-- [ ] Revisar que logs, errores y respuestas no expongan datos personales.
+- [x] Crear pares de perfiles ficticios que solo cambian en un atributo protegido.
+- [x] Verificar que generan exactamente el mismo texto anonimizado enviado a Claude.
+- [x] Activar la prueba en GitHub Actions.
+- [x] Revisar que logs, errores y respuestas no expongan datos personales.
 
 **Criterio de finalización:** la prueba de sesgo pasa en cada Pull Request.
 
 **Evidencia:** ejecución de GitHub Actions con la prueba de sesgo.
+
+**Avance (01-12-2026):** pares ficticios que solo cambian en un atributo protegido (16: género, edad con etiqueta y en texto libre, estado civil, origen étnico, color de piel, religión, orientación sexual, embarazo, discapacidad, nacionalidad con etiqueta y en texto libre, opinión política, dirección, fotografía y nombre) en `tests/fixtures/hojas_de_vida.py`. `tests/bias/test_sesgo.py` compara el texto anonimizado (T14) y `tests/bias/test_sesgo_mensaje.py` recorre la cadena real hasta el **mensaje completo enviado a Claude** (PDF → extracción → estructuración → filtro antes de guardar → mensaje anonimizado): los 16 pares producen exactamente el mismo mensaje. La prueba de sesgo corre en cada Pull Request como trabajo obligatorio de GitHub Actions. Revisión de privacidad: `tests/integration/test_privacidad.py` recorre registro, verificación, inicio de sesión fallido, hoja de vida con nombre, teléfono, documento y correo, corrección inválida, postulación y análisis, y comprueba que ninguno de esos datos ni la contraseña aparece en los logs (capturados antes del enmascarado) ni en las respuestas de error, y que el mensaje a Claude no los contiene.
 
 ### T28 — Ejecutar pruebas y verificar criterios de aceptación
 
