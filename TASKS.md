@@ -490,17 +490,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/api/`, `frontend/src/lib/`, `frontend/src/app/layout.tsx`, `frontend/src/proxy.ts` (en Next.js 16, `middleware.ts` pasó a llamarse `proxy.ts`)
 - **Dependencias:** T07
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Crear los route handlers que guardan el JWT en cookies `httpOnly`, `Secure` y `SameSite=Strict`.
-- [ ] Crear el cliente de la API y los esquemas Zod compartidos.
-- [ ] Crear los layouts y la protección de rutas por rol.
+- [x] Crear los route handlers que guardan el JWT en cookies `httpOnly`, `Secure` y `SameSite=Strict`.
+- [x] Crear el cliente de la API y los esquemas Zod compartidos.
+- [x] Crear los layouts y la protección de rutas por rol.
 
 **Criterio de finalización:** el token no es accesible desde JavaScript del navegador y cada rol solo abre sus rutas.
 
 **Evidencia:** prueba de Vitest y revisión de cookies en el navegador.
+
+**Avance (01-12-2026):** route handlers `/api/auth/login` y `/api/auth/logout` guardan y borran los tokens en cookies `httpOnly`, `Secure` y `SameSite=Strict` (`src/lib/sesion.ts`); al navegador solo le devuelven el rol y el nombre. El puente `/api/backend/[...ruta]` reenvía cada petición a la API con el token de la cookie, renueva la sesión una vez si el token venció (rotación de T07) y bloquea las rutas que devuelven tokens (`auth/login`, `auth/renovar`, `auth/cerrar-sesion`). Las peticiones que cambian datos desde otro origen se rechazan (CSRF, `src/lib/csrf.ts`). Cliente del navegador `src/lib/api.ts` (errores con el formato único de la API) y esquemas Zod compartidos `src/lib/esquemas.ts`. `src/proxy.ts` (reemplaza a `middleware.ts` en Next.js 16): sin sesión redirige a /login recordando la ruta; cada rol solo abre sus rutas (candidato: /vacantes, /perfil, /postulaciones; reclutador: /reclutador; administrador: /admin). Layouts con navegación por rol. Pruebas: `src/lib/sesion.test.ts` (14: cookies seguras y sin tokens en el cuerpo, CSRF, rutas bloqueadas, renovación, protección por rol y redirecciones abiertas). Archivos adicionales: `vitest.config.mts` (alias `@/`), `package.json` (zod) y `src/components/Encabezado.tsx`. Nota: las rutas del reclutador van bajo `/reclutador/...` (no `(recruiter)/postulaciones`), porque `/postulaciones` ya es del candidato y dos grupos no pueden resolver a la misma URL.
 
 ### T20 — Pantallas de acceso
 

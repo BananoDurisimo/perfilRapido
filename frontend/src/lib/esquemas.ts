@@ -1,0 +1,191 @@
+/**
+ * Esquemas Zod compartidos (T19): validan los formularios en el navegador con las
+ * mismas reglas que Pydantic en la API. La API vuelve a validar todo.
+ */
+
+import { z } from "zod";
+
+const correo = z
+  .string()
+  .trim()
+  .min(1, "Escriba su correo.")
+  .max(254, "El correo es demasiado largo.")
+  .regex(/^[^@\s]+@[^@\s]+\.[^@\s]+$/, "Escriba un correo válido.");
+
+const contrasenaNueva = z
+  .string()
+  .min(8, "La contraseña debe tener al menos 8 caracteres.")
+  .max(128, "La contraseña no puede superar 128 caracteres.");
+
+export const esquemaLogin = z.object({
+  correo,
+  contrasena: z.string().min(1, "Escriba su contraseña."),
+});
+
+export const esquemaRegistro = z
+  .object({
+    nombre: z
+      .string()
+      .trim()
+      .min(2, "Escriba su nombre.")
+      .max(150, "El nombre es demasiado largo."),
+    correo,
+    contrasena: contrasenaNueva,
+    confirmacion: z.string(),
+    acepta_politica: z.literal(true, {
+      error: "Debe aceptar la política de tratamiento de datos para crear la cuenta.",
+    }),
+  })
+  .refine((datos) => datos.contrasena === datos.confirmacion, {
+    message: "Las contraseñas no coinciden.",
+    path: ["confirmacion"],
+  });
+
+export const esquemaCorreo = z.object({ correo });
+
+export const esquemaRestablecer = z
+  .object({ nueva_contrasena: contrasenaNueva, confirmacion: z.string() })
+  .refine((datos) => datos.nueva_contrasena === datos.confirmacion, {
+    message: "Las contraseñas no coinciden.",
+    path: ["confirmacion"],
+  });
+
+export const esquemaVacante = z.object({
+  cargo: z.string().trim().min(3, "Escriba el cargo.").max(150),
+  descripcion: z
+    .string()
+    .trim()
+    .min(10, "La descripción debe tener al menos 10 caracteres.")
+    .max(5000),
+  formacion_requerida: z.string().trim().max(2000).optional(),
+  experiencia_requerida: z.string().trim().max(2000).optional(),
+  requisitos: z
+    .array(
+      z.object({
+        habilidad: z.string().trim().min(1).max(100),
+        nivel: z.string().max(30).optional(),
+      }),
+    )
+    .max(50, "Máximo 50 requisitos."),
+});
+
+export const esquemaUsuarioInterno = z.object({
+  nombre: z.string().trim().min(2, "Escriba el nombre.").max(150),
+  correo,
+  contrasena: contrasenaNueva,
+  rol: z.enum(["administrador", "reclutador"], { error: "Seleccione un rol." }),
+});
+
+/** Errores de validación por campo, listos para mostrar junto a cada campo. */
+export function erroresPorCampo(error: z.ZodError): Record<string, string> {
+  const errores: Record<string, string> = {};
+  for (const problema of error.issues) {
+    const campo = String(problema.path[0] ?? "formulario");
+    errores[campo] ??= problema.message;
+  }
+  return errores;
+}
+
+// --- Tipos de las respuestas de la API ---
+
+export type Vacante = {
+  id: number;
+  cargo: string;
+  descripcion: string;
+  formacion_requerida: string | null;
+  experiencia_requerida: string | null;
+  estado: "borrador" | "publicada" | "cerrada";
+  fecha_creacion: string;
+  requisitos: { habilidad: string; nivel: string | null }[];
+};
+
+export type Perfil = {
+  telefono: string | null;
+  formacion: string | null;
+  experiencia: string | null;
+  certificaciones: string | null;
+  habilidades: string[];
+  requiere_revision: boolean;
+  tiene_hoja_de_vida: boolean;
+  fecha_carga_hoja_de_vida: string | null;
+};
+
+export type EstadoPostulacion = "recibida" | "en_revision" | "seleccionada" | "no_seleccionada";
+
+export type PostulacionCandidato = {
+  id: number;
+  vacante_id: number;
+  cargo: string;
+  estado: EstadoPostulacion;
+  fecha: string;
+};
+
+export type PostulacionReclutador = {
+  id: number;
+  vacante_id: number;
+  candidato_id: number;
+  nombre_candidato: string;
+  estado: EstadoPostulacion;
+  fecha: string;
+  requiere_revision: boolean;
+  estado_analisis: "pendiente" | "en_procesamiento" | "completado" | "error" | null;
+  nivel_coincidencia: "alto" | "medio" | "bajo" | null;
+};
+
+export type Analisis = {
+  estado: "pendiente" | "en_procesamiento" | "completado" | "error";
+  fecha_actualizacion: string;
+  resumen: string | null;
+  habilidades_detectadas: string[];
+  nivel_coincidencia: "alto" | "medio" | "bajo" | null;
+  explicacion: string | null;
+  reintentable: boolean;
+};
+
+export type DetallePostulacion = {
+  id: number;
+  vacante_id: number;
+  cargo: string;
+  estado: EstadoPostulacion;
+  fecha: string;
+  candidato_id: number;
+  nombre_candidato: string;
+  correo_candidato: string;
+  telefono: string | null;
+  formacion: string | null;
+  experiencia: string | null;
+  certificaciones: string | null;
+  habilidades: string[];
+  requiere_revision: boolean;
+  analisis: Analisis | null;
+};
+
+export type UsuarioAdministrado = {
+  id: number;
+  nombre: string;
+  correo: string;
+  rol: "administrador" | "reclutador" | "candidato";
+  estado: "pendiente_verificacion" | "activo" | "inactivo";
+  correo_verificado: boolean;
+};
+
+export type RegistroAuditoria = {
+  id: number;
+  usuario_id: number | null;
+  operacion: string;
+  fecha: string;
+  elemento_afectado: string;
+};
+
+export const ETIQUETAS_ESTADO_POSTULACION: Record<EstadoPostulacion, string> = {
+  recibida: "Recibida",
+  en_revision: "En revisión",
+  seleccionada: "Seleccionada",
+  no_seleccionada: "No seleccionada",
+};
+
+export const ETIQUETAS_ESTADO_VACANTE: Record<Vacante["estado"], string> = {
+  borrador: "Borrador",
+  publicada: "Publicada",
+  cerrada: "Cerrada",
+};
