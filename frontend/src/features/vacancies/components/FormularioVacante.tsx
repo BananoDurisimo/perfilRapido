@@ -1,6 +1,12 @@
 "use client";
 
-/** Formulario de vacante con requisitos (T23: RF-06). Sirve para crear y para modificar. */
+/**
+ * Formulario de vacante con requisitos (T23: RF-06). Sirve para crear y para modificar.
+ *
+ * Los campos de habilidad no son controlados: sus valores se leen con FormData al
+ * guardar. Así no se pierde lo que se escribe antes de que la página termine de
+ * hidratarse (defecto E-06).
+ */
 
 import { useState, type FormEvent } from "react";
 
@@ -33,12 +39,6 @@ export function FormularioVacante({
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
 
-  function cambiarRequisito(clave: number, campo: "habilidad" | "nivel", valor: string) {
-    setRequisitos((actuales) =>
-      actuales.map((r) => (r.clave === clave ? { ...r, [campo]: valor } : r)),
-    );
-  }
-
   async function guardar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
@@ -49,8 +49,11 @@ export function FormularioVacante({
       formacion_requerida: texto("formacion_requerida"),
       experiencia_requerida: texto("experiencia_requerida"),
       requisitos: requisitos
-        .filter((r) => r.habilidad.trim())
-        .map((r) => ({ habilidad: r.habilidad.trim(), nivel: r.nivel.trim() || undefined })),
+        .map((r) => ({
+          habilidad: String(datos.get(`habilidad-${r.clave}`) ?? "").trim(),
+          nivel: String(datos.get(`nivel-${r.clave}`) ?? "").trim() || undefined,
+        }))
+        .filter((r) => r.habilidad),
     });
     if (!validacion.success) {
       setErrores(erroresPorCampo(validacion.error));
@@ -105,9 +108,9 @@ export function FormularioVacante({
               </label>
               <input
                 id={`habilidad-${requisito.clave}`}
-                value={requisito.habilidad}
+                name={`habilidad-${requisito.clave}`}
+                defaultValue={requisito.habilidad}
                 maxLength={100}
-                onChange={(e) => cambiarRequisito(requisito.clave, "habilidad", e.target.value)}
                 className="rounded-md border border-slate-300 px-3 py-1.5"
               />
             </div>
@@ -117,9 +120,9 @@ export function FormularioVacante({
               </label>
               <input
                 id={`nivel-${requisito.clave}`}
-                value={requisito.nivel}
+                name={`nivel-${requisito.clave}`}
+                defaultValue={requisito.nivel}
                 maxLength={30}
-                onChange={(e) => cambiarRequisito(requisito.clave, "nivel", e.target.value)}
                 className="rounded-md border border-slate-300 px-3 py-1.5"
               />
             </div>
