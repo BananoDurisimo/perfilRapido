@@ -603,17 +603,19 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `frontend/src/app/(recruiter)/postulaciones/`, `frontend/src/features/job-applications/`, `frontend/src/features/analysis/`
 - **Dependencias:** T17, T23
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Listar postulaciones por vacante con filtros por estado y nivel de coincidencia.
-- [ ] Mostrar resumen, habilidades, nivel, explicación y marca de revisión.
-- [ ] Permitir el cambio manual de estado y el reintento de análisis con error.
+- [x] Listar postulaciones por vacante con filtros por estado y nivel de coincidencia.
+- [x] Mostrar resumen, habilidades, nivel, explicación y marca de revisión.
+- [x] Permitir el cambio manual de estado y el reintento de análisis con error.
 
 **Criterio de finalización:** el reclutador revisa una postulación y cambia su estado sin acciones automáticas.
 
 **Evidencia:** pruebas de componentes y capturas.
+
+**Avance (01-12-2026):** `/reclutador/vacantes/[id]/postulaciones` (`PostulacionesVacante`): postulaciones de la vacante ordenadas por fecha (el sistema no las prioriza), con filtro por estado (en la API) y por nivel de coincidencia, nivel mostrado con texto ("Coincidencia alta") y marca de perfil para revisar. `/reclutador/postulaciones/[id]` (`DetallePostulacionReclutador`, `PanelAnalisis`): perfil y contacto del candidato, aviso de texto oculto o instrucciones, análisis (nivel, resumen, habilidades detectadas y explicación de los criterios), reintento si quedó con error, consulta automática cada 5 s mientras está en proceso (máximo 2 minutos) y cambio manual de estado con botón "Guardar estado". Ninguna acción es automática. Pruebas: `src/features/job-applications/postulaciones-reclutador.test.tsx` (5).
 
 ### T25 — Panel del administrador
 
