@@ -52,6 +52,54 @@ class RepositorioUsuariosSQL:
             .values(contrasena_hash=contrasena_hash)
         )
 
+    # --- Administración (T09) ---
+    def listar(
+        self, rol: NombreRol | None = None, estado: EstadoUsuario | None = None
+    ) -> list[Usuario]:
+        consulta = select(models.Usuario).join(models.Rol).order_by(models.Usuario.id)
+        if rol is not None:
+            consulta = consulta.where(models.Rol.nombre == rol)
+        if estado is not None:
+            consulta = consulta.where(models.Usuario.estado == estado)
+        return [_a_entidad(fila) for fila in self._sesion.scalars(consulta)]
+
+    def crear_interno(
+        self, nombre: str, correo: str, contrasena_hash: str, rol: NombreRol
+    ) -> Usuario:
+        usuario = models.Usuario(
+            nombre=nombre,
+            correo=correo,
+            contrasena_hash=contrasena_hash,
+            rol=self._rol(rol),
+            estado=EstadoUsuario.ACTIVO,
+            correo_verificado=True,
+        )
+        self._sesion.add(usuario)
+        self._flush_correo_unico()
+        return _a_entidad(usuario)
+
+    def actualizar_datos(self, usuario_id: int, nombre: str, correo: str, rol: NombreRol) -> None:
+        fila = self._sesion.get(models.Usuario, usuario_id)
+        fila.nombre = nombre
+        fila.correo = correo
+        fila.rol = self._rol(rol)
+        self._flush_correo_unico()
+
+    def cambiar_estado(self, usuario_id: int, estado: EstadoUsuario) -> None:
+        self._sesion.execute(
+            update(models.Usuario).where(models.Usuario.id == usuario_id).values(estado=estado)
+        )
+
+    def _rol(self, rol: NombreRol) -> models.Rol:
+        return self._sesion.scalar(select(models.Rol).where(models.Rol.nombre == rol))
+
+    def _flush_correo_unico(self) -> None:
+        try:
+            self._sesion.flush()
+        except IntegrityError as exc:
+            self._sesion.rollback()
+            raise CorreoYaRegistrado() from exc
+
     def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
         self._sesion.execute(
             update(models.Candidato)

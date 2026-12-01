@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from app.domain.users.entities import NombreRol, TipoToken, TokenCuenta, Usuario
+from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken, TokenCuenta, Usuario
 
 
 class RepositorioUsuarios(Protocol):
@@ -19,6 +19,23 @@ class RepositorioUsuarios(Protocol):
     def obtener_hash_contrasena(self, usuario_id: int) -> str: ...
 
     def actualizar_contrasena(self, usuario_id: int, contrasena_hash: str) -> None: ...
+
+    # --- Administración (T09) ---
+    def listar(
+        self, rol: NombreRol | None = None, estado: EstadoUsuario | None = None
+    ) -> list[Usuario]: ...
+
+    def crear_interno(
+        self, nombre: str, correo: str, contrasena_hash: str, rol: NombreRol
+    ) -> Usuario:
+        """Crea un administrador o reclutador activo. Lanza CorreoYaRegistrado."""
+        ...
+
+    def actualizar_datos(self, usuario_id: int, nombre: str, correo: str, rol: NombreRol) -> None:
+        """Lanza CorreoYaRegistrado si el correo nuevo ya es de otra cuenta."""
+        ...
+
+    def cambiar_estado(self, usuario_id: int, estado: EstadoUsuario) -> None: ...
 
     def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
         """Actualiza fecha_ultima_actividad (controla el borrado por inactividad)."""
