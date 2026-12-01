@@ -1,0 +1,142 @@
+"""Casos de uso de postulaciones (T15: RF-11, RF-12 y RF-15).
+
+- Postularse: hoja de vida procesada, vacante publicada y una sola postulación por
+  vacante (CP-09). Actualiza la actividad del candidato.
+- El candidato ve sus postulaciones sin análisis y solo las suyas (CP-10).
+- El reclutador lista las postulaciones de sus vacantes y cambia el estado (CP-12:
+  el candidato no puede).
+- Cada creación, consulta del reclutador y cambio de estado queda en auditoría.
+"""
+
+import logging
+
+from app.domain.audit.entities import Operacion, elemento
+from app.domain.audit.ports import Auditor
+from app.domain.candidates.ports import RepositorioCandidatos
+from app.domain.errors import AccesoDenegado
+from app.domain.job_applications.entities import (
+    DetallePostulacion,
+    EstadoPostulacion,
+    Postulacion,
+    PostulacionDelCandidato,
+    PostulacionParaReclutador,
+    ResumenReclutador,
+)
+from app.domain.job_applications.errors import (
+    PostulacionNoEncontrada,
+    SinHojaDeVida,
+    VacanteNoPublicada,
+)
+from app.domain.job_applications.ports import RepositorioPostulaciones
+from app.domain.users.ports import Reloj
+from app.domain.vacancies.errors import VacanteNoEncontrada
+from app.domain.vacancies.ports import RepositorioVacantes
+
+logger = logging.getLogger("perfilrapido.postulaciones")
+
+
+class ServicioPostulaciones:
+    def __init__(
+        self,
+        postulaciones: RepositorioPostulaciones,
+        candidatos: RepositorioCandidatos,
+        vacantes: RepositorioVacantes,
+        auditor: Auditor,
+        reloj: Reloj,
+    ) -> None:
+        self._postulaciones = postulaciones
+        self._candidatos = candidatos
+        self._vacantes = vacantes
+        self._auditor = auditor
+        self._reloj = reloj
+
+    # --- Candidato ---
+    def postularse(self, usuario_id: int, vacante_id: int) -> Postulacion:
+        perfil = self._candidatos.obtener_perfil(usuario_id)
+        if perfil is None or not perfil.tiene_hoja_de_vida:
+            raise SinHojaDeVida()
+        vacante = self._vacantes.obtener(vacante_id)
+        if vacante is None:
+            raise VacanteNoEncontrada()
+        if not vacante.visible_para_candidatos():
+            raise VacanteNoPublicada()
+
+        postulacion = self._postulaciones.crear(perfil.candidato_id, vacante_id)
+        self._postulaciones.registrar_actividad(perfil.candidato_id, self._reloj.ahora())
+        self._auditor.registrar(
+            usuario_id, Operacion.CREACION, elemento("postulacion", postulacion.id)
+        )
+        self._postulaciones.confirmar()
+        logger.info("Postulación creada postulacion_id=%s vacante=%s", postulacion.id, vacante_id)
+        return postulacion
+
+    def listar_del_candidato(self, usuario_id: int) -> list[PostulacionDelCandidato]:
+        perfil = self._candidatos.obtener_perfil(usuario_id)
+        return self._postulaciones.listar_del_candidato(perfil.candidato_id) if perfil else []
+
+    def obtener_del_candidato(
+        self, usuario_id: int, postulacion_id: int
+    ) -> PostulacionDelCandidato:
+        postulacion = self._postulaciones.obtener(postulacion_id)
+        if postulacion is None:
+            raise PostulacionNoEncontrada()
+        perfil = self._candidatos.obtener_perfil(usuario_id)
+        if perfil is None or postulacion.candidato_id != perfil.candidato_id:
+            raise AccesoDenegado()  # CP-10: postulación de otro candidato.
+        return next(
+            p
+            for p in self._postulaciones.listar_del_candidato(perfil.candidato_id)
+            if p.id == postulacion_id
+        )
+
+    # --- Reclutador ---
+    def listar_de_vacante(
+        self, reclutador_id: int, vacante_id: int, estado: EstadoPostulacion | None = None
+    ) -> list[PostulacionParaReclutador]:
+        self._exigir_vacante_propia(reclutador_id, vacante_id)
+        postulaciones = self._postulaciones.listar_de_vacante(vacante_id, estado)
+        self._auditor.registrar(
+            reclutador_id, Operacion.CONSULTA, elemento("vacante_postulaciones", vacante_id)
+        )
+        self._postulaciones.confirmar()
+        return postulaciones
+
+    def cambiar_estado(
+        self, reclutador_id: int, postulacion_id: int, estado: EstadoPostulacion
+    ) -> Postulacion:
+        postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
+        self._postulaciones.cambiar_estado(postulacion.id, estado)
+        self._auditor.registrar(
+            reclutador_id, Operacion.MODIFICACION, elemento("postulacion", postulacion.id)
+        )
+        self._postulaciones.confirmar()
+        logger.info("Postulación postulacion_id=%s pasa a %s", postulacion.id, estado)
+        return self._postulaciones.obtener(postulacion.id)
+
+    def obtener_para_reclutador(self, reclutador_id: int, postulacion_id: int) -> Postulacion:
+        postulacion = self._postulaciones.obtener(postulacion_id)
+        if postulacion is None:
+            raise PostulacionNoEncontrada()
+        self._exigir_vacante_propia(reclutador_id, postulacion.vacante_id)
+        return postulacion
+
+    def resumen(self, reclutador_id: int) -> ResumenReclutador:
+        """Conteos de sus vacantes, postulaciones y análisis (dashboard, T23)."""
+        return self._postulaciones.resumen_de_reclutador(reclutador_id)
+
+    def detalle_para_reclutador(
+        self, reclutador_id: int, postulacion_id: int
+    ) -> DetallePostulacion:
+        """Perfil y análisis de la postulación. La consulta del perfil queda auditada (CP-14)."""
+        postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
+        detalle = self._postulaciones.detalle(postulacion.id)
+        self._auditor.registrar(
+            reclutador_id, Operacion.CONSULTA, elemento("candidato", postulacion.candidato_id)
+        )
+        self._postulaciones.confirmar()
+        return detalle
+
+    def _exigir_vacante_propia(self, reclutador_id: int, vacante_id: int) -> None:
+        vacante = self._vacantes.obtener(vacante_id)
+        if vacante is None or vacante.reclutador_id != reclutador_id:
+            raise VacanteNoEncontrada()

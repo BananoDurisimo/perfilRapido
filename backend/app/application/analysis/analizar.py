@@ -1,0 +1,86 @@
+"""Análisis de una postulación con la IA (T16: RF-13 y RF-14).
+
+pendiente → en procesamiento → completado, o error si el proveedor falla o responde
+con un formato inválido. Un análisis con error o pendiente se puede reintentar (T17).
+"""
+
+import logging
+
+from app.application.analysis.mensaje import construir_mensaje
+from app.domain.analysis.entities import Analisis, EstadoAnalisis
+from app.domain.analysis.errors import (
+    AnalisisNoEncontrado,
+    AnalisisNoReintentable,
+    ErrorProveedorIA,
+    RespuestaIAInvalida,
+)
+from app.domain.analysis.ports import AnonimizadorIA, ProveedorIA, RepositorioAnalisis
+
+logger = logging.getLogger("perfilrapido.analisis")
+
+
+class ServicioAnalisis:
+    def __init__(
+        self,
+        repositorio: RepositorioAnalisis,
+        proveedor: ProveedorIA,
+        anonimizador: AnonimizadorIA,
+    ) -> None:
+        self._repo = repositorio
+        self._proveedor = proveedor
+        self._anonimizador = anonimizador
+
+    def preparar(self, postulacion_id: int) -> Analisis:
+        """Crea el análisis pendiente de una postulación nueva."""
+        analisis = self._repo.obtener_o_crear(postulacion_id)
+        self._repo.confirmar()
+        return analisis
+
+    def marcar_para_reintento(self, postulacion_id: int) -> Analisis:
+        """Deja pendiente un análisis con error o pendiente para volver a ejecutarlo.
+
+        Lanza AnalisisNoReintentable si está en procesamiento o ya se completó.
+        """
+        analisis = self._repo.obtener_o_crear(postulacion_id)
+        if not analisis.reintentable:
+            raise AnalisisNoReintentable()
+        self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.PENDIENTE)
+        self._repo.confirmar()
+        return self._repo.obtener(postulacion_id)
+
+    def pendientes_o_con_error(self) -> list[int]:
+        return self._repo.pendientes_o_con_error()
+
+    def analizar(self, postulacion_id: int) -> Analisis:
+        datos = self._repo.datos_para_analisis(postulacion_id)
+        if datos is None:
+            raise AnalisisNoEncontrado()
+        self._repo.obtener_o_crear(postulacion_id)
+        self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.EN_PROCESAMIENTO)
+        self._repo.confirmar()
+
+        try:
+            resultado = self._proveedor.analizar(construir_mensaje(datos, self._anonimizador))
+        except (ErrorProveedorIA, RespuestaIAInvalida) as error:
+            logger.warning(
+                "Análisis con error postulacion_id=%s codigo=%s motivo=%s",
+                postulacion_id,
+                error.codigo,
+                error.motivo,
+            )
+            self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.ERROR)
+            self._repo.confirmar()
+        except Exception:
+            # Cualquier otro fallo también deja el análisis reintentable, nunca colgado.
+            logger.exception("Fallo inesperado en el análisis postulacion_id=%s", postulacion_id)
+            self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.ERROR)
+            self._repo.confirmar()
+        else:
+            self._repo.guardar_resultado(postulacion_id, resultado)
+            self._repo.confirmar()
+            logger.info(
+                "Análisis completado postulacion_id=%s nivel=%s",
+                postulacion_id,
+                resultado.nivel_coincidencia,
+            )
+        return self._repo.obtener(postulacion_id)
