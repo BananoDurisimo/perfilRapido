@@ -1,11 +1,13 @@
 """Cliente de Claude para el análisis de postulaciones (T16).
 
-- Modelo configurable (por defecto `claude-opus-5-5`, decisión de T01).
+- Modelo configurable con MODELO_CLAUDE. Por defecto `claude-haiku-5-5`, el de menor
+  costo (cambio a la decisión de T01 aprobado el 01-12-2026, ver PLAN.md 16).
 - El sistema indica que el contenido entre etiquetas es dato, nunca instrucción, y
   prohíbe usar atributos protegidos (Constitución 5.1 y 5.2).
 - La respuesta se pide en JSON con un esquema estricto y se valida con Pydantic.
-- `fallbacks: "default"` (beta) reintenta en otro modelo si el primero rechaza la
-  solicitud por una política de seguridad, dentro de la misma llamada.
+- Con los modelos que lo admiten (Opus, Sonnet, Fable), `fallbacks: "default"` (beta)
+  reintenta en otro modelo si el primero rechaza la solicitud por una política de
+  seguridad. Haiku no tiene ese respaldo: un rechazo deja el análisis con error.
 - Un rechazo, una respuesta cortada o un error de la API dejan el análisis con error
   reintentable; el detalle va al log sin datos personales.
 """
@@ -22,8 +24,15 @@ from app.domain.analysis.errors import ErrorProveedorIA, RespuestaIAInvalida
 
 logger = logging.getLogger("perfilrapido.ia")
 
-MODELO_POR_DEFECTO = "claude-opus-5-5"
+MODELO_POR_DEFECTO = "claude-haiku-5-5"
 BETA_FALLBACK = "server-side-fallback-2026-07-01"
+# Modelos con respaldo del lado del servidor ante rechazos de seguridad.
+PREFIJOS_CON_FALLBACK = ("claude-opus-", "claude-sonnet-", "claude-fable-", "claude-mythos-")
+
+
+def admite_fallbacks(modelo: str) -> bool:
+    return modelo.startswith(PREFIJOS_CON_FALLBACK)
+
 
 SISTEMA = """Eres un asistente que apoya a un reclutador. Comparas un perfil profesional \
 anonimizado con los requisitos de una vacante y explicas el resultado.
@@ -111,18 +120,22 @@ class ClienteClaude:
 
     def analizar(self, mensaje: str) -> ResultadoAnalisis:
         try:
-            respuesta = self._cliente.beta.messages.create(
-                model=self._modelo,
-                max_tokens=8000,
-                system=SISTEMA,
-                messages=[{"role": "user", "content": mensaje}],
-                output_config={
+            parametros = {
+                "model": self._modelo,
+                "max_tokens": 8000,
+                "system": SISTEMA,
+                "messages": [{"role": "user", "content": mensaje}],
+                "output_config": {
                     "effort": "medium",
                     "format": {"type": "json_schema", "schema": ESQUEMA},
                 },
-                betas=[BETA_FALLBACK],
-                fallbacks="default",
-            )
+            }
+            if admite_fallbacks(self._modelo):
+                respuesta = self._cliente.beta.messages.create(
+                    **parametros, betas=[BETA_FALLBACK], fallbacks="default"
+                )
+            else:
+                respuesta = self._cliente.messages.create(**parametros)
         except anthropic.RateLimitError as exc:
             raise ErrorProveedorIA("límite de uso de la API") from exc
         except anthropic.AuthenticationError as exc:
