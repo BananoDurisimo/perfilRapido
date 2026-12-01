@@ -9,6 +9,7 @@ from app.domain.job_applications.entities import (
     Postulacion,
     PostulacionDelCandidato,
     PostulacionParaReclutador,
+    ResumenReclutador,
 )
 
 
@@ -26,6 +27,8 @@ class RepositorioPostulaciones(Protocol):
     ) -> list[PostulacionParaReclutador]: ...
 
     def cambiar_estado(self, postulacion_id: int, estado: EstadoPostulacion) -> None: ...
+
+    def resumen_de_reclutador(self, reclutador_id: int) -> ResumenReclutador: ...
 
     def detalle(self, postulacion_id: int) -> DetallePostulacion | None:
         """Postulación con el perfil del candidato y su análisis."""

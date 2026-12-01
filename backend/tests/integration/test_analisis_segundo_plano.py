@@ -163,3 +163,19 @@ def test_cp16_la_postulacion_responde_en_menos_de_2_segundos(escenario, usar_cla
     finally:
         servidor.should_exit = True
         hilo.join(timeout=5)
+
+
+def test_resumen_del_reclutador(cliente, escenario, usar_claude):
+    reclutador, candidato, vacante = escenario
+    usar_claude(ClaudeSimulado([RESULTADO]))
+    cliente.post("/candidato/postulaciones", headers=candidato, json={"vacante_id": vacante})
+
+    resumen = cliente.get("/reclutador/resumen", headers=reclutador)
+
+    assert resumen.status_code == 200
+    datos = resumen.json()
+    assert datos["vacantes_por_estado"] == {"publicada": 1}
+    assert datos["postulaciones_por_estado"] == {"recibida": 1}
+    assert datos["analisis_por_nivel"] == {"alto": 1}
+    assert datos["analisis_pendientes"] == 0
+    assert cliente.get("/reclutador/resumen", headers=candidato).status_code == 403
