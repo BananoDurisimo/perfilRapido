@@ -217,3 +217,10 @@ def obtener_proveedor_ia() -> ProveedorIA:
 
 def crear_servicio_analisis(sesion: Session, proveedor: ProveedorIA) -> ServicioAnalisis:
     return ServicioAnalisis(RepositorioAnalisisSQL(sesion), proveedor, Anonimizador())
+
+
+def obtener_servicio_analisis(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+    proveedor: Annotated[ProveedorIA, Depends(obtener_proveedor_ia)],
+) -> ServicioAnalisis:
+    return crear_servicio_analisis(sesion, proveedor)

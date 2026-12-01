@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Protocol
 
 from app.domain.job_applications.entities import (
+    DetallePostulacion,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
@@ -25,6 +26,10 @@ class RepositorioPostulaciones(Protocol):
     ) -> list[PostulacionParaReclutador]: ...
 
     def cambiar_estado(self, postulacion_id: int, estado: EstadoPostulacion) -> None: ...
+
+    def detalle(self, postulacion_id: int) -> DetallePostulacion | None:
+        """Postulación con el perfil del candidato y su análisis."""
+        ...
 
     def registrar_actividad(self, candidato_id: int, momento: datetime) -> None:
         """Actualiza fecha_ultima_actividad del candidato (postularse es actividad)."""

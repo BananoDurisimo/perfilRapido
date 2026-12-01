@@ -446,18 +446,20 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 - **Archivos afectados:** `backend/app/application/analysis/`, `backend/app/interfaces/api/`
 - **Dependencias:** T16
 - **Responsable:** Vicente Rios
-- **Estado:** Pendiente
+- **Estado:** En revisión
 
 **Actividades:**
 
-- [ ] Programar el análisis con BackgroundTasks al crear una postulación.
-- [ ] Manejar los estados pendiente, en procesamiento, completado y con error.
-- [ ] Implementar el reintento de análisis con error o pendientes.
-- [ ] Probar que la respuesta de la postulación no espera al análisis y llega en menos de 2 segundos (CP-16).
+- [x] Programar el análisis con BackgroundTasks al crear una postulación.
+- [x] Manejar los estados pendiente, en procesamiento, completado y con error.
+- [x] Implementar el reintento de análisis con error o pendientes.
+- [x] Probar que la respuesta de la postulación no espera al análisis y llega en menos de 2 segundos (CP-16).
 
 **Criterio de finalización:** cada postulación termina con un análisis completado o con error reintentable, sin bloquear la API.
 
 **Evidencia:** reporte de pytest de integración.
+
+**Avance (01-12-2026):** al crear una postulación se crea su análisis `pendiente` y se programa con `BackgroundTasks` (`app/interfaces/api/tareas.py`, con su propia sesión de base de datos); la respuesta no espera a Claude. Estados pendiente → en procesamiento → completado o error. Reintentos: `POST /reclutador/postulaciones/{id}/analisis/reintentar` (solo pendiente o con error; si no, 409) y el comando `python -m app.interfaces.cli.reintentar_analisis` para los que quedaron pendientes si el servidor se reinició (riesgo de PLAN.md 13). Para el reclutador: `GET /reclutador/postulaciones/{id}` con perfil, contacto, marca de revisión y análisis (consulta auditada) y el listado con estado y nivel del análisis. Pruebas: `tests/integration/test_analisis_segundo_plano.py` contra PostgreSQL: análisis completado y revisado, reintento tras error, y CP-16 con un servidor Uvicorn real y Claude simulado que tarda 3 s (la postulación responde en menos de 2 s y el análisis se completa después).
 
 ### T18 — Auditoría y borrado por inactividad
 
