@@ -17,6 +17,9 @@ class Configuracion:
     brevo_remitente: str
     # Clave para firmar los JWT (mínimo 32 caracteres).
     jwt_secret: str
+    # Proveedor de IA (Anthropic). Sin clave, los análisis quedan con error reintentable.
+    anthropic_api_key: str = ""
+    modelo_claude: str = "claude-opus-5-5"
 
 
 def leer_configuracion() -> Configuracion:
@@ -25,6 +28,8 @@ def leer_configuracion() -> Configuracion:
         brevo_api_key=os.environ.get("BREVO_API_KEY", "").strip(),
         brevo_remitente=os.environ.get("BREVO_REMITENTE", "").strip(),
         jwt_secret=_clave_jwt(),
+        anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
+        modelo_claude=os.environ.get("MODELO_CLAUDE", "").strip() or "claude-opus-5-5",
     )
 
 

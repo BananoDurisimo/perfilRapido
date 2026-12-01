@@ -5,7 +5,11 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import text
+from sqlalchemy.orm import Session
 
+from app.domain.analysis.entities import EstadoAnalisis, NivelCoincidencia, ResultadoAnalisis
+from app.domain.analysis.errors import RespuestaIAInvalida
+from app.interfaces.api.dependencies import crear_servicio_analisis
 from tests.fixtures.documentos import crear_pdf
 from tests.integration.conftest import requiere_base
 
@@ -135,3 +139,39 @@ def test_el_reclutador_lista_filtra_y_cambia_el_estado(
             .all()
         )
     assert operaciones == ["creacion", "modificacion"]
+
+
+def test_t16_analisis_guardado_con_claude_simulado(cliente, crear_candidato, vacante, base_migrada):
+    postulacion_id = _postular(cliente, crear_candidato(), vacante).json()["id"]
+    resultado = ResultadoAnalisis(
+        "Resumen ficticio", ["sql"], NivelCoincidencia.MEDIO, "Cumple SQL."
+    )
+
+    class Proveedor:
+        def __init__(self, respuesta):
+            self.respuesta, self.mensajes = respuesta, []
+
+        def analizar(self, mensaje):
+            self.mensajes.append(mensaje)
+            if isinstance(self.respuesta, Exception):
+                raise self.respuesta
+            return self.respuesta
+
+    with Session(base_migrada) as sesion:
+        fallido = crear_servicio_analisis(sesion, Proveedor(RespuestaIAInvalida("x")))
+        assert fallido.analizar(postulacion_id).estado == EstadoAnalisis.ERROR
+
+        proveedor = Proveedor(resultado)
+        analisis = crear_servicio_analisis(sesion, proveedor).analizar(postulacion_id)
+
+    assert analisis.estado == EstadoAnalisis.COMPLETADO
+    assert "Analista de datos" in proveedor.mensajes[0]
+    with base_migrada.connect() as conexion:
+        fila = conexion.execute(
+            text(
+                "SELECT estado, nivel_coincidencia, habilidades_detectadas FROM analisis "
+                "WHERE postulacion_id = :p"
+            ),
+            {"p": postulacion_id},
+        ).one()
+    assert tuple(fila) == ("completado", "medio", ["sql"])

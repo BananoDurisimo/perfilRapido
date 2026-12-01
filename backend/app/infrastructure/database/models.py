@@ -24,6 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.domain.analysis.entities import EstadoAnalisis, NivelCoincidencia
 from app.domain.job_applications.entities import EstadoPostulacion
 from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken
 from app.domain.vacancies.entities import EstadoVacante
@@ -31,19 +32,6 @@ from app.infrastructure.database.base import Base
 
 
 # --- Estados y valores fijos (PROJECT_SPEC.md sección 12) ---
-class EstadoAnalisis(enum.StrEnum):
-    PENDIENTE = "pendiente"
-    EN_PROCESAMIENTO = "en_procesamiento"
-    COMPLETADO = "completado"
-    ERROR = "error"
-
-
-class NivelCoincidencia(enum.StrEnum):
-    ALTO = "alto"
-    MEDIO = "medio"
-    BAJO = "bajo"
-
-
 def _enum(tipo: type[enum.StrEnum], nombre: str) -> Enum:
     """Guarda el valor como texto con una restricción CHECK (sin tipo ENUM nativo)."""
     return Enum(
