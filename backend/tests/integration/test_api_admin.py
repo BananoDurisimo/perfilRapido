@@ -105,3 +105,64 @@ def test_preparar_despliegue_crea_el_administrador_una_sola_vez(cliente, base_mi
         json={"correo": "despliegue@ejemplo.test", "contrasena": "clave-despliegue-123"},
     )
     assert sesion.json()["rol"] == "administrador"
+
+
+def test_preparar_despliegue_sincroniza_la_contrasena_del_administrador(
+    cliente, base_migrada, monkeypatch
+):
+    """Si ADMIN_CONTRASENA cambia en Render, el siguiente despliegue recupera el acceso."""
+    from app.interfaces.cli.preparar_despliegue import crear_administrador_inicial
+
+    correo = f"sincronizado-{uuid4().hex[:8]}@ejemplo.test"
+    monkeypatch.setenv("ADMIN_CORREO", correo)
+    monkeypatch.setenv("ADMIN_CONTRASENA", "clave-original-123")
+    assert crear_administrador_inicial() == "Administrador inicial creado."
+
+    monkeypatch.setenv("ADMIN_CONTRASENA", "clave-nueva-456")
+    assert crear_administrador_inicial() == (
+        "Administrador inicial: contraseña actualizada desde ADMIN_CONTRASENA."
+    )
+    assert crear_administrador_inicial() == "El administrador inicial ya existe."
+
+    anterior = cliente.post(
+        "/auth/login",
+        json={"correo": correo, "contrasena": "clave-original-123"},
+    )
+    assert anterior.status_code == 401
+    nueva = cliente.post(
+        "/auth/login",
+        json={"correo": correo, "contrasena": "clave-nueva-456"},
+    )
+    assert nueva.json()["rol"] == "administrador"
+
+
+def test_preparar_despliegue_no_toca_cuentas_que_no_son_de_administrador(
+    cliente, base_migrada, monkeypatch
+):
+    from app.domain.users.entities import NombreRol
+    from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
+    from app.infrastructure.database.session import obtener_sesion
+    from app.infrastructure.security.contrasenas import HasherArgon2
+    from app.interfaces.cli.preparar_despliegue import crear_administrador_inicial
+
+    correo = f"rita-despliegue-{uuid4().hex[:8]}@ejemplo.test"
+    sesiones = obtener_sesion()
+    sesion = next(sesiones)
+    repo = RepositorioUsuariosSQL(sesion)
+    repo.crear_interno(
+        "Rita",
+        correo,
+        HasherArgon2().hashear("clave-rita-123"),
+        NombreRol.RECLUTADOR,
+    )
+    repo.confirmar()
+    sesiones.close()
+
+    monkeypatch.setenv("ADMIN_CORREO", correo)
+    monkeypatch.setenv("ADMIN_CONTRASENA", "otra-clave-789")
+    assert "no es de administrador" in crear_administrador_inicial()
+    sesion = cliente.post(
+        "/auth/login",
+        json={"correo": correo, "contrasena": "clave-rita-123"},
+    )
+    assert sesion.json()["rol"] == "reclutador"
