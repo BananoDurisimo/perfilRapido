@@ -4,7 +4,9 @@
  * Gestión de usuarios y estado de las cuentas (T25: RF-05).
  *
  * El administrador crea y edita administradores y reclutadores (roles fijos) y
- * desactiva o reactiva cualquier cuenta, incluidas las de candidatos.
+ * desactiva o reactiva cualquier cuenta, incluidas las de candidatos. También puede
+ * eliminar cuentas (por ejemplo, registros que nunca verificaron el correo); el backend
+ * impide eliminar la propia cuenta o la de un reclutador con vacantes.
  */
 
 import { useEffect, useState } from "react";
@@ -46,6 +48,25 @@ export function GestionUsuarios() {
       });
     return () => control.abort();
   }, [rol, estado]);
+
+  async function eliminar(usuario: UsuarioAdministrado) {
+    if (
+      !window.confirm(
+        `¿Eliminar la cuenta de ${usuario.nombre}? Se borrarán sus datos y no se puede deshacer.`,
+      )
+    ) {
+      return;
+    }
+    setMensaje(null);
+    try {
+      await api(`/admin/usuarios/${usuario.id}`, { metodo: "DELETE" });
+      setUsuarios((actuales) => (actuales ?? []).filter((u) => u.id !== usuario.id));
+      setEditando((actual) => (actual === usuario.id ? null : actual));
+      setMensaje({ tipo: "exito", texto: `Se eliminó la cuenta de ${usuario.nombre}.` });
+    } catch (e) {
+      setMensaje({ tipo: "error", texto: mensajeDeError(e) });
+    }
+  }
 
   function reemplazar(actualizado: UsuarioAdministrado) {
     setUsuarios((actuales) => {
@@ -188,10 +209,16 @@ export function GestionUsuarios() {
                       Reactivar
                     </Boton>
                   ) : (
-                    <Boton variante="peligro" onClick={() => cambiarEstado(usuario, "desactivar")}>
+                    <Boton
+                      variante="secundario"
+                      onClick={() => cambiarEstado(usuario, "desactivar")}
+                    >
                       Desactivar
                     </Boton>
                   )}
+                  <Boton variante="peligro" onClick={() => eliminar(usuario)}>
+                    Eliminar
+                  </Boton>
                 </div>
               </div>
               {editando === usuario.id && (

@@ -89,6 +89,23 @@ describe("gestión de usuarios", () => {
     expect(fetchSimulado.mock.calls[1][0]).toBe("/api/backend/admin/usuarios/5/desactivar");
   });
 
+  it("elimina una cuenta tras confirmar", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson([CANDIDATA]))
+      .mockReturnValueOnce(Promise.resolve(new Response(null, { status: 204 })));
+    render(<GestionUsuarios />);
+
+    const fila = (await screen.findByText("Ana Prueba")).closest("li")!;
+    fireEvent.click(within(fila).getByRole("button", { name: "Eliminar" }));
+
+    expect(await screen.findByText("Se eliminó la cuenta de Ana Prueba.")).toBeInTheDocument();
+    expect(screen.queryByText("Ana Prueba")).not.toBeInTheDocument();
+    const [url, init] = fetchSimulado.mock.calls[1];
+    expect(url).toBe("/api/backend/admin/usuarios/5");
+    expect(init.method).toBe("DELETE");
+  });
+
   it("filtra por rol", async () => {
     fetchSimulado.mockImplementation(() => respuestaJson([]));
     render(<GestionUsuarios />);
