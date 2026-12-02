@@ -1,3 +1,5 @@
+"use client";
+
 /** Resumen de la oferta: salario, tipo de contrato, tiempo y modalidad (RF-07). */
 
 import { IconoDinero, IconoDocumento, IconoReloj, IconoUbicacion } from "@/components/iconos";
@@ -7,6 +9,7 @@ import {
   ETIQUETAS_TIPO_CONTRATO,
   type ResumenOferta as Resumen,
 } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 /** Datos del resumen con su etiqueta; `valor` es null si la vacante no lo tiene. */
 export function datosDelResumen(oferta: Resumen) {
@@ -31,6 +34,7 @@ export function datosDelResumen(oferta: Resumen) {
 }
 
 export function ResumenOferta({ oferta }: { oferta: Resumen }) {
+  const t = useTexto();
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       {datosDelResumen(oferta).map(({ titulo, Icono, valor }) => (
@@ -42,11 +46,11 @@ export function ResumenOferta({ oferta }: { oferta: Resumen }) {
             <Icono />
           </span>
           <div className="min-w-0">
-            <dt className="text-xs font-medium text-slate-500">{titulo}</dt>
+            <dt className="text-xs font-medium text-slate-500">{t(titulo)}</dt>
             <dd
               className={`text-sm [overflow-wrap:anywhere] ${valor ? "font-semibold text-tinta" : "text-slate-500"}`}
             >
-              {valor ?? "No especificado"}
+              {t(valor ?? "No especificado")}
             </dd>
           </div>
         </div>

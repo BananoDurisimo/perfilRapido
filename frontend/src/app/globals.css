@@ -162,6 +162,23 @@ html {
   scroll-behavior: smooth;
 }
 
+/*
+ * El servidor entrega la página en español. Si se eligió inglés, no se muestra hasta que
+ * los textos estén traducidos (como mucho 2 segundos, por si el JavaScript falla).
+ */
+html[lang="en"]:not([data-idioma-listo]) body {
+  animation: esperar-idioma 2s step-end;
+}
+
+@keyframes esperar-idioma {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
 body {
   @apply bg-fondo font-sans text-tinta;
   -webkit-font-smoothing: antialiased;

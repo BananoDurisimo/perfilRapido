@@ -12,10 +12,12 @@ import { useEffect, useState } from "react";
 import { Aviso, Cargando, Titulo, Volver } from "@/components/ui";
 import { FormularioCorreo } from "@/features/auth/components/FormularioCorreo";
 import { api, mensajeDeError } from "@/lib/api";
+import { useTexto } from "@/lib/useTexto";
 
 type Estado = { tipo: "verificando" } | { tipo: "verificado" } | { tipo: "error"; mensaje: string };
 
 export function VerificacionCorreo() {
+  const t = useTexto();
   const token = useSearchParams().get("token");
   const [estado, setEstado] = useState<Estado | null>(token ? { tipo: "verificando" } : null);
 
@@ -31,15 +33,15 @@ export function VerificacionCorreo() {
   }, [token]);
 
   if (estado?.tipo === "verificando") {
-    return <Cargando texto="Verificando su correo…" />;
+    return <Cargando texto={t("Verificando su correo…")} />;
   }
   if (estado?.tipo === "verificado") {
     return (
       <>
-        <Titulo>Correo verificado</Titulo>
-        <Aviso tipo="exito">Su cuenta está activa.</Aviso>
+        <Titulo>{t("Correo verificado")}</Titulo>
+        <Aviso tipo="exito">{t("Su cuenta está activa.")}</Aviso>
         <Link href="/login" className="mt-4 inline-block text-enlace underline">
-          Iniciar sesión
+          {t("Iniciar sesión")}
         </Link>
       </>
     );
@@ -47,18 +49,18 @@ export function VerificacionCorreo() {
   return (
     <>
       <Volver href="/login" className="mb-3">
-        Volver al inicio de sesión
+        {t("Volver al inicio de sesión")}
       </Volver>
-      <Titulo>Verificar correo</Titulo>
+      <Titulo>{t("Verificar correo")}</Titulo>
       {estado?.tipo === "error" && (
         <div className="mb-4">
           <Aviso tipo="error">{estado.mensaje}</Aviso>
         </div>
       )}
       <p className="mb-4 text-sm text-slate-700">
-        Escriba su correo y le enviaremos un nuevo enlace de verificación.
+        {t("Escriba su correo y le enviaremos un nuevo enlace de verificación.")}
       </p>
-      <FormularioCorreo ruta="/auth/reenviar-verificacion" textoBoton="Reenviar enlace" />
+      <FormularioCorreo ruta="/auth/reenviar-verificacion" textoBoton={t("Reenviar enlace")} />
     </>
   );
 }

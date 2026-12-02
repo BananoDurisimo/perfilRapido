@@ -19,12 +19,14 @@ import {
 import { AccionesVacante } from "@/features/vacancies/components/AccionesVacante";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_VACANTE, type Vacante } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 type Filtro = Vacante["estado"] | "todas";
 
 export const TONO_ESTADO = { borrador: "gris", publicada: "verde", cerrada: "rojo" } as const;
 
 export function VacantesReclutador() {
+  const t = useTexto();
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [vacantes, setVacantes] = useState<Vacante[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -51,37 +53,37 @@ export function VacantesReclutador() {
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <Titulo descripcion="Cree, publique y cierre vacantes, y revise sus postulaciones.">
-          Mis vacantes
+        <Titulo descripcion={t("Cree, publique y cierre vacantes, y revise sus postulaciones.")}>
+          {t("Mis vacantes")}
         </Titulo>
         <Link
           href="/reclutador/vacantes/nueva"
           className="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-marca-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-marca-800 hover:shadow-md sm:mb-0 sm:min-h-10 sm:w-auto"
         >
           <IconoMas className="h-4 w-4" />
-          Nueva vacante
+          {t("Nueva vacante")}
         </Link>
       </div>
       <BarraFiltros>
         <Seleccion
           id="filtro-estado"
-          etiqueta="Estado"
+          etiqueta={t("Estado")}
           value={filtro}
           onChange={(e) => {
             setVacantes(null);
             setFiltro(e.target.value as Filtro);
           }}
         >
-          <option value="todas">Todas</option>
-          <option value="borrador">Borrador</option>
-          <option value="publicada">Publicada</option>
-          <option value="cerrada">Cerrada</option>
+          <option value="todas">{t("Todas")}</option>
+          <option value="borrador">{t("Borrador")}</option>
+          <option value="publicada">{t("Publicada")}</option>
+          <option value="cerrada">{t("Cerrada")}</option>
         </Seleccion>
       </BarraFiltros>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && vacantes === null && <Esqueleto filas={3} />}
       {vacantes?.length === 0 && (
-        <EstadoVacio icono={<IconoMaletin />}>No hay vacantes en este estado.</EstadoVacio>
+        <EstadoVacio icono={<IconoMaletin />}>{t("No hay vacantes en este estado.")}</EstadoVacio>
       )}
       <ul className="flex flex-col gap-3">
         {vacantes?.map((vacante, i) => (
@@ -98,13 +100,13 @@ export function VacantesReclutador() {
                   </Link>
                 </h2>
                 <Insignia tono={TONO_ESTADO[vacante.estado]}>
-                  Estado: {ETIQUETAS_ESTADO_VACANTE[vacante.estado]}
+                  {t("Estado")}: {t(ETIQUETAS_ESTADO_VACANTE[vacante.estado])}
                 </Insignia>
                 <Link
                   href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
                   className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-enlace"
                 >
-                  Ver postulaciones
+                  {t("Ver postulaciones")}
                   <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>

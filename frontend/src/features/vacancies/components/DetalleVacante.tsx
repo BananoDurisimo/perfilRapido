@@ -10,8 +10,10 @@ import { useVacantesListadas } from "@/features/vacancies/components/BuscadorVac
 import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function DetalleVacante() {
+  const t = useTexto();
   const id = Number(useParams<{ id: string }>().id);
   const idValido = Number.isInteger(id) && id > 0;
   // Si ya está en la lista se muestra de inmediato mientras llega la versión actual.
@@ -40,9 +42,9 @@ export function DetalleVacante() {
   return (
     <div className="flex flex-col gap-3">
       <Volver href="/vacantes" className="lg:hidden">
-        Volver a las vacantes
+        {t("Volver a las vacantes")}
       </Volver>
-      {!idValido && <Aviso tipo="error">La vacante no existe.</Aviso>}
+      {!idValido && <Aviso tipo="error">{t("La vacante no existe.")}</Aviso>}
       {propio?.error && <Aviso tipo="error">{propio.error}</Aviso>}
       {idValido && !propio?.error && !vacante && <Esqueleto filas={2} />}
       {vacante && <FichaVacante vacante={vacante} />}

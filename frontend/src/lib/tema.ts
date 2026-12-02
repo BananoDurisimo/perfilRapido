@@ -17,7 +17,7 @@ const CONSULTA = "(prefers-color-scheme: dark)";
  */
 export const SCRIPT_TEMA = `(function(){var t=null;try{t=localStorage.getItem("${CLAVE}")}catch(e){}
 if(t!=="claro"&&t!=="oscuro"){t=window.matchMedia&&matchMedia("${CONSULTA}").matches?"oscuro":"claro"}
-document.documentElement.dataset.tema=t})()`;
+document.documentElement.dataset.tema=t})();`;
 
 function temaGuardado(): Tema | null {
   try {

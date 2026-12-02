@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function AccionesVacante({
   vacante,
@@ -17,6 +18,7 @@ export function AccionesVacante({
   onCambio: (vacante: Vacante) => void;
   onEliminada: () => void;
 }) {
+  const t = useTexto();
   const [error, setError] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
 
@@ -41,7 +43,7 @@ export function AccionesVacante({
 
   const eliminar = () =>
     ejecutar(async () => {
-      if (!window.confirm(`¿Eliminar el borrador "${vacante.cargo}"?`)) return;
+      if (!window.confirm(t('¿Eliminar el borrador "{cargo}"?', { cargo: vacante.cargo }))) return;
       await api(`/reclutador/vacantes/${vacante.id}`, { metodo: "DELETE" });
       onEliminada();
     });
@@ -53,17 +55,17 @@ export function AccionesVacante({
         {vacante.estado !== "publicada" && (
           <Boton onClick={() => cambiarEstado("publicar")} disabled={ocupado}>
             {ocupado && <Spinner />}
-            {vacante.estado === "cerrada" ? "Volver a publicar" : "Publicar"}
+            {vacante.estado === "cerrada" ? t("Volver a publicar") : t("Publicar")}
           </Boton>
         )}
         {vacante.estado === "publicada" && (
           <Boton variante="secundario" onClick={() => cambiarEstado("cerrar")} disabled={ocupado}>
-            Cerrar vacante
+            {t("Cerrar vacante")}
           </Boton>
         )}
         {vacante.estado === "borrador" && (
           <Boton variante="peligro" onClick={eliminar} disabled={ocupado}>
-            Eliminar borrador
+            {t("Eliminar borrador")}
           </Boton>
         )}
       </div>

@@ -10,6 +10,7 @@ import Link from "next/link";
 import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { IconoAlerta, IconoCheck, IconoFlechaIzquierda, IconoInfo } from "@/components/iconos";
+import { T } from "@/components/T";
 
 const ESTILO_CAMPO =
   "min-h-11 rounded-xl border border-slate-300 bg-superficie px-3.5 py-2.5 text-tinta shadow-xs " +
@@ -134,7 +135,7 @@ export function Campo({
       )}
       {error && (
         <p id={idError} className="animate-aparecer-suave text-sm text-red-700">
-          {error}
+          <T>{error}</T>
         </p>
       )}
     </div>
@@ -163,7 +164,7 @@ export function AreaTexto({ etiqueta, nombre, error, ...props }: PropsAreaTexto)
       />
       {error && (
         <p id={`${nombre}-error`} className="animate-aparecer-suave text-sm text-red-700">
-          {error}
+          <T>{error}</T>
         </p>
       )}
     </div>
@@ -245,7 +246,10 @@ export function Aviso({ tipo = "info", children }: { tipo?: TipoAviso; children:
     >
       <Icono className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
-        <span className="font-semibold">{prefijo}</span> {children}
+        <span className="font-semibold">
+          <T>{prefijo}</T>
+        </span>{" "}
+        {typeof children === "string" ? <T>{children}</T> : children}
       </div>
     </div>
   );
@@ -272,7 +276,7 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
   return (
     <p role="status" className="flex items-center gap-2 text-sm text-slate-500">
       <Spinner />
-      {texto}
+      <T>{texto}</T>
     </p>
   );
 }
@@ -280,7 +284,10 @@ export function Cargando({ texto = "Cargando…" }: { texto?: string }) {
 /** Bloques de carga con forma de tarjetas, mientras llegan los datos. */
 export function Esqueleto({ filas = 3 }: { filas?: number }) {
   return (
-    <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
+    <div role="status" className="flex flex-col gap-3">
+      <span className="sr-only">
+        <T>Cargando…</T>
+      </span>
       {Array.from({ length: filas }, (_, i) => (
         <div key={i} className="rounded-2xl border border-slate-200/80 bg-superficie p-5">
           <div className="esqueleto h-4 w-1/3" />

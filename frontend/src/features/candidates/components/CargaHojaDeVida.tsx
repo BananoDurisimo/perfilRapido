@@ -8,6 +8,7 @@ import { IconoSubir } from "@/components/iconos";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export const TAMANO_MAXIMO = 5 * 1024 * 1024;
 const EXTENSIONES = [".pdf", ".docx"];
@@ -27,6 +28,7 @@ export function validarArchivo(archivo: File): string | null {
 }
 
 export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => void }) {
+  const t = useTexto();
   const entrada = useRef<HTMLInputElement>(null);
   const [archivo, setArchivo] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,21 +65,24 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
       className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       <h2 id="titulo-hoja" className="text-lg font-semibold text-tinta">
-        Hoja de vida
+        {t("Hoja de vida")}
       </h2>
       <p id="ayuda-hoja" className="mt-1 text-sm text-slate-600">
-        PDF o DOCX de máximo 5 MB. Extraemos su información profesional y eliminamos el archivo; no
-        guardamos datos como edad, estado civil, religión o dirección.
+        {t(
+          "PDF o DOCX de máximo 5 MB. Extraemos su información profesional y eliminamos el archivo; no guardamos datos como edad, estado civil, religión o dirección.",
+        )}
       </p>
       <div className="mt-4 flex flex-col gap-3">
-        {exito && <Aviso tipo="exito">Procesamos su hoja de vida. Revise sus datos abajo.</Aviso>}
+        {exito && (
+          <Aviso tipo="exito">{t("Procesamos su hoja de vida. Revise sus datos abajo.")}</Aviso>
+        )}
         {error && <Aviso tipo="error">{error}</Aviso>}
         <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center transition-colors hover:border-marca-300 hover:bg-marca-50/40">
           <span className="rounded-full bg-superficie p-3 text-enlace shadow-xs ring-1 ring-slate-200">
             <IconoSubir />
           </span>
           <label htmlFor="archivo" className="text-sm font-medium text-slate-700">
-            Seleccionar archivo
+            {t("Seleccionar archivo")}
           </label>
           <input
             ref={entrada}
@@ -95,7 +100,7 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
           className="self-start"
         >
           {enviando && <Spinner />}
-          {enviando ? "Procesando hoja de vida…" : "Cargar hoja de vida"}
+          {enviando ? t("Procesando hoja de vida…") : t("Cargar hoja de vida")}
         </Boton>
       </div>
     </section>
