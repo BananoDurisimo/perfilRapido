@@ -81,6 +81,11 @@ def desactivar_usuario(
     return _salida(servicio.desactivar(administrador, usuario_id))
 
 
+@router.delete("/{usuario_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_usuario(usuario_id: int, administrador: Administrador, servicio: Servicio) -> None:
+    servicio.eliminar(administrador, usuario_id)
+
+
 @router.post("/{usuario_id}/reactivar", response_model=UsuarioAdministrado)
 def reactivar_usuario(
     usuario_id: int, administrador: Administrador, servicio: Servicio
