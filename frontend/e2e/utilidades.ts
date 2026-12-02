@@ -58,7 +58,7 @@ export async function iniciarSesion(page: Page, correo: string, contrasena: stri
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill(correo);
   await page.getByLabel("Contraseña").fill(contrasena);
-  await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.getByRole("button", { name: "Ingresar", exact: true }).click();
 }
 
 export function correoUnico(prefijo: string): string {

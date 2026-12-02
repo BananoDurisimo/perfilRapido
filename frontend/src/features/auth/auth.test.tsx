@@ -126,6 +126,20 @@ describe("inicio de sesión", () => {
     expect(fetchSimulado.mock.calls[0][0]).toBe("/api/auth/login");
   });
 
+  it("ingresa con un clic a una cuenta de demostración", async () => {
+    fetchSimulado.mockReturnValue(respuestaJson({ rol: "candidato", nombre: "Valentina" }));
+    render(<FormularioLogin />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Ingresar como Valentina Ríos" }));
+
+    await waitFor(() => expect(navegacion.replace).toHaveBeenCalledWith("/vacantes"));
+    const cuerpo = JSON.parse(fetchSimulado.mock.calls[0][1].body);
+    expect(cuerpo).toEqual({
+      correo: "valentina.rios@demo.perfilrapido.test",
+      contrasena: "1234567890",
+    });
+  });
+
   it("vuelve a la ruta pedida si es del mismo rol", async () => {
     navegacion.parametros = new URLSearchParams({ siguiente: "/postulaciones" });
     fetchSimulado.mockReturnValue(respuestaJson({ rol: "candidato", nombre: "Ana" }));
