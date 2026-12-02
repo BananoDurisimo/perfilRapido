@@ -40,3 +40,31 @@ def test_un_error_de_brevo_se_traduce_a_error_de_servicio():
 
     with pytest.raises(ErrorServicioCorreo):
         enviador.enviar_verificacion("Ana", "ana@ejemplo.test", "https://ejemplo.test")
+
+
+def test_el_rechazo_se_registra_con_motivo_y_pista_sin_correos(caplog):
+    def manejador(peticion):
+        return httpx.Response(
+            401,
+            json={
+                "code": "unauthorized",
+                "message": "Unrecognised IP address 1.2.3.4 for ana@ejemplo.test",
+            },
+        )
+
+    with caplog.at_level("ERROR", logger="perfilrapido.correo"):
+        with pytest.raises(ErrorServicioCorreo):
+            _enviador(manejador).enviar_verificacion("Ana", "ana@ejemplo.test", "https://x.test")
+
+    registro = caplog.text
+    assert "HTTP 401" in registro
+    assert "unauthorized" in registro
+    assert "1.2.3.4" in registro
+    assert "IPs autorizadas" in registro
+    assert "ana@ejemplo.test" not in registro
+
+
+def test_advierte_si_la_clave_es_smtp(caplog):
+    with caplog.at_level("WARNING", logger="perfilrapido.correo"):
+        EnviadorBrevo("xsmtpsib-abc", "no-responder@ejemplo.test")
+    assert "clave SMTP" in caplog.text
