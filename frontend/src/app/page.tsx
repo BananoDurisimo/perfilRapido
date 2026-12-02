@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BotonTema } from "@/components/BotonTema";
 import {
   IconoCheck,
   IconoChispa,
@@ -11,6 +12,7 @@ import {
   IconoUsuarios,
   Marca,
 } from "@/components/iconos";
+import { CarruselVacantes } from "@/features/vacancies/components/CarruselVacantes";
 
 const PASOS = [
   {
@@ -67,8 +69,8 @@ function VistaPrevia() {
   };
   return (
     <div aria-hidden="true" className="relative">
-      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-marca-200/60 via-white to-emerald-100/60 blur-2xl" />
-      <div className="animate-flotar overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xl shadow-marca-900/10">
+      <div className="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-br from-marca-200/60 via-superficie to-emerald-100/60 blur-2xl" />
+      <div className="animate-flotar overflow-hidden rounded-2xl border border-slate-200/80 bg-superficie shadow-2xl shadow-marca-900/10">
         <div className="flex items-center gap-1.5 border-b border-slate-100 bg-slate-50/80 px-4 py-3">
           <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
@@ -84,7 +86,7 @@ function VistaPrevia() {
                 key={fila.nombre}
                 className="flex items-center gap-3 rounded-xl border border-slate-100 px-3 py-2.5"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-marca-100 text-xs font-semibold text-marca-800">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-marca-100 text-xs font-semibold text-enlace-fuerte">
                   {fila.inicial}
                 </span>
                 <span className="flex-1 text-sm font-medium text-slate-800">{fila.nombre}</span>
@@ -96,13 +98,13 @@ function VistaPrevia() {
               </li>
             ))}
           </ul>
-          <div className="mt-4 rounded-xl bg-marca-50 p-3 text-xs leading-relaxed text-marca-900">
+          <div className="mt-4 rounded-xl bg-marca-50 p-3 text-xs leading-relaxed text-enlace-fuerte">
             <span className="font-semibold">Explicación:</span> cumple SQL y Power BI; tiene 3 años
             de experiencia frente a 2 requeridos.
           </div>
         </div>
       </div>
-      <div className="absolute -bottom-5 -left-5 hidden items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-lg sm:flex">
+      <div className="absolute -bottom-5 -left-5 hidden items-center gap-2 rounded-xl border border-slate-200/80 bg-superficie px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-lg sm:flex">
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
           <IconoCheck className="h-3.5 w-3.5" />
         </span>
@@ -116,16 +118,19 @@ function VistaPrevia() {
 export default function HomePage() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-white/80 backdrop-blur-lg">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3">
+      <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-superficie/80 backdrop-blur-lg">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:py-3">
           <Link href="/" className="flex items-center gap-2.5 rounded-xl">
-            <Marca className="h-9 w-9" />
-            <span className="font-titulos text-lg font-semibold text-tinta">PerfilRápido</span>
+            <Marca className="h-9 w-9 shrink-0" />
+            <span className="font-titulos text-lg font-semibold text-tinta max-[359px]:sr-only">
+              PerfilRápido
+            </span>
           </Link>
-          <nav className="flex items-center gap-2">
+          <nav aria-label="Acceso" className="flex items-center gap-1.5 sm:gap-2">
+            <BotonTema />
             <Link
               href="/login"
-              className="inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-100 sm:min-h-10 sm:px-4"
             >
               Iniciar sesión
             </Link>
@@ -149,14 +154,14 @@ export default function HomePage() {
           className="absolute top-0 left-1/2 -z-10 h-[32rem] w-[56rem] -translate-x-1/2 rounded-full bg-gradient-to-b from-marca-200/50 to-transparent blur-3xl"
         />
 
-        <section className="mx-auto grid max-w-6xl items-center gap-14 px-4 pt-14 pb-20 lg:grid-cols-2 lg:pt-20">
+        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-10 pb-16 sm:pt-14 lg:grid-cols-2 lg:gap-14 lg:pt-20 lg:pb-20">
           <div className="text-center lg:text-left">
-            <span className="entrada inline-flex items-center gap-1.5 rounded-full border border-marca-200 bg-white px-3 py-1 text-xs font-semibold text-marca-800 shadow-xs">
+            <span className="entrada inline-flex items-center gap-1.5 rounded-full border border-marca-200 bg-superficie px-3 py-1 text-xs font-semibold text-enlace-fuerte shadow-xs">
               <IconoChispa className="h-3.5 w-3.5" />
               Análisis con IA, decisión humana
             </span>
             <h1
-              className="entrada mt-6 bg-gradient-to-br from-marca-950 via-marca-800 to-marca-600 bg-clip-text text-5xl font-bold text-transparent sm:text-6xl"
+              className="entrada mt-6 bg-gradient-to-br from-marca-950 via-marca-800 to-marca-600 bg-clip-text text-4xl font-bold text-transparent min-[400px]:text-5xl sm:text-6xl dark:from-white dark:via-marca-400 dark:to-marca-500"
               style={retraso(60)}
             >
               PerfilRápido
@@ -168,26 +173,26 @@ export default function HomePage() {
               Selección de personal más rápida, justa y explicada.
             </p>
             <p
-              className="entrada mx-auto mt-4 max-w-xl text-lg leading-relaxed text-slate-600 lg:mx-0"
+              className="entrada mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0"
               style={retraso(160)}
             >
               Postúlate a vacantes con tu hoja de vida. El reclutador revisa cada postulación con un
               análisis anonimizado y explicado; la decisión siempre es humana.
             </p>
             <div
-              className="entrada mt-8 flex flex-wrap justify-center gap-3 lg:justify-start"
+              className="entrada mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap lg:justify-start"
               style={retraso(220)}
             >
               <Link
                 href="/registro"
-                className="group inline-flex min-h-12 items-center gap-2 rounded-xl bg-marca-700 px-6 font-semibold text-white shadow-lg shadow-marca-900/20 transition-all duration-200 hover:bg-marca-800 hover:shadow-xl"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca-700 px-6 font-semibold text-white shadow-lg shadow-marca-900/20 transition-all duration-200 hover:bg-marca-800 hover:shadow-xl"
               >
                 Crear cuenta de candidato
                 <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/login"
-                className="inline-flex min-h-12 items-center rounded-xl border border-slate-300 bg-white px-6 font-semibold text-slate-800 shadow-xs transition-colors duration-200 hover:border-marca-300 hover:bg-marca-50"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-superficie px-6 font-semibold text-slate-800 shadow-xs transition-colors duration-200 hover:border-marca-300 hover:bg-marca-50"
               >
                 Iniciar sesión
               </Link>
@@ -198,7 +203,12 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section aria-labelledby="titulo-pasos" className="border-y border-slate-200/70 bg-white">
+        <CarruselVacantes />
+
+        <section
+          aria-labelledby="titulo-pasos"
+          className="border-y border-slate-200/70 bg-superficie"
+        >
           <div className="mx-auto max-w-6xl px-4 py-16">
             <h2
               id="titulo-pasos"
@@ -213,7 +223,7 @@ export default function HomePage() {
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-marca-700 text-white shadow-md shadow-marca-900/20">
                       <Icono />
                     </span>
-                    <span className="font-titulos text-sm font-semibold text-marca-700">
+                    <span className="font-titulos text-sm font-semibold text-enlace">
                       Paso {i + 1}
                     </span>
                   </div>
@@ -232,10 +242,10 @@ export default function HomePage() {
           {CARACTERISTICAS.map(({ Icono, titulo, texto }, i) => (
             <article
               key={titulo}
-              className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-200 hover:shadow-lg hover:shadow-marca-900/[0.06]"
+              className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-200 hover:shadow-lg hover:shadow-marca-900/[0.06]"
               style={retraso(120 + i * 80)}
             >
-              <span className="inline-flex rounded-xl bg-marca-50 p-2.5 text-marca-700 ring-1 ring-marca-100">
+              <span className="inline-flex rounded-xl bg-marca-50 p-2.5 text-enlace ring-1 ring-marca-100">
                 <Icono />
               </span>
               <h2 className="mt-4 text-base font-semibold text-tinta">{titulo}</h2>
@@ -245,7 +255,7 @@ export default function HomePage() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20">
-          <div className="cuadricula relative overflow-hidden rounded-3xl bg-gradient-to-br from-marca-900 via-marca-800 to-marca-600 px-8 py-12 text-center text-white shadow-xl shadow-marca-900/20">
+          <div className="cuadricula panel-marca relative overflow-hidden rounded-3xl bg-gradient-to-br from-marca-900 via-marca-800 to-marca-600 px-5 py-10 text-center text-white shadow-xl sm:px-8 sm:py-12 shadow-marca-900/20">
             <h2 className="text-2xl font-semibold sm:text-3xl">¿Listo para postularte?</h2>
             <p className="mx-auto mt-3 max-w-lg text-marca-100">
               Cree su cuenta gratis, cargue su hoja de vida y empiece a postularse hoy.
@@ -261,15 +271,12 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
+      <footer className="border-t border-slate-200 bg-superficie">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500">
           <span className="flex items-center gap-2">
             <Marca className="h-6 w-6" />© PerfilRápido. Apoyo a la selección con decisión humana.
           </span>
-          <Link
-            href="/politica-de-datos"
-            className="font-medium hover:text-marca-700 hover:underline"
-          >
+          <Link href="/politica-de-datos" className="font-medium hover:text-enlace hover:underline">
             Política de tratamiento de datos
           </Link>
         </div>

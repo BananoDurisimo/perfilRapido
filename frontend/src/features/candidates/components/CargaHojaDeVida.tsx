@@ -60,7 +60,7 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
   return (
     <section
       aria-labelledby="titulo-hoja"
-      className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
+      className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       <h2 id="titulo-hoja" className="text-lg font-semibold text-tinta">
         Hoja de vida
@@ -73,7 +73,7 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
         {exito && <Aviso tipo="exito">Procesamos su hoja de vida. Revise sus datos abajo.</Aviso>}
         {error && <Aviso tipo="error">{error}</Aviso>}
         <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center transition-colors hover:border-marca-300 hover:bg-marca-50/40">
-          <span className="rounded-full bg-white p-3 text-marca-600 shadow-xs ring-1 ring-slate-200">
+          <span className="rounded-full bg-superficie p-3 text-enlace shadow-xs ring-1 ring-slate-200">
             <IconoSubir />
           </span>
           <label htmlFor="archivo" className="text-sm font-medium text-slate-700">

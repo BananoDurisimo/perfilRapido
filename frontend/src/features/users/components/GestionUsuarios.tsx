@@ -12,7 +12,16 @@
 import { useEffect, useState } from "react";
 
 import { IconoUsuarios } from "@/components/iconos";
-import { Aviso, Boton, Esqueleto, EstadoVacio, Insignia, Titulo } from "@/components/ui";
+import {
+  Aviso,
+  BarraFiltros,
+  Boton,
+  Esqueleto,
+  EstadoVacio,
+  Insignia,
+  Seleccion,
+  Titulo,
+} from "@/components/ui";
 import { FormularioUsuarioInterno } from "@/features/users/components/FormularioUsuarioInterno";
 import { api, mensajeDeError } from "@/lib/api";
 import type { UsuarioAdministrado } from "@/lib/esquemas";
@@ -102,7 +111,7 @@ export function GestionUsuarios() {
 
       <section
         aria-labelledby="titulo-nuevo"
-        className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
+        className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
       >
         <h2 id="titulo-nuevo" className="mb-4 text-lg font-semibold text-tinta">
           Nuevo usuario interno
@@ -119,44 +128,34 @@ export function GestionUsuarios() {
         <h2 id="titulo-lista" className="text-lg font-semibold text-tinta">
           Cuentas
         </h2>
-        <div className="flex flex-wrap gap-4">
-          <div className="flex items-center gap-2">
-            <label htmlFor="filtro-rol" className="text-sm font-medium text-slate-700">
-              Rol
-            </label>
-            <select
-              id="filtro-rol"
-              value={rol}
-              onChange={(e) => setRol(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-            >
-              <option value="">Todos</option>
-              {Object.entries(ETIQUETAS_ROL).map(([valor, texto]) => (
-                <option key={valor} value={valor}>
-                  {texto}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="filtro-estado-cuenta" className="text-sm font-medium text-slate-700">
-              Estado
-            </label>
-            <select
-              id="filtro-estado-cuenta"
-              value={estado}
-              onChange={(e) => setEstado(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-            >
-              <option value="">Todos</option>
-              {Object.entries(ETIQUETAS_ESTADO).map(([valor, texto]) => (
-                <option key={valor} value={valor}>
-                  {texto}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <BarraFiltros className="mb-0">
+          <Seleccion
+            id="filtro-rol"
+            etiqueta="Rol"
+            value={rol}
+            onChange={(e) => setRol(e.target.value)}
+          >
+            <option value="">Todos</option>
+            {Object.entries(ETIQUETAS_ROL).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
+              </option>
+            ))}
+          </Seleccion>
+          <Seleccion
+            id="filtro-estado-cuenta"
+            etiqueta="Estado"
+            value={estado}
+            onChange={(e) => setEstado(e.target.value)}
+          >
+            <option value="">Todos</option>
+            {Object.entries(ETIQUETAS_ESTADO).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
+              </option>
+            ))}
+          </Seleccion>
+        </BarraFiltros>
 
         {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
         {!usuarios && !mensaje && <Esqueleto filas={3} />}
@@ -167,24 +166,24 @@ export function GestionUsuarios() {
           {usuarios?.map((usuario, i) => (
             <li
               key={usuario.id}
-              className="entrada rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-md"
+              className="entrada rounded-2xl border border-slate-200 bg-superficie p-4 shadow-xs transition-shadow hover:shadow-md"
               style={{ "--retraso": `${Math.min(i, 8) * 30}ms` } as React.CSSProperties}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
                   <span
                     aria-hidden="true"
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                       usuario.estado === "activo"
-                        ? "bg-marca-100 text-marca-700"
+                        ? "bg-marca-100 text-enlace"
                         : "bg-slate-100 text-slate-500"
                     }`}
                   >
                     {usuario.nombre.trim().charAt(0).toUpperCase() || "?"}
                   </span>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium text-tinta">{usuario.nombre}</p>
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm break-words [overflow-wrap:anywhere] text-slate-600">
                       {usuario.correo} · {ETIQUETAS_ROL[usuario.rol]}
                     </p>
                   </div>
@@ -192,7 +191,7 @@ export function GestionUsuarios() {
                     {ETIQUETAS_ESTADO[usuario.estado]}
                   </Insignia>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex w-full flex-wrap gap-2 *:flex-auto sm:w-auto sm:*:flex-none">
                   {usuario.rol !== "candidato" && (
                     <Boton
                       variante="secundario"

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Open_Sans, Poppins } from "next/font/google";
 
+import { SCRIPT_TEMA } from "@/lib/tema";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,8 +29,16 @@ const texto = Open_Sans({
 /** Layout raíz de la aplicación. */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`h-full antialiased ${titulos.variable} ${texto.variable}`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+    // El script pone data-tema antes de hidratar: por eso suppressHydrationWarning.
+    <html
+      lang="es"
+      suppressHydrationWarning
+      className={`h-full antialiased ${titulos.variable} ${texto.variable}`}
+    >
+      <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+        {children}
+      </body>
     </html>
   );
 }

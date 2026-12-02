@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Aviso, Cargando, Titulo } from "@/components/ui";
+import { Aviso, Cargando, Titulo, Volver } from "@/components/ui";
 import { FormularioCorreo } from "@/features/auth/components/FormularioCorreo";
 import { api, mensajeDeError } from "@/lib/api";
 
@@ -38,7 +38,7 @@ export function VerificacionCorreo() {
       <>
         <Titulo>Correo verificado</Titulo>
         <Aviso tipo="exito">Su cuenta está activa.</Aviso>
-        <Link href="/login" className="mt-4 inline-block text-marca-700 underline">
+        <Link href="/login" className="mt-4 inline-block text-enlace underline">
           Iniciar sesión
         </Link>
       </>
@@ -46,6 +46,9 @@ export function VerificacionCorreo() {
   }
   return (
     <>
+      <Volver href="/login" className="mb-3">
+        Volver al inicio de sesión
+      </Volver>
       <Titulo>Verificar correo</Titulo>
       {estado?.tipo === "error" && (
         <div className="mb-4">

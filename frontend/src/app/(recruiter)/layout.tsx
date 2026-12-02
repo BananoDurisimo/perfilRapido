@@ -24,7 +24,7 @@ export default function LayoutReclutador({ children }: { children: React.ReactNo
         <main className="entrada mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
           {children}
         </main>
-        <footer className="border-t border-slate-200/70 py-5 text-center text-xs text-slate-500">
+        <footer className="border-t border-slate-200/70 px-4 py-5 text-center text-xs text-slate-500">
           PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.
         </footer>
       </div>
