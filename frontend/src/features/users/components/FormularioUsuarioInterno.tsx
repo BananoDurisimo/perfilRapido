@@ -91,7 +91,7 @@ export function FormularioUsuarioInterno({
             id={`${prefijo}rol`}
             name="rol"
             defaultValue={usuario?.rol ?? "reclutador"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           >
             <option value="reclutador">Reclutador</option>
             <option value="administrador">Administrador</option>

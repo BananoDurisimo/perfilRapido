@@ -72,6 +72,15 @@ class RepositorioEnMemoria:
     def cambiar_estado(self, usuario_id, estado):
         self.usuarios[usuario_id].estado = estado
 
+    con_vacantes: set[int] = field(default_factory=set)
+
+    def tiene_vacantes(self, usuario_id):
+        return usuario_id in self.con_vacantes
+
+    def eliminar(self, usuario_id):
+        self.usuarios.pop(usuario_id)
+        self.hashes.pop(usuario_id, None)
+
     def crear_usuario(self, nombre, correo, contrasena_hash, rol, estado, verificado):
         """Atajo de las pruebas para crear cuentas internas o en cualquier estado."""
         usuario = Usuario(len(self.usuarios) + 1, nombre, correo, rol, estado, verificado)

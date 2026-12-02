@@ -54,7 +54,7 @@ export function BuscadorVacantes() {
             type="search"
             maxLength={100}
             placeholder="Cargo, habilidad o palabra clave"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           />
         </div>
         <Boton type="submit">Buscar</Boton>
@@ -73,8 +73,8 @@ export function BuscadorVacantes() {
         {vacantes?.map((vacante, i) => (
           <li key={vacante.id}>
             <Tarjeta interactiva retraso={Math.min(i, 8) * 50} className="flex h-full flex-col">
-              <h2 className="text-lg font-semibold text-slate-900">
-                <Link href={`/vacantes/${vacante.id}`} className="hover:text-indigo-700">
+              <h2 className="text-lg font-semibold text-tinta">
+                <Link href={`/vacantes/${vacante.id}`} className="hover:text-marca-700">
                   {vacante.cargo}
                 </Link>
               </h2>
@@ -89,7 +89,7 @@ export function BuscadorVacantes() {
               </div>
               <Link
                 href={`/vacantes/${vacante.id}`}
-                className="group mt-4 inline-flex items-center gap-1 self-start text-sm font-medium text-indigo-700"
+                className="group mt-4 inline-flex items-center gap-1 self-start text-sm font-medium text-marca-700"
               >
                 Ver detalle y postularme
                 <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

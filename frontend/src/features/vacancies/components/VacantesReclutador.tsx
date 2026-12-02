@@ -47,7 +47,7 @@ export function VacantesReclutador() {
         </Titulo>
         <Link
           href="/reclutador/vacantes/nueva"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-indigo-700 hover:shadow-md"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-marca-700 hover:shadow-md"
         >
           <IconoMas className="h-4 w-4" />
           Nueva vacante
@@ -64,7 +64,7 @@ export function VacantesReclutador() {
             setVacantes(null);
             setFiltro(e.target.value as Filtro);
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
         >
           <option value="todas">Todas</option>
           <option value="borrador">Borrador</option>
@@ -86,10 +86,10 @@ export function VacantesReclutador() {
               className="flex flex-wrap items-start justify-between gap-4"
             >
               <div className="flex flex-col items-start gap-1.5">
-                <h2 className="text-base font-semibold text-slate-900">
+                <h2 className="text-base font-semibold text-tinta">
                   <Link
                     href={`/reclutador/vacantes/${vacante.id}`}
-                    className="hover:text-indigo-700"
+                    className="hover:text-marca-700"
                   >
                     {vacante.cargo}
                   </Link>
@@ -99,7 +99,7 @@ export function VacantesReclutador() {
                 </Insignia>
                 <Link
                   href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
-                  className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-indigo-700"
+                  className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-marca-700"
                 >
                   Ver postulaciones
                   <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

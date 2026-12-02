@@ -129,3 +129,44 @@ def test_usuario_inexistente(servicio, admin):
 def test_listar_filtra_por_rol_y_estado(servicio, admin, candidato):
     assert servicio.listar(rol=NombreRol.CANDIDATO) == [candidato]
     assert servicio.listar(estado=EstadoUsuario.INACTIVO) == []
+
+
+def test_elimina_una_cuenta_pendiente_de_verificacion(servicio, repo, admin):
+    pendiente = repo.crear_usuario(
+        "Pendiente",
+        "pend@ejemplo.test",
+        "x",
+        NombreRol.CANDIDATO,
+        EstadoUsuario.PENDIENTE_VERIFICACION,
+        False,
+    )
+
+    servicio.eliminar(admin, pendiente.id)
+
+    assert repo.buscar_por_id(pendiente.id) is None
+    assert repo.confirmaciones == 1
+
+
+def test_no_elimina_su_propia_cuenta(servicio, admin):
+    with pytest.raises(OperacionNoPermitida) as error:
+        servicio.eliminar(admin, admin.id)
+
+    assert error.value.codigo == "AUTOELIMINACION_NO_PERMITIDA"
+
+
+def test_no_elimina_un_reclutador_con_vacantes(servicio, repo, admin):
+    reclutador = repo.crear_usuario(
+        "Rita", "rita@ejemplo.test", "x", NombreRol.RECLUTADOR, EstadoUsuario.ACTIVO, True
+    )
+    repo.con_vacantes.add(reclutador.id)
+
+    with pytest.raises(OperacionNoPermitida) as error:
+        servicio.eliminar(admin, reclutador.id)
+
+    assert error.value.codigo == "USUARIO_CON_VACANTES"
+    assert repo.buscar_por_id(reclutador.id) is not None
+
+
+def test_eliminar_una_cuenta_inexistente(servicio, admin):
+    with pytest.raises(UsuarioNoEncontrado):
+        servicio.eliminar(admin, 999)

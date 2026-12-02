@@ -91,7 +91,7 @@ export function ConsultaAuditoria() {
           <select
             id="operacion"
             name="operacion"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           >
             <option value="">Todas</option>
             {Object.entries(ETIQUETAS_OPERACION).map(([valor, texto]) => (
@@ -110,7 +110,7 @@ export function ConsultaAuditoria() {
             name="elemento"
             placeholder="candidato:12"
             maxLength={100}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -121,7 +121,7 @@ export function ConsultaAuditoria() {
             id="desde"
             name="desde"
             type="date"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -132,7 +132,7 @@ export function ConsultaAuditoria() {
             id="hasta"
             name="hasta"
             type="date"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           />
         </div>
         <Boton type="submit">
@@ -148,7 +148,7 @@ export function ConsultaAuditoria() {
       )}
       {resultado && resultado.registros.length > 0 && (
         <>
-          <div className="entrada overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+          <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">Registros de auditoría</caption>
               <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">

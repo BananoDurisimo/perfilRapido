@@ -45,7 +45,7 @@ export function EditorVacante() {
     <div className="flex flex-col gap-4">
       <Link
         href="/reclutador/vacantes"
-        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
+        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
       >
         <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
         Volver a mis vacantes
@@ -67,7 +67,7 @@ export function EditorVacante() {
           />
           <Link
             href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
-            className="group inline-flex items-center gap-1 self-start text-sm font-medium text-indigo-700"
+            className="group inline-flex items-center gap-1 self-start text-sm font-medium text-marca-700"
           >
             Ver postulaciones de esta vacante
             <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

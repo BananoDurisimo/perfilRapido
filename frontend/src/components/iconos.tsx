@@ -149,13 +149,19 @@ export function Marca({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-indigo-800 text-white shadow-sm ${className}`}
+      className={`relative inline-flex items-center justify-center rounded-xl bg-gradient-to-br from-marca-500 via-marca-700 to-marca-900 text-white shadow-md shadow-marca-900/20 ring-1 ring-white/10 ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="h-[60%] w-[60%]" fill="none" stroke="currentColor">
-        <circle cx="10" cy="9" r="3" strokeWidth={2} />
+      <svg viewBox="0 0 24 24" className="h-[58%] w-[58%]" fill="none" stroke="currentColor">
+        <circle cx="10" cy="9" r="3.2" strokeWidth={2} />
         <path d="M4.5 18.5a5.5 5.5 0 0 1 11 0" strokeWidth={2} strokeLinecap="round" />
-        <path d="M18.5 4.5v4M16.5 6.5h4" strokeWidth={2} strokeLinecap="round" />
+        <path
+          d="M15.5 7.5l1.8 1.8 3.4-3.6"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
+      <span className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white" />
     </span>
   );
 }

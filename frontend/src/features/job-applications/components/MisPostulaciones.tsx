@@ -36,13 +36,13 @@ export function MisPostulaciones() {
       {postulaciones?.length === 0 && (
         <EstadoVacio icono={<IconoLista />}>
           Aún no se ha postulado.{" "}
-          <Link href="/vacantes" className="font-medium text-indigo-700 hover:underline">
+          <Link href="/vacantes" className="font-medium text-marca-700 hover:underline">
             Ver vacantes publicadas
           </Link>
         </EstadoVacio>
       )}
       {postulaciones && postulaciones.length > 0 && (
-        <div className="entrada overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Mis postulaciones</caption>
             <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
@@ -64,7 +64,7 @@ export function MisPostulaciones() {
                   <td className="px-5 py-3.5">
                     <Link
                       href={`/vacantes/${p.vacante_id}`}
-                      className="font-medium text-slate-900 hover:text-indigo-700"
+                      className="font-medium text-tinta hover:text-marca-700"
                     >
                       {p.cargo}
                     </Link>

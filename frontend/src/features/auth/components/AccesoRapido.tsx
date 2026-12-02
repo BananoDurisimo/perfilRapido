@@ -33,11 +33,11 @@ function Grupo({
               disabled={ingresando !== null}
               onClick={() => onIngresar(cuenta.correo, CONTRASENA_DEMO)}
               aria-label={`Ingresar como ${cuenta.nombre}`}
-              className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition-all duration-150 hover:-translate-y-px hover:border-indigo-300 hover:bg-indigo-50/50 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
+              className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition-all duration-150 hover:-translate-y-px hover:border-marca-300 hover:bg-marca-50/50 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
             >
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-marca-100 text-xs font-semibold text-marca-700"
               >
                 {ingresando === cuenta.correo ? <Spinner /> : cuenta.nombre.charAt(0)}
               </span>
@@ -58,7 +58,7 @@ function Grupo({
 export function AccesoRapido(props: Props) {
   return (
     <section aria-labelledby="titulo-acceso-rapido" className="mt-6 border-t border-slate-100 pt-5">
-      <h2 id="titulo-acceso-rapido" className="text-sm font-semibold text-slate-900">
+      <h2 id="titulo-acceso-rapido" className="text-sm font-semibold text-tinta">
         Acceso rápido de demostración
       </h2>
       <p className="mt-0.5 mb-4 text-xs text-slate-500">
