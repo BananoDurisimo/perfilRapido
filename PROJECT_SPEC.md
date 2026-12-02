@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.3 |
+| Versión | 1.4 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 02-12-2026 |
 | Estado | Borrador |
@@ -172,7 +172,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 - **RNF-01 (Rendimiento):** el procesamiento y el análisis no bloquean el resto del sistema: la creación de una postulación responde en menos de 2 segundos sin esperar al análisis, que se ejecuta en segundo plano (medido en el entorno de pruebas con Claude simulado).
 - **RNF-02 (Seguridad):** JWT, control de acceso por rol y por propietario de los datos, contraseñas con hash (Argon2 o bcrypt), límite de intentos de inicio de sesión, registro y recuperación, validación de entradas, protección contra inyección SQL, XSS y CSRF, y HTTPS.
-- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos, adaptable a celulares y con tema claro y oscuro.
+- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos, adaptable a celulares con tema claro y oscuro, y en español o inglés.
 - **RNF-04 (Mantenibilidad):** Clean Architecture en el backend y arquitectura feature-based en el frontend.
 - **RNF-05 (Compatibilidad):** navegadores modernos compatibles con Next.js 15+.
 - **RNF-06 (Privacidad):** cumplimiento de la Ley 1581 de 2012 de Colombia y sus decretos reglamentarios.
@@ -437,3 +437,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.1 | 30-11-2026 | Registro de candidatos y postulación a vacantes (Constitución 1.1) | Equipo PerfilRápido |
 | 1.2 | 01-12-2026 | Corrección de inconsistencias (Constitución 1.2): Brevo como servicio de correo, roles fijos, atributos protegidos no se guardan, `requiere_revision`, `habilidades_detectadas`, actividad única para el borrado, sin exportación, RNF-01 medible, CA-12 y CA-13, CP-15 y CP-16 | Equipo PerfilRápido. RNF-01 (2 segundos) validado por Mariana López (Product Owner) el 01-12-2026; el resto, pendiente de aprobación |
 | 1.3 | 02-12-2026 | Resumen de la oferta en la vacante (RF-06), lista y detalle de vacantes y carrusel público (RF-07), tema oscuro (RNF-03). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
+| 1.4 | 02-12-2026 | Interfaz en español e inglés (RNF-03) y vacantes adicionales de demostración, sin crear usuarios. Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
