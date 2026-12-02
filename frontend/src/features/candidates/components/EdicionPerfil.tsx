@@ -52,9 +52,9 @@ export function EdicionPerfil({
   return (
     <section
       aria-labelledby="titulo-datos"
-      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
-      <h2 id="titulo-datos" className="text-lg font-semibold text-slate-900">
+      <h2 id="titulo-datos" className="text-lg font-semibold text-tinta">
         Mis datos profesionales
       </h2>
       <p className="mt-1 text-sm text-slate-600">

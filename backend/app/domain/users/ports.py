@@ -37,6 +37,14 @@ class RepositorioUsuarios(Protocol):
 
     def cambiar_estado(self, usuario_id: int, estado: EstadoUsuario) -> None: ...
 
+    def tiene_vacantes(self, usuario_id: int) -> bool:
+        """Si el usuario es dueño de alguna vacante (impide eliminarlo)."""
+        ...
+
+    def eliminar(self, usuario_id: int) -> None:
+        """Borra la cuenta; la base elimina en cascada sus datos asociados."""
+        ...
+
     def registrar_actividad_candidato(self, usuario_id: int, momento: datetime) -> None:
         """Actualiza fecha_ultima_actividad (controla el borrado por inactividad)."""
         ...

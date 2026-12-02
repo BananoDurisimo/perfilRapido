@@ -205,3 +205,31 @@ def test_datos_demo_se_cargan_una_sola_vez_y_permiten_recorrer_el_aplicativo(
         "/candidato/postulaciones", headers={"Authorization": f"Bearer {token}"}
     ).json()
     assert {p["estado"] for p in mias} == {"en_revision", "no_seleccionada"}
+
+
+def test_eliminar_una_cuenta_pendiente_la_borra_y_libera_el_correo(cliente, admin, crear_cuenta):
+    correo = f"pendiente-{uuid4().hex[:8]}@ejemplo.test"
+    candidato_id = crear_cuenta(correo, estado="pendiente_verificacion")
+
+    respuesta = cliente.delete(f"/admin/usuarios/{candidato_id}", headers=admin)
+
+    assert respuesta.status_code == 204
+    cuentas = cliente.get("/admin/usuarios", headers=admin).json()
+    assert candidato_id not in {u["id"] for u in cuentas}
+    # El correo queda libre para volver a registrarse.
+    assert crear_cuenta(correo) != candidato_id
+
+
+def test_no_se_elimina_un_reclutador_con_vacantes(cliente, admin, crear_cuenta, autenticar):
+    correo = f"reclutador-vacantes-{uuid4().hex[:8]}@ejemplo.test"
+    reclutador_id = crear_cuenta(correo, rol="reclutador")
+    cliente.post(
+        "/reclutador/vacantes",
+        headers=autenticar(correo),
+        json={"cargo": "Analista", "descripcion": "Análisis de datos", "requisitos": []},
+    )
+
+    respuesta = cliente.delete(f"/admin/usuarios/{reclutador_id}", headers=admin)
+
+    assert respuesta.json()["error"]["codigo"] == "USUARIO_CON_VACANTES"
+    assert reclutador_id in {u["id"] for u in cliente.get("/admin/usuarios", headers=admin).json()}

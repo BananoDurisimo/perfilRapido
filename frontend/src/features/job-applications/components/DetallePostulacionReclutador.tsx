@@ -99,7 +99,7 @@ export function DetallePostulacionReclutador() {
     <div className="flex flex-col gap-5">
       <Link
         href={`/reclutador/vacantes/${detalle.vacante_id}/postulaciones`}
-        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
+        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
       >
         <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
         Volver a las postulaciones
@@ -107,12 +107,12 @@ export function DetallePostulacionReclutador() {
       <div className="flex flex-wrap items-center gap-4">
         <span
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-lg font-semibold text-white shadow-sm"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-marca-500 to-marca-800 text-lg font-semibold text-white shadow-sm"
         >
           {detalle.nombre_candidato.trim().charAt(0).toUpperCase() || "?"}
         </span>
         <div className="flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-tinta">
             {detalle.nombre_candidato}
           </h1>
           <p className="text-sm text-slate-600">Postulación a {detalle.cargo}</p>
@@ -140,7 +140,7 @@ export function DetallePostulacionReclutador() {
             name="estado"
             defaultValue={detalle.estado}
             key={detalle.estado}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           >
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
@@ -171,9 +171,9 @@ export function DetallePostulacionReclutador() {
         />
         <section
           aria-labelledby="titulo-perfil"
-          className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+          className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
         >
-          <h2 id="titulo-perfil" className="text-lg font-semibold text-slate-900">
+          <h2 id="titulo-perfil" className="text-lg font-semibold text-tinta">
             Perfil del candidato
           </h2>
           <dl className="mt-4 flex flex-col gap-3">

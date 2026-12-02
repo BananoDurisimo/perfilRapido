@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -89,6 +89,19 @@ class RepositorioUsuariosSQL:
         self._sesion.execute(
             update(models.Usuario).where(models.Usuario.id == usuario_id).values(estado=estado)
         )
+
+    def tiene_vacantes(self, usuario_id: int) -> bool:
+        return (
+            self._sesion.scalar(
+                select(models.Vacante.id).where(models.Vacante.reclutador_id == usuario_id).limit(1)
+            )
+            is not None
+        )
+
+    def eliminar(self, usuario_id: int) -> None:
+        # Las llaves foráneas borran en cascada perfil, autorización, habilidades,
+        # tokens, postulaciones y análisis; la auditoría conserva el registro sin usuario.
+        self._sesion.execute(delete(models.Usuario).where(models.Usuario.id == usuario_id))
 
     def _rol(self, rol: NombreRol) -> models.Rol:
         return self._sesion.scalar(select(models.Rol).where(models.Rol.nombre == rol))

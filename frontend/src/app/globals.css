@@ -3,23 +3,46 @@
 /*
  * Estilos base de PerfilRápido.
  *
- * Tema claro, sobrio y profesional. Las animaciones son cortas y sutiles, y se
+ * Sistema de diseño: azul profesional y confiable (marca) con verde para lo positivo,
+ * Poppins en los títulos y Open Sans en el texto. Las animaciones son cortas y se
  * desactivan si el sistema operativo pide reducir el movimiento (accesibilidad).
+ * Los componentes usan los colores "marca-*" en lugar de un color fijo de Tailwind,
+ * para cambiar la identidad en un solo lugar.
  */
 
 @theme {
   --font-sans:
-    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    var(--fuente-texto), system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  --font-titulos: var(--fuente-titulos), var(--fuente-texto), system-ui, sans-serif;
 
-  --animate-aparecer: aparecer 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* Azul de marca (primario #0369A1 en marca-700). */
+  --color-marca-50: #f0f9ff;
+  --color-marca-100: #e0f2fe;
+  --color-marca-200: #bae6fd;
+  --color-marca-300: #7dd3fc;
+  --color-marca-400: #38bdf8;
+  --color-marca-500: #0ea5e9;
+  --color-marca-600: #0284c7;
+  --color-marca-700: #0369a1;
+  --color-marca-800: #075985;
+  --color-marca-900: #0c4a6e;
+  --color-marca-950: #082f49;
+
+  /* Texto principal: azul muy oscuro, más cálido que el negro puro. */
+  --color-tinta: #0f2a3d;
+  --color-fondo: #f5f9fc;
+
+  --animate-aparecer: aparecer 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-aparecer-suave: aparecer-suave 0.25s ease-out both;
   --animate-brillo: brillo 1.4s ease-in-out infinite;
   --animate-girar: girar 0.8s linear infinite;
+  --animate-flotar: flotar 6s ease-in-out infinite;
 
   @keyframes aparecer {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -50,6 +73,16 @@
       transform: rotate(360deg);
     }
   }
+
+  @keyframes flotar {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
 }
 
 :root {
@@ -61,17 +94,34 @@ html {
 }
 
 body {
-  @apply bg-slate-50 font-sans text-slate-900;
+  @apply bg-fondo font-sans text-tinta;
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulos);
+  letter-spacing: -0.01em;
+}
+
+/* Todo lo que se puede pulsar muestra la mano (Tailwind 4 no lo hace en botones). */
+button:not(:disabled),
+[role="button"],
+select,
+summary,
+input[type="checkbox"],
+input[type="file"] {
+  cursor: pointer;
+}
+
 ::selection {
-  @apply bg-indigo-100 text-indigo-900;
+  @apply bg-marca-100 text-marca-900;
 }
 
 /* Anillo de foco visible solo al navegar con teclado. */
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-indigo-500;
+  @apply outline-2 outline-offset-2 outline-marca-600;
 }
 
 /* Entrada escalonada: style={{ "--retraso": "80ms" }} en cada elemento. */
@@ -82,15 +132,48 @@ body {
 
 /* Bloque de carga con brillo que se desplaza. */
 .esqueleto {
-  @apply rounded-md bg-slate-200;
+  @apply rounded-md bg-slate-200/80;
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    rgb(255 255 255 / 0.6) 50%,
+    rgb(255 255 255 / 0.65) 50%,
     transparent 100%
   );
   background-size: 200% 100%;
   animation: var(--animate-brillo);
+}
+
+/*
+ * Cuadrícula decorativa muy tenue sobre fondos de marca. Va en una capa aparte
+ * (::before) para no reemplazar el degradado del propio elemento. Está en la capa
+ * "components" para que las utilidades de Tailwind (p. ej. absolute) la sobrescriban.
+ */
+@layer components {
+  .cuadricula {
+    position: relative;
+  }
+
+  .cuadricula::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .cuadricula > * {
+    position: relative;
+  }
+
+  .cuadricula-clara {
+    background-image:
+      linear-gradient(to right, rgb(3 105 161 / 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(3 105 161 / 0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -98,6 +181,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

@@ -7,6 +7,9 @@ Reglas:
 - Un administrador no puede desactivarse ni quitarse el rol a sí mismo, para que el
   sistema nunca quede sin quien lo administre.
 - Desactivar una cuenta cierra todas sus sesiones.
+- Eliminar una cuenta la borra con sus datos (por ejemplo, registros que nunca
+  verificaron el correo). No se elimina la propia cuenta ni la de un reclutador con
+  vacantes: esa se desactiva, para no perder las vacantes y sus postulaciones.
 """
 
 import logging
@@ -128,6 +131,22 @@ class ServicioAdministracionUsuarios:
         self._repo.confirmar()
         logger.info("Usuario reactivado usuario_id=%s por=%s", usuario.id, administrador.id)
         return self._obtener(usuario.id)
+
+    def eliminar(self, administrador: Usuario, usuario_id: int) -> None:
+        usuario = self._obtener(usuario_id)
+        if usuario.id == administrador.id:
+            raise OperacionNoPermitida(
+                "AUTOELIMINACION_NO_PERMITIDA", "No puede eliminar su propia cuenta."
+            )
+        if self._repo.tiene_vacantes(usuario.id):
+            raise OperacionNoPermitida(
+                "USUARIO_CON_VACANTES",
+                "Este reclutador tiene vacantes; desactive la cuenta en lugar de eliminarla.",
+            )
+        self._auditar(administrador, Operacion.ELIMINACION, usuario.id)
+        self._repo.eliminar(usuario.id)
+        self._repo.confirmar()
+        logger.info("Usuario eliminado usuario_id=%s por=%s", usuario.id, administrador.id)
 
     def _obtener(self, usuario_id: int) -> Usuario:
         usuario = self._repo.buscar_por_id(usuario_id)

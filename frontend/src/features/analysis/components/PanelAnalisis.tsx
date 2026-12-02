@@ -66,13 +66,10 @@ export function PanelAnalisis({
   return (
     <section
       aria-labelledby="titulo-analisis"
-      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
-      <h2
-        id="titulo-analisis"
-        className="flex items-center gap-2 text-lg font-semibold text-slate-900"
-      >
-        <IconoChispa className="h-5 w-5 text-indigo-500" />
+      <h2 id="titulo-analisis" className="flex items-center gap-2 text-lg font-semibold text-tinta">
+        <IconoChispa className="h-5 w-5 text-marca-500" />
         Análisis del perfil
       </h2>
       <p className="mt-1 text-xs text-slate-500">
@@ -109,7 +106,7 @@ export function PanelAnalisis({
                 {analisis.habilidades_detectadas.map((h) => (
                   <li
                     key={h}
-                    className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800"
+                    className="rounded-md bg-marca-50 px-2 py-0.5 text-xs font-medium text-marca-800"
                   >
                     {h}
                   </li>

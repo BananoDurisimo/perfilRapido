@@ -11,7 +11,23 @@ export default function LayoutAdministrador({ children }: { children: React.Reac
           { href: "/admin/auditoria", texto: "Auditoría" },
         ]}
       />
-      <main className="entrada mx-auto w-full max-w-6xl flex-1 px-4 py-8">{children}</main>
+      <div className="relative isolate flex flex-1 flex-col">
+        {/* Degradado suave de marca detrás del encabezado de cada página. */}
+        <div
+          aria-hidden="true"
+          className="cuadricula-clara pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-gradient-to-b from-marca-50/80 to-transparent"
+        />
+        <main className="entrada mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+          {children}
+        </main>
+        <footer className="border-t border-slate-200/70 py-5 text-center text-xs text-slate-500">
+          PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.
+        </footer>
+      </div>
     </>
   );
 }
