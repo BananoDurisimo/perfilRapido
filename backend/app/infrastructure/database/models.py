@@ -27,7 +27,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.domain.analysis.entities import EstadoAnalisis, NivelCoincidencia
 from app.domain.job_applications.entities import EstadoPostulacion
 from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken
-from app.domain.vacancies.entities import EstadoVacante
+from app.domain.vacancies.entities import EstadoVacante, Jornada, Modalidad, TipoContrato
 from app.infrastructure.database.base import Base
 
 
@@ -154,6 +154,11 @@ class Vacante(Base):
     descripcion: Mapped[str] = mapped_column(Text)
     formacion_requerida: Mapped[str | None] = mapped_column(Text)
     experiencia_requerida: Mapped[str | None] = mapped_column(Text)
+    # Resumen de la oferta. Opcional: las vacantes anteriores no lo tienen.
+    salario: Mapped[str | None] = mapped_column(String(100))
+    tipo_contrato: Mapped[TipoContrato | None] = mapped_column(_enum(TipoContrato, "tipo_contrato"))
+    jornada: Mapped[Jornada | None] = mapped_column(_enum(Jornada, "jornada"))
+    modalidad: Mapped[Modalidad | None] = mapped_column(_enum(Modalidad, "modalidad"))
     estado: Mapped[EstadoVacante] = mapped_column(
         _enum(EstadoVacante, "estado_vacante"),
         default=EstadoVacante.BORRADOR,

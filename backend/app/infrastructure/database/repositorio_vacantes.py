@@ -18,6 +18,10 @@ def _a_entidad(fila: models.Vacante) -> Vacante:
         estado=fila.estado,
         fecha_creacion=fila.fecha_creacion,
         requisitos=[Requisito(r.habilidad.nombre, r.nivel) for r in fila.requisitos],
+        salario=fila.salario,
+        tipo_contrato=fila.tipo_contrato,
+        jornada=fila.jornada,
+        modalidad=fila.modalidad,
     )
 
 
@@ -68,7 +72,9 @@ class RepositorioVacantesSQL:
             consulta = consulta.where(models.Vacante.estado == estado)
         return [_a_entidad(f) for f in self._sesion.scalars(consulta)]
 
-    def buscar_publicadas(self, palabra_clave: str | None = None) -> list[Vacante]:
+    def buscar_publicadas(
+        self, palabra_clave: str | None = None, limite: int | None = None
+    ) -> list[Vacante]:
         consulta = (
             select(models.Vacante)
             .where(models.Vacante.estado == EstadoVacante.PUBLICADA)
@@ -90,6 +96,8 @@ class RepositorioVacantesSQL:
                     models.Vacante.id.in_(con_habilidad),
                 )
             )
+        if limite is not None:
+            consulta = consulta.limit(limite)
         return [_a_entidad(f) for f in self._sesion.scalars(consulta)]
 
     def confirmar(self) -> None:
@@ -100,6 +108,10 @@ class RepositorioVacantesSQL:
         fila.descripcion = datos.descripcion
         fila.formacion_requerida = datos.formacion_requerida
         fila.experiencia_requerida = datos.experiencia_requerida
+        fila.salario = datos.salario
+        fila.tipo_contrato = datos.tipo_contrato
+        fila.jornada = datos.jornada
+        fila.modalidad = datos.modalidad
         fila.requisitos = [
             models.RequisitoVacante(habilidad=self._habilidad(r.habilidad), nivel=r.nivel)
             for r in datos.requisitos

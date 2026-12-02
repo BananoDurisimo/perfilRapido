@@ -6,9 +6,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.2 |
+| Versión | 1.3 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
-| Fecha | 01-12-2026 |
+| Fecha | 02-12-2026 |
 | Estado | Borrador |
 
 ## 1. Descripción general
@@ -99,12 +99,12 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 ### RF-06 — Gestión de vacantes
 
 - **Descripción:** permitir al reclutador crear, modificar, publicar, cerrar y eliminar vacantes. Solo las publicadas son visibles para los candidatos.
-- **Entrada:** cargo, descripción, formación, experiencia y habilidades requeridas, o acción sobre una vacante.
+- **Entrada:** cargo, resumen de la oferta (salario, tipo de contrato, tiempo y modalidad, opcionales), descripción, formación, experiencia y habilidades requeridas, o acción sobre una vacante.
 - **Salida:** vacante registrada (en borrador) o actualizada.
 
 ### RF-07 — Consulta de vacantes publicadas
 
-- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas.
+- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La página de inicio muestra, sin sesión, un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro.
 - **Entrada:** palabra clave opcional.
 - **Salida:** listado y detalle de vacantes publicadas.
 
@@ -172,7 +172,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 - **RNF-01 (Rendimiento):** el procesamiento y el análisis no bloquean el resto del sistema: la creación de una postulación responde en menos de 2 segundos sin esperar al análisis, que se ejecuta en segundo plano (medido en el entorno de pruebas con Claude simulado).
 - **RNF-02 (Seguridad):** JWT, control de acceso por rol y por propietario de los datos, contraseñas con hash (Argon2 o bcrypt), límite de intentos de inicio de sesión, registro y recuperación, validación de entradas, protección contra inyección SQL, XSS y CSRF, y HTTPS.
-- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos.
+- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos, adaptable a celulares y con tema claro y oscuro.
 - **RNF-04 (Mantenibilidad):** Clean Architecture en el backend y arquitectura feature-based en el frontend.
 - **RNF-05 (Compatibilidad):** navegadores modernos compatibles con Next.js 15+.
 - **RNF-06 (Privacidad):** cumplimiento de la Ley 1581 de 2012 de Colombia y sus decretos reglamentarios.
@@ -271,7 +271,7 @@ PerfilRapido/
 | TokenCuenta | id, usuario_id, tipo, token_hash, fecha_vencimiento, usado | Entero / Texto / Fecha / Booleano | Verificación de correo y recuperación de contraseña |
 | Candidato | id, usuario_id, teléfono, formación, experiencia, requiere_revision, fecha_ultima_actividad | Entero / Texto / Booleano / Fecha | Perfil profesional del candidato, sin atributos protegidos (no se guarda la dirección de residencia). `requiere_revision` marca texto oculto o en blanco; `fecha_ultima_actividad` controla el borrado por inactividad |
 | Autorización | id, candidato_id, fecha, versión_política | Entero / Fecha / Texto | Prueba del consentimiento (Ley 1581) |
-| Vacante | id, reclutador_id, cargo, descripción, formación_requerida, experiencia_requerida, estado | Entero / Texto | Oferta laboral |
+| Vacante | id, reclutador_id, cargo, descripción, salario, tipo_contrato, jornada, modalidad, formación_requerida, experiencia_requerida, estado | Entero / Texto | Oferta laboral |
 | Habilidad, HabilidadCandidato y RequisitoVacante | id, nombre, candidato_id o vacante_id, nivel | Entero / Texto | Habilidades del candidato y de la vacante |
 | Postulación | id, candidato_id, vacante_id, estado, fecha | Entero / Texto / Fecha | Relación candidato–vacante (única por par) |
 | Análisis | id, postulación_id, nivel_coincidencia, resumen, habilidades_detectadas, explicación, estado | Entero / Texto / JSON | Resultado para el reclutador |
@@ -436,3 +436,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.0 | 29-11-2026 | Especificación inicial | Equipo PerfilRápido |
 | 1.1 | 30-11-2026 | Registro de candidatos y postulación a vacantes (Constitución 1.1) | Equipo PerfilRápido |
 | 1.2 | 01-12-2026 | Corrección de inconsistencias (Constitución 1.2): Brevo como servicio de correo, roles fijos, atributos protegidos no se guardan, `requiere_revision`, `habilidades_detectadas`, actividad única para el borrado, sin exportación, RNF-01 medible, CA-12 y CA-13, CP-15 y CP-16 | Equipo PerfilRápido. RNF-01 (2 segundos) validado por Mariana López (Product Owner) el 01-12-2026; el resto, pendiente de aprobación |
+| 1.3 | 02-12-2026 | Resumen de la oferta en la vacante (RF-06), lista y detalle de vacantes y carrusel público (RF-07), tema oscuro (RNF-03). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |

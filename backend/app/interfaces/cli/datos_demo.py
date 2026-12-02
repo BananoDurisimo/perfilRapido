@@ -22,7 +22,13 @@ from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.candidates.entities import DatosPerfil
 from app.domain.job_applications.entities import EstadoPostulacion
 from app.domain.users.entities import VERSION_POLITICA_DATOS, NombreRol
-from app.domain.vacancies.entities import DatosVacante, Requisito
+from app.domain.vacancies.entities import (
+    DatosVacante,
+    Jornada,
+    Modalidad,
+    Requisito,
+    TipoContrato,
+)
 from app.entorno import cargar_archivo_env
 from app.infrastructure.database.repositorio_auditoria import AuditorSQL
 from app.infrastructure.database.repositorio_candidatos import RepositorioCandidatosSQL
@@ -145,6 +151,10 @@ VACANTES = [
         0,
         DatosVacante(
             cargo="Analista de datos",
+            salario="$3.500.000 a $4.200.000 mensuales",
+            tipo_contrato=TipoContrato.TERMINO_INDEFINIDO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.HIBRIDO,
             descripcion=(
                 "Buscamos una persona que convierta datos de ventas en información útil "
                 "para la toma de decisiones: tableros, indicadores y análisis ad hoc."
@@ -161,6 +171,10 @@ VACANTES = [
         0,
         DatosVacante(
             cargo="Desarrollador backend Python",
+            salario="$6.000.000 a $7.500.000 mensuales",
+            tipo_contrato=TipoContrato.TERMINO_INDEFINIDO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.REMOTO,
             descripcion=(
                 "Desarrollo y mantenimiento de APIs REST para la plataforma de pagos, "
                 "con buenas prácticas de pruebas y seguridad."
@@ -180,6 +194,10 @@ VACANTES = [
         0,
         DatosVacante(
             cargo="Diseñador UX/UI",
+            salario="$4.000.000 mensuales",
+            tipo_contrato=TipoContrato.TERMINO_FIJO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.HIBRIDO,
             descripcion=(
                 "Diseño de experiencias para nuestra aplicación móvil: investigación, "
                 "flujos, prototipos y sistema de diseño."
@@ -193,6 +211,10 @@ VACANTES = [
         0,
         DatosVacante(
             cargo="Practicante de soporte TI",
+            salario="$1.400.000 mensuales",
+            tipo_contrato=TipoContrato.APRENDIZAJE,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.PRESENCIAL,
             descripcion="Apoyo a la mesa de ayuda: atención de casos e inventario de equipos.",
             formacion_requerida="Estudiante de tecnología en sistemas o afines.",
             requisitos=_requisitos(("Atención al cliente", None)),
@@ -203,6 +225,10 @@ VACANTES = [
         1,
         DatosVacante(
             cargo="Contador junior",
+            salario="$2.800.000 mensuales",
+            tipo_contrato=TipoContrato.TERMINO_FIJO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.PRESENCIAL,
             descripcion=(
                 "Apoyo al área contable en conciliaciones, causaciones y preparación de "
                 "información para impuestos."
@@ -219,6 +245,10 @@ VACANTES = [
         1,
         DatosVacante(
             cargo="Desarrolladora frontend React",
+            salario="$5.500.000 mensuales",
+            tipo_contrato=TipoContrato.TERMINO_INDEFINIDO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.HIBRIDO,
             descripcion=(
                 "Construcción de interfaces web accesibles para el portal de clientes, "
                 "en un equipo ágil."
@@ -234,6 +264,10 @@ VACANTES = [
         1,
         DatosVacante(
             cargo="Asistente administrativo",
+            salario="$1.000.000 mensuales",
+            tipo_contrato=TipoContrato.OBRA_O_LABOR,
+            jornada=Jornada.MEDIO_TIEMPO,
+            modalidad=Modalidad.PRESENCIAL,
             descripcion="Gestión de agenda, archivo y atención a proveedores.",
             requisitos=_requisitos(("Excel avanzado", None), ("Gestión documental", None)),
         ),

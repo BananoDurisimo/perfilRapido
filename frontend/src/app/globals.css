@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tema oscuro: lo activa <html data-tema="oscuro"> (ver src/lib/tema.ts). */
+@custom-variant dark (&:where([data-tema="oscuro"], [data-tema="oscuro"] *));
+
 /*
  * Estilos base de PerfilRápido.
  *
@@ -32,6 +35,11 @@
   /* Texto principal: azul muy oscuro, más cálido que el negro puro. */
   --color-tinta: #0f2a3d;
   --color-fondo: #f5f9fc;
+  /* Fondo de tarjetas, campos y encabezados. */
+  --color-superficie: #ffffff;
+  /* Texto de marca (enlaces y énfasis): en oscuro se aclara para conservar el contraste. */
+  --color-enlace: #0369a1;
+  --color-enlace-fuerte: #075985;
 
   --animate-aparecer: aparecer 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-aparecer-suave: aparecer-suave 0.25s ease-out both;
@@ -87,6 +95,67 @@
 
 :root {
   color-scheme: light;
+  --brillo-esqueleto: rgb(255 255 255 / 0.65);
+  --linea-cuadricula: rgb(3 105 161 / 0.06);
+}
+
+/*
+ * Tema oscuro. Los componentes no cambian: se redefinen los tonos neutros (slate) y los
+ * tonos suaves de cada color, de modo que "bg-slate-50" sigue siendo un fondo sutil y
+ * "text-slate-600" un texto secundario con contraste AA (4.5:1). Los tonos medios de
+ * marca (500 a 950) se conservan: son fondos de botones y paneles con texto blanco.
+ */
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --brillo-esqueleto: rgb(255 255 255 / 0.08);
+  --linea-cuadricula: rgb(125 211 252 / 0.05);
+
+  --color-fondo: #0a1520;
+  --color-superficie: #11202e;
+  --color-tinta: #e8f0f6;
+  --color-enlace: #7dd3fc;
+  --color-enlace-fuerte: #bae6fd;
+
+  --color-slate-50: #162838;
+  --color-slate-100: #1c3042;
+  --color-slate-200: #263c50;
+  --color-slate-300: #385168;
+  --color-slate-400: #8699aa;
+  --color-slate-500: #9cadbc;
+  --color-slate-600: #b4c2ce;
+  --color-slate-700: #cbd6df;
+  --color-slate-800: #dde6ed;
+
+  --color-marca-50: #0f2d42;
+  --color-marca-100: #123a55;
+  --color-marca-200: #17506f;
+
+  --color-emerald-50: #0b2d25;
+  --color-emerald-100: #0f3d31;
+  --color-emerald-200: #17594a;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+
+  --color-amber-50: #33260b;
+  --color-amber-200: #5f4714;
+  --color-amber-800: #fcd34d;
+
+  --color-red-50: #371a1e;
+  --color-red-100: #4a2026;
+  --color-red-200: #6b2d34;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+
+  --color-sky-50: #0c2b40;
+  --color-sky-200: #17506f;
+  --color-sky-700: #7dd3fc;
+}
+
+/* Paneles con degradado de marca: conservan sus tonos claros en ambos temas. */
+.panel-marca {
+  --color-marca-50: #f0f9ff;
+  --color-marca-100: #e0f2fe;
+  --color-marca-200: #bae6fd;
 }
 
 html {
@@ -116,12 +185,12 @@ input[type="file"] {
 }
 
 ::selection {
-  @apply bg-marca-100 text-marca-900;
+  @apply bg-marca-100 text-enlace-fuerte;
 }
 
 /* Anillo de foco visible solo al navegar con teclado. */
 :focus-visible {
-  @apply outline-2 outline-offset-2 outline-marca-600;
+  @apply outline-2 outline-offset-2 outline-enlace;
 }
 
 /* Entrada escalonada: style={{ "--retraso": "80ms" }} en cada elemento. */
@@ -136,7 +205,7 @@ input[type="file"] {
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    rgb(255 255 255 / 0.65) 50%,
+    var(--brillo-esqueleto) 50%,
     transparent 100%
   );
   background-size: 200% 100%;
@@ -170,9 +239,63 @@ input[type="file"] {
 
   .cuadricula-clara {
     background-image:
-      linear-gradient(to right, rgb(3 105 161 / 0.06) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(3 105 161 / 0.06) 1px, transparent 1px);
+      linear-gradient(to right, var(--linea-cuadricula) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--linea-cuadricula) 1px, transparent 1px);
     background-size: 40px 40px;
+  }
+
+  /*
+   * Tabla que en el celular se lee como tarjetas: cada fila es una tarjeta y cada celda
+   * muestra su título (data-titulo). Las tablas llevan role="table", "row" y "cell"
+   * porque cambiar "display" les quita la semántica en algunos navegadores.
+   */
+  @media (width < 48rem) {
+    .tabla-tarjetas thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .tabla-tarjetas,
+    .tabla-tarjetas tbody {
+      display: block;
+    }
+
+    .tabla-tarjetas tr {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+      padding: 1rem;
+    }
+
+    .tabla-tarjetas td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .tabla-tarjetas td[data-titulo]::before {
+      content: attr(data-titulo);
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-slate-500);
+    }
+  }
+
+  /* Carrusel: se desliza con el dedo; la barra se oculta porque hay botones. */
+  .sin-barra {
+    scrollbar-width: none;
+  }
+
+  .sin-barra::-webkit-scrollbar {
+    display: none;
   }
 }
 

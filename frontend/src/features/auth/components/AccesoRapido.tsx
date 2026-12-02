@@ -25,7 +25,7 @@ function Grupo({
   return (
     <div>
       <h3 className="mb-2 text-xs font-medium tracking-wide text-slate-500 uppercase">{titulo}</h3>
-      <ul className="grid grid-cols-2 gap-2">
+      <ul className="grid gap-2 min-[420px]:grid-cols-2">
         {cuentas.map((cuenta) => (
           <li key={cuenta.correo}>
             <button
@@ -33,11 +33,11 @@ function Grupo({
               disabled={ingresando !== null}
               onClick={() => onIngresar(cuenta.correo, CONTRASENA_DEMO)}
               aria-label={`Ingresar como ${cuenta.nombre}`}
-              className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-left transition-all duration-150 hover:-translate-y-px hover:border-marca-300 hover:bg-marca-50/50 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
+              className="flex w-full items-center gap-2.5 rounded-lg border border-slate-200 bg-superficie px-2.5 py-2 text-left transition-all duration-150 hover:-translate-y-px hover:border-marca-300 hover:bg-marca-50/50 hover:shadow-sm disabled:pointer-events-none disabled:opacity-60"
             >
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-marca-100 text-xs font-semibold text-marca-700"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-marca-100 text-xs font-semibold text-enlace"
               >
                 {ingresando === cuenta.correo ? <Spinner /> : cuenta.nombre.charAt(0)}
               </span>

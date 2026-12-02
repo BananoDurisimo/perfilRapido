@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { AccesoRapido } from "@/features/auth/components/AccesoRapido";
 import { ACCESO_DEMO_ACTIVO } from "@/features/auth/cuentasDemo";
 import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
@@ -64,6 +64,9 @@ export function FormularioLogin() {
 
   return (
     <>
+      <Volver href="/" className="mb-3">
+        Volver al inicio
+      </Volver>
       <Titulo>Iniciar sesión</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && (
@@ -100,12 +103,12 @@ export function FormularioLogin() {
         </Boton>
       </form>
       <div className="mt-4 flex flex-col gap-2 text-sm">
-        <Link href="/recuperar" className="text-marca-700 underline">
+        <Link href="/recuperar" className="text-enlace underline">
           ¿Olvidó su contraseña?
         </Link>
         <p>
           ¿Busca empleo?{" "}
-          <Link href="/registro" className="text-marca-700 underline">
+          <Link href="/registro" className="text-enlace underline">
             Cree su cuenta de candidato
           </Link>
         </p>

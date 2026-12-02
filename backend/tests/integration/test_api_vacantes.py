@@ -58,6 +58,64 @@ def test_cp06_publicar_una_vacante_la_hace_visible_para_candidatos(cliente, recl
     assert vacante["id"] in ids
 
 
+def test_el_resumen_de_la_oferta_se_guarda_y_se_modifica(cliente, reclutador, candidato):
+    resumen = {
+        "salario": "$3.500.000 mensuales",
+        "tipo_contrato": "termino_indefinido",
+        "jornada": "tiempo_completo",
+        "modalidad": "hibrido",
+    }
+    creada = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE | resumen).json()
+    assert {campo: creada[campo] for campo in resumen} == resumen
+
+    cliente.post(f"/reclutador/vacantes/{creada['id']}/publicar", headers=reclutador)
+    cliente.put(
+        f"/reclutador/vacantes/{creada['id']}",
+        headers=reclutador,
+        json=VACANTE | resumen | {"modalidad": "presencial"},
+    )
+    vista = cliente.get(f"/vacantes/{creada['id']}", headers=candidato).json()
+    assert vista["modalidad"] == "presencial"
+
+
+def test_el_resumen_es_opcional_y_rechaza_valores_desconocidos(cliente, reclutador):
+    sin_resumen = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+    assert sin_resumen["modalidad"] is None
+
+    invalida = cliente.post(
+        "/reclutador/vacantes", headers=reclutador, json=VACANTE | {"modalidad": "lunar"}
+    )
+    assert invalida.is_client_error
+
+
+def test_destacadas_es_publico_y_solo_muestra_publicadas_recientes(cliente, reclutador):
+    borrador = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+    ids = []
+    for _ in range(6):
+        v = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+        cliente.post(f"/reclutador/vacantes/{v['id']}/publicar", headers=reclutador)
+        ids.append(v["id"])
+
+    respuesta = cliente.get("/vacantes/destacadas")  # Sin cabecera Authorization.
+
+    assert respuesta.status_code == 200
+    destacadas = [v["id"] for v in respuesta.json()]
+    assert destacadas == sorted(ids, reverse=True)[:5]
+    assert borrador["id"] not in destacadas
+    # No expone quién publica la vacante ni sus requisitos.
+    assert set(respuesta.json()[0]) == {
+        "id",
+        "cargo",
+        "descripcion",
+        "salario",
+        "tipo_contrato",
+        "jornada",
+        "modalidad",
+    }
+    # El resto de las vacantes sigue exigiendo sesión.
+    assert cliente.get("/vacantes").status_code == 401
+
+
 def test_busqueda_por_palabra_clave_y_habilidad(cliente, reclutador, candidato):
     vacante = cliente.post(
         "/reclutador/vacantes",

@@ -50,6 +50,20 @@ export const esquemaRestablecer = z
     path: ["confirmacion"],
   });
 
+const TIPOS_CONTRATO = [
+  "termino_indefinido",
+  "termino_fijo",
+  "obra_o_labor",
+  "prestacion_de_servicios",
+  "aprendizaje",
+] as const;
+const JORNADAS = ["tiempo_completo", "medio_tiempo", "por_horas"] as const;
+const MODALIDADES = ["presencial", "hibrido", "remoto"] as const;
+
+export type TipoContrato = (typeof TIPOS_CONTRATO)[number];
+export type Jornada = (typeof JORNADAS)[number];
+export type Modalidad = (typeof MODALIDADES)[number];
+
 export const esquemaVacante = z.object({
   cargo: z.string().trim().min(3, "Escriba el cargo.").max(150),
   descripcion: z
@@ -67,6 +81,10 @@ export const esquemaVacante = z.object({
       }),
     )
     .max(50, "Máximo 50 requisitos."),
+  salario: z.string().trim().max(100, "Máximo 100 caracteres.").optional(),
+  tipo_contrato: z.enum(TIPOS_CONTRATO).optional(),
+  jornada: z.enum(JORNADAS).optional(),
+  modalidad: z.enum(MODALIDADES).optional(),
 });
 
 export const esquemaUsuarioInterno = z.object({
@@ -88,7 +106,22 @@ export function erroresPorCampo(error: z.ZodError): Record<string, string> {
 
 // --- Tipos de las respuestas de la API ---
 
-export type Vacante = {
+/** Resumen de la oferta; las vacantes antiguas pueden no tenerlo. */
+export type ResumenOferta = {
+  salario: string | null;
+  tipo_contrato: TipoContrato | null;
+  jornada: Jornada | null;
+  modalidad: Modalidad | null;
+};
+
+/** Vacante que se muestra sin sesión en la página de inicio. */
+export type VacanteDestacada = ResumenOferta & {
+  id: number;
+  cargo: string;
+  descripcion: string;
+};
+
+export type Vacante = ResumenOferta & {
   id: number;
   cargo: string;
   descripcion: string;
@@ -188,4 +221,24 @@ export const ETIQUETAS_ESTADO_VACANTE: Record<Vacante["estado"], string> = {
   borrador: "Borrador",
   publicada: "Publicada",
   cerrada: "Cerrada",
+};
+
+export const ETIQUETAS_TIPO_CONTRATO: Record<TipoContrato, string> = {
+  termino_indefinido: "Término indefinido",
+  termino_fijo: "Término fijo",
+  obra_o_labor: "Obra o labor",
+  prestacion_de_servicios: "Prestación de servicios",
+  aprendizaje: "Aprendizaje",
+};
+
+export const ETIQUETAS_JORNADA: Record<Jornada, string> = {
+  tiempo_completo: "Tiempo completo",
+  medio_tiempo: "Medio tiempo",
+  por_horas: "Por horas",
+};
+
+export const ETIQUETAS_MODALIDAD: Record<Modalidad, string> = {
+  presencial: "Presencial",
+  hibrido: "Híbrido",
+  remoto: "Remoto",
 };

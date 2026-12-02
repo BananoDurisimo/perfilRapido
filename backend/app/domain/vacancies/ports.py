@@ -22,9 +22,12 @@ class RepositorioVacantes(Protocol):
         self, reclutador_id: int, estado: EstadoVacante | None = None
     ) -> list[Vacante]: ...
 
-    def buscar_publicadas(self, palabra_clave: str | None = None) -> list[Vacante]:
+    def buscar_publicadas(
+        self, palabra_clave: str | None = None, limite: int | None = None
+    ) -> list[Vacante]:
         """Vacantes publicadas cuyo cargo, descripción, formación, experiencia o
-        habilidades contienen la palabra clave (sin distinguir mayúsculas)."""
+        habilidades contienen la palabra clave (sin distinguir mayúsculas), de la más
+        reciente a la más antigua."""
         ...
 
     def confirmar(self) -> None: ...

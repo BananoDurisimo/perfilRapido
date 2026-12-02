@@ -97,6 +97,25 @@ describe("registro de candidato", () => {
     });
   });
 
+  it("desde «Revise su correo» se puede retroceder sin perder nombre y correo", async () => {
+    fetchSimulado.mockReturnValue(respuestaJson({ mensaje: "ok", correo_enviado: true }, 201));
+    render(<FormularioRegistro />);
+    llenarFormulario();
+    fireEvent.click(screen.getByLabelText(/Autorizo el tratamiento/));
+    fireEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(await screen.findByRole("link", { name: "Ir a iniciar sesión" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Volver al registro" }));
+
+    expect(screen.getByRole("heading", { name: "Crear cuenta de candidato" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre completo")).toHaveValue("Ana Prueba");
+    expect(screen.getByLabelText("Correo electrónico")).toHaveValue("ana@ejemplo.test");
+    expect(screen.getByLabelText("Contraseña")).toHaveValue("");
+  });
+
   it("valida que las contraseñas coincidan", async () => {
     render(<FormularioRegistro />);
     llenarFormulario();

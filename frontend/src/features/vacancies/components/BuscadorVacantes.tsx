@@ -1,17 +1,100 @@
 "use client";
 
-/** Listado y búsqueda por palabra clave de las vacantes publicadas (T21: RF-07). */
+/**
+ * Vacantes publicadas (T21: RF-07): lista con búsqueda a la izquierda y, a la derecha,
+ * toda la información de la vacante elegida.
+ *
+ * Va en el layout de /vacantes para que la lista, la búsqueda y la posición se conserven
+ * al pasar de una vacante a otra. En pantallas pequeñas se ve una cosa a la vez: la lista
+ * en /vacantes y el detalle en /vacantes/<id>.
+ */
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useRouter, useSelectedLayoutSegment } from "next/navigation";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 
-import { IconoBuscar, IconoFlecha, IconoMaletin } from "@/components/iconos";
-import { Habilidades } from "@/components/insignias";
-import { Aviso, Boton, EstadoVacio, Esqueleto, Tarjeta, Titulo } from "@/components/ui";
+import { IconoBuscar, IconoMaletin } from "@/components/iconos";
+import { Aviso, Boton, ESTILO_FILTRO, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
+import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
+import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
 
-export function BuscadorVacantes() {
+const VacantesListadas = createContext<Vacante[] | null>(null);
+
+/** Vacantes de la lista, o null mientras cargan. */
+export const useVacantesListadas = () => useContext(VacantesListadas);
+
+/** Detalle que se ve a la derecha en /vacantes, antes de elegir: la primera de la lista. */
+export function PrimeraVacante() {
+  const primera = useVacantesListadas()?.[0];
+  return primera ? <FichaVacante vacante={primera} /> : null;
+}
+
+function ElementoLista({
+  vacante,
+  elegida,
+  retraso,
+}: {
+  vacante: Vacante;
+  elegida: "si" | "por-defecto" | "no";
+  retraso: number;
+}) {
+  const marcada =
+    elegida === "si"
+      ? "border-marca-500 ring-1 ring-marca-500"
+      : elegida === "por-defecto"
+        ? // Solo en pantallas grandes se ve a la derecha la primera de la lista.
+          "border-slate-200/80 lg:border-marca-500 lg:ring-1 lg:ring-marca-500"
+        : "border-slate-200/80";
+  return (
+    <div
+      className={`entrada relative rounded-2xl border bg-superficie p-4 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-colors duration-200 hover:border-marca-300 ${marcada}`}
+      style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
+    >
+      <h2 className="text-base font-semibold [overflow-wrap:anywhere] text-tinta">
+        {/* El enlace cubre toda la tarjeta. */}
+        <Link
+          href={`/vacantes/${vacante.id}`}
+          aria-current={elegida === "si" ? "page" : undefined}
+          className="rounded-sm after:absolute after:inset-0 after:rounded-2xl hover:text-enlace"
+        >
+          {vacante.cargo}
+        </Link>
+      </h2>
+      <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-600">
+        {vacante.descripcion}
+      </p>
+      <ul aria-label="Resumen" className="mt-2.5 flex flex-wrap gap-1.5">
+        {datosDelResumen(vacante)
+          .filter((d) => d.valor)
+          .map(({ titulo, valor }) => (
+            <li
+              key={titulo}
+              className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+            >
+              <span className="sr-only">{titulo}: </span>
+              {valor}
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+}
+
+export function BuscadorVacantes({ children }: { children?: ReactNode }) {
+  const router = useRouter();
+  const segmento = useSelectedLayoutSegment();
+  const enDetalle = segmento !== null;
+  const detalle = useRef<HTMLElement>(null);
   const [busqueda, setBusqueda] = useState("");
   const [vacantes, setVacantes] = useState<Vacante[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,74 +113,93 @@ export function BuscadorVacantes() {
     return () => control.abort();
   }, [busqueda]);
 
+  // Cada vacante se lee desde el principio: la posición era la de la lista o la anterior.
+  useEffect(() => {
+    if (segmento === null) return;
+    if (detalle.current) detalle.current.scrollTop = 0;
+    if (window.matchMedia?.("(width < 64rem)").matches) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, [segmento]);
+
   function buscar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const formulario = new FormData(evento.currentTarget);
-    setVacantes(null);
-    setBusqueda(String(formulario.get("q") ?? "").trim());
+    const texto = String(new FormData(evento.currentTarget).get("q") ?? "").trim();
+    if (texto !== busqueda) {
+      setVacantes(null);
+      setBusqueda(texto);
+    }
+    // El detalle abierto puede no estar en los resultados: se muestra el primero.
+    if (enDetalle) router.push("/vacantes");
   }
 
   return (
-    <>
-      <Titulo descripcion="Explore las oportunidades disponibles y postúlese con su hoja de vida.">
-        Vacantes publicadas
-      </Titulo>
-      <form role="search" onSubmit={buscar} className="mb-8 flex gap-2">
-        <label htmlFor="q" className="sr-only">
-          Buscar por palabra clave
-        </label>
-        <div className="relative flex-1">
-          <IconoBuscar className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            id="q"
-            name="q"
-            type="search"
-            maxLength={100}
-            placeholder="Cargo, habilidad o palabra clave"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pr-3 pl-9 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          />
-        </div>
-        <Boton type="submit">Buscar</Boton>
-      </form>
+    <VacantesListadas.Provider value={vacantes}>
+      <div className={enDetalle ? "hidden lg:block" : undefined}>
+        <Titulo descripcion="Explore las oportunidades disponibles y postúlese con su hoja de vida.">
+          Vacantes publicadas
+        </Titulo>
+        <form role="search" onSubmit={buscar} className="mb-6 flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="q" className="sr-only">
+            Buscar por palabra clave
+          </label>
+          <div className="relative min-w-0 flex-1">
+            <IconoBuscar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              id="q"
+              name="q"
+              type="search"
+              maxLength={100}
+              placeholder="Cargo, habilidad o palabra clave"
+              className={`${ESTILO_FILTRO} pl-10 sm:min-h-11 sm:w-full`}
+            />
+          </div>
+          <Boton type="submit" className="sm:min-h-11">
+            Buscar
+          </Boton>
+        </form>
+      </div>
 
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      {!error && vacantes === null && <Esqueleto filas={4} />}
-      {vacantes?.length === 0 && (
-        <EstadoVacio icono={<IconoMaletin />}>
-          {busqueda
-            ? `No hay vacantes publicadas que coincidan con “${busqueda}”.`
-            : "Por ahora no hay vacantes publicadas."}
-        </EstadoVacio>
-      )}
-      <ul className="grid gap-4 md:grid-cols-2">
-        {vacantes?.map((vacante, i) => (
-          <li key={vacante.id}>
-            <Tarjeta interactiva retraso={Math.min(i, 8) * 50} className="flex h-full flex-col">
-              <h2 className="text-lg font-semibold text-tinta">
-                <Link href={`/vacantes/${vacante.id}`} className="hover:text-marca-700">
-                  {vacante.cargo}
-                </Link>
-              </h2>
-              <p className="mt-1.5 line-clamp-3 flex-1 text-sm leading-relaxed text-slate-600">
-                {vacante.descripcion}
-              </p>
-              <div className="mt-4">
-                <Habilidades
-                  etiqueta="Habilidades requeridas"
-                  nombres={vacante.requisitos.map((r) => r.habilidad)}
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:items-start">
+        <section
+          aria-label="Lista de vacantes"
+          className={enDetalle ? "hidden lg:block" : undefined}
+        >
+          {error && <Aviso tipo="error">{error}</Aviso>}
+          {!error && vacantes === null && <Esqueleto filas={4} />}
+          {vacantes?.length === 0 && (
+            <EstadoVacio icono={<IconoMaletin />}>
+              {busqueda
+                ? `No hay vacantes publicadas que coincidan con “${busqueda}”.`
+                : "Por ahora no hay vacantes publicadas."}
+            </EstadoVacio>
+          )}
+          <ul className="flex flex-col gap-3">
+            {vacantes?.map((vacante, i) => (
+              <li key={vacante.id}>
+                <ElementoLista
+                  vacante={vacante}
+                  retraso={Math.min(i, 8) * 40}
+                  elegida={
+                    segmento === String(vacante.id)
+                      ? "si"
+                      : !enDetalle && i === 0
+                        ? "por-defecto"
+                        : "no"
+                  }
                 />
-              </div>
-              <Link
-                href={`/vacantes/${vacante.id}`}
-                className="group mt-4 inline-flex items-center gap-1 self-start text-sm font-medium text-marca-700"
-              >
-                Ver detalle y postularme
-                <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </Tarjeta>
-          </li>
-        ))}
-      </ul>
-    </>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section
+          ref={detalle}
+          aria-label="Información de la vacante"
+          className={`min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:rounded-2xl ${enDetalle ? "" : "hidden lg:block"}`}
+        >
+          {children}
+        </section>
+      </div>
+    </VacantesListadas.Provider>
   );
 }

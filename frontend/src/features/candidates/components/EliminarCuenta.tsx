@@ -43,7 +43,7 @@ export function EliminarCuenta() {
   return (
     <section
       aria-labelledby="titulo-eliminar"
-      className="entrada rounded-xl border border-red-200 bg-white p-6 shadow-xs"
+      className="entrada rounded-xl border border-red-200 bg-superficie p-4 sm:p-6 shadow-xs"
     >
       <h2 id="titulo-eliminar" className="text-lg font-semibold text-red-800">
         Eliminar mi cuenta

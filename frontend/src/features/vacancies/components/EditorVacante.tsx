@@ -6,8 +6,8 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { IconoFlecha, IconoFlechaIzquierda } from "@/components/iconos";
-import { Aviso, Esqueleto, Insignia, Titulo } from "@/components/ui";
+import { IconoFlecha } from "@/components/iconos";
+import { Aviso, Esqueleto, Insignia, Titulo, Volver } from "@/components/ui";
 import { AccionesVacante } from "@/features/vacancies/components/AccionesVacante";
 import { FormularioVacante } from "@/features/vacancies/components/FormularioVacante";
 import { TONO_ESTADO } from "@/features/vacancies/components/VacantesReclutador";
@@ -43,13 +43,7 @@ export function EditorVacante() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href="/reclutador/vacantes"
-        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
-      >
-        <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-        Volver a mis vacantes
-      </Link>
+      <Volver href="/reclutador/vacantes">Volver a mis vacantes</Volver>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && !vacante && <Esqueleto filas={2} />}
       {vacante && (
@@ -67,7 +61,7 @@ export function EditorVacante() {
           />
           <Link
             href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
-            className="group inline-flex items-center gap-1 self-start text-sm font-medium text-marca-700"
+            className="group inline-flex items-center gap-1 self-start text-sm font-medium text-enlace"
           >
             Ver postulaciones de esta vacante
             <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

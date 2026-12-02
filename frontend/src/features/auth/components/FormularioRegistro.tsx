@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRegistro } from "@/lib/esquemas";
 
@@ -21,6 +21,8 @@ export function FormularioRegistro() {
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<Respuesta | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Al retroceder desde "Revise su correo" se conservan (nunca la contraseña).
+  const [previos, setPrevios] = useState({ nombre: "", correo: "" });
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -38,6 +40,7 @@ export function FormularioRegistro() {
     setEnviando(true);
     try {
       const { nombre, correo, contrasena, acepta_politica } = validacion.data;
+      setPrevios({ nombre, correo });
       setResultado(
         await api<Respuesta>("/auth/registro", {
           metodo: "POST",
@@ -54,21 +57,33 @@ export function FormularioRegistro() {
   if (resultado) {
     return (
       <>
+        <Volver onClick={() => setResultado(null)} className="mb-3">
+          Volver al registro
+        </Volver>
         <Titulo>Revise su correo</Titulo>
         <Aviso tipo={resultado.correo_enviado ? "exito" : "info"}>{resultado.mensaje}</Aviso>
         <p className="mt-4 text-sm text-slate-700">
           Debe verificar su correo antes de ingresar. ¿No le llegó?{" "}
-          <Link href="/verificar-correo" className="text-marca-700 underline">
+          <Link href="/verificar-correo" className="text-enlace underline">
             Solicitar un nuevo enlace
           </Link>
           .
         </p>
+        <Link
+          href="/login"
+          className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-marca-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-marca-800"
+        >
+          Ir a iniciar sesión
+        </Link>
       </>
     );
   }
 
   return (
     <>
+      <Volver href="/" className="mb-3">
+        Volver al inicio
+      </Volver>
       <Titulo>Crear cuenta de candidato</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && <Aviso tipo="error">{error}</Aviso>}
@@ -76,6 +91,7 @@ export function FormularioRegistro() {
           etiqueta="Nombre completo"
           nombre="nombre"
           autoComplete="name"
+          defaultValue={previos.nombre}
           error={errores.nombre}
         />
         <Campo
@@ -83,6 +99,7 @@ export function FormularioRegistro() {
           nombre="correo"
           type="email"
           autoComplete="email"
+          defaultValue={previos.correo}
           error={errores.correo}
         />
         <Campo
@@ -112,7 +129,7 @@ export function FormularioRegistro() {
             />
             <label htmlFor="acepta_politica" className="text-sm text-slate-800">
               Autorizo el tratamiento de mis datos personales según la{" "}
-              <Link href="/politica-de-datos" target="_blank" className="text-marca-700 underline">
+              <Link href="/politica-de-datos" target="_blank" className="text-enlace underline">
                 política de tratamiento de datos
               </Link>{" "}
               (Ley 1581 de 2012).
@@ -131,7 +148,7 @@ export function FormularioRegistro() {
       </form>
       <p className="mt-4 text-sm">
         ¿Ya tiene cuenta?{" "}
-        <Link href="/login" className="text-marca-700 underline">
+        <Link href="/login" className="text-enlace underline">
           Inicie sesión
         </Link>
       </p>
