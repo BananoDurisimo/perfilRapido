@@ -155,3 +155,18 @@ test("las cookies de sesión no son accesibles desde JavaScript", async ({ page,
   }
   expect(await page.evaluate(() => document.cookie)).not.toContain("pr_acceso");
 });
+
+test("al volver atrás después de ingresar, el botón no queda en «Ingresando…»", async ({
+  page,
+}) => {
+  await iniciarSesion(page, ADMIN_CORREO, ADMIN_CONTRASENA);
+  await expect(page).toHaveURL(/\/admin\/usuarios$/);
+
+  // Next.js conserva la pantalla de acceso; al volver, el formulario debe estar listo.
+  await page.goBack();
+  await page.waitForLoadState();
+  if (new URL(page.url()).pathname === "/login") {
+    await expect(page.getByRole("button", { name: "Ingresar", exact: true })).toBeEnabled();
+  }
+  await expect(page.getByText("Ingresando…")).toHaveCount(0);
+});

@@ -10,11 +10,12 @@ import { useState, type FormEvent } from "react";
 
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, cerrarSesion, mensajeDeError } from "@/lib/api";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 
 export function EliminarCuenta() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useEstadoDeEnvio(false);
 
   async function eliminar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
