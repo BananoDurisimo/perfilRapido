@@ -6,7 +6,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { IconoFlecha, IconoMaletin, IconoMas } from "@/components/iconos";
-import { Aviso, EstadoVacio, Esqueleto, Insignia, Tarjeta, Titulo } from "@/components/ui";
+import {
+  Aviso,
+  BarraFiltros,
+  EstadoVacio,
+  Esqueleto,
+  Insignia,
+  Seleccion,
+  Tarjeta,
+  Titulo,
+} from "@/components/ui";
 import { AccionesVacante } from "@/features/vacancies/components/AccionesVacante";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_VACANTE, type Vacante } from "@/lib/esquemas";
@@ -47,31 +56,28 @@ export function VacantesReclutador() {
         </Titulo>
         <Link
           href="/reclutador/vacantes/nueva"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-marca-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-marca-700 hover:shadow-md"
+          className="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-marca-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-marca-800 hover:shadow-md sm:mb-0 sm:min-h-10 sm:w-auto"
         >
           <IconoMas className="h-4 w-4" />
           Nueva vacante
         </Link>
       </div>
-      <div className="mb-5 flex items-center gap-2">
-        <label htmlFor="filtro-estado" className="text-sm font-medium text-slate-700">
-          Estado
-        </label>
-        <select
+      <BarraFiltros>
+        <Seleccion
           id="filtro-estado"
+          etiqueta="Estado"
           value={filtro}
           onChange={(e) => {
             setVacantes(null);
             setFiltro(e.target.value as Filtro);
           }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
         >
           <option value="todas">Todas</option>
           <option value="borrador">Borrador</option>
           <option value="publicada">Publicada</option>
           <option value="cerrada">Cerrada</option>
-        </select>
-      </div>
+        </Seleccion>
+      </BarraFiltros>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && vacantes === null && <Esqueleto filas={3} />}
       {vacantes?.length === 0 && (
@@ -85,12 +91,9 @@ export function VacantesReclutador() {
               retraso={Math.min(i, 8) * 40}
               className="flex flex-wrap items-start justify-between gap-4"
             >
-              <div className="flex flex-col items-start gap-1.5">
+              <div className="flex min-w-0 flex-col items-start gap-1.5">
                 <h2 className="text-base font-semibold text-tinta">
-                  <Link
-                    href={`/reclutador/vacantes/${vacante.id}`}
-                    className="hover:text-marca-700"
-                  >
+                  <Link href={`/reclutador/vacantes/${vacante.id}`} className="hover:text-enlace">
                     {vacante.cargo}
                   </Link>
                 </h2>
@@ -99,7 +102,7 @@ export function VacantesReclutador() {
                 </Insignia>
                 <Link
                   href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
-                  className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-marca-700"
+                  className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-enlace"
                 >
                   Ver postulaciones
                   <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />

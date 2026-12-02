@@ -5,7 +5,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { IconoBuscar, IconoEscudo } from "@/components/iconos";
-import { Aviso, Boton, Esqueleto, EstadoVacio, Titulo } from "@/components/ui";
+import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, EstadoVacio, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { RegistroAuditoria } from "@/lib/esquemas";
 
@@ -82,17 +82,13 @@ export function ConsultaAuditoria() {
       </Titulo>
       <form
         onSubmit={filtrar}
-        className="entrada mb-5 flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs"
+        className="entrada mb-5 grid grid-cols-1 items-end gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap rounded-2xl border border-slate-200 bg-superficie p-4 shadow-xs"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="operacion" className="text-sm font-medium text-slate-700">
             Operación
           </label>
-          <select
-            id="operacion"
-            name="operacion"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          >
+          <select id="operacion" name="operacion" className={ESTILO_FILTRO}>
             <option value="">Todas</option>
             {Object.entries(ETIQUETAS_OPERACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
@@ -101,7 +97,7 @@ export function ConsultaAuditoria() {
             ))}
           </select>
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="elemento" className="text-sm font-medium text-slate-700">
             Elemento
           </label>
@@ -110,32 +106,22 @@ export function ConsultaAuditoria() {
             name="elemento"
             placeholder="candidato:12"
             maxLength={100}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
+            className={ESTILO_FILTRO}
           />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="desde" className="text-sm font-medium text-slate-700">
             Desde
           </label>
-          <input
-            id="desde"
-            name="desde"
-            type="date"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          />
+          <input id="desde" name="desde" type="date" className={ESTILO_FILTRO} />
         </div>
-        <div className="flex flex-col gap-1.5">
+        <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="hasta" className="text-sm font-medium text-slate-700">
             Hasta
           </label>
-          <input
-            id="hasta"
-            name="hasta"
-            type="date"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          />
+          <input id="hasta" name="hasta" type="date" className={ESTILO_FILTRO} />
         </div>
-        <Boton type="submit">
+        <Boton type="submit" className="col-span-full">
           <IconoBuscar className="h-4 w-4" />
           Filtrar
         </Boton>
@@ -148,34 +134,51 @@ export function ConsultaAuditoria() {
       )}
       {resultado && resultado.registros.length > 0 && (
         <>
-          <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
-            <table className="w-full text-left text-sm">
+          <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
+            <table role="table" className="tabla-tarjetas w-full text-left text-sm">
               <caption className="sr-only">Registros de auditoría</caption>
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
-                <tr>
-                  <th scope="col" className="px-4 py-3 font-medium">
+              <thead
+                role="rowgroup"
+                className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
+              >
+                <tr role="row">
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                     Fecha
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                     Usuario
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                     Operación
                   </th>
-                  <th scope="col" className="px-4 py-3 font-medium">
+                  <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                     Elemento
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody role="rowgroup" className="divide-y divide-slate-100">
                 {resultado.registros.map((r) => (
-                  <tr key={r.id} className="transition-colors hover:bg-slate-50">
-                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                  <tr role="row" key={r.id} className="transition-colors hover:bg-slate-50">
+                    <td
+                      role="cell"
+                      data-titulo="Fecha"
+                      className="md:px-4 md:py-3 whitespace-nowrap text-slate-600"
+                    >
                       {formatoFecha.format(new Date(r.fecha))}
                     </td>
-                    <td className="px-4 py-3">{r.usuario_id ?? "Sistema o cuenta eliminada"}</td>
-                    <td className="px-4 py-3">{ETIQUETAS_OPERACION[r.operacion] ?? r.operacion}</td>
-                    <td className="px-4 py-3 font-mono text-xs">{r.elemento_afectado}</td>
+                    <td role="cell" data-titulo="Usuario" className="md:px-4 md:py-3">
+                      {r.usuario_id ?? "Sistema o cuenta eliminada"}
+                    </td>
+                    <td role="cell" data-titulo="Operación" className="md:px-4 md:py-3">
+                      {ETIQUETAS_OPERACION[r.operacion] ?? r.operacion}
+                    </td>
+                    <td
+                      role="cell"
+                      data-titulo="Elemento"
+                      className="md:px-4 md:py-3 font-mono text-xs"
+                    >
+                      {r.elemento_afectado}
+                    </td>
                   </tr>
                 ))}
               </tbody>

@@ -1,11 +1,24 @@
 /** Pruebas del portal del candidato: vacantes y postulación (T21). */
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BotonPostulacion } from "@/features/job-applications/components/BotonPostulacion";
-import { BuscadorVacantes } from "@/features/vacancies/components/BuscadorVacantes";
+import { BuscadorVacantes, PrimeraVacante } from "@/features/vacancies/components/BuscadorVacantes";
+import { CarruselVacantes } from "@/features/vacancies/components/CarruselVacantes";
+import { DetalleVacante } from "@/features/vacancies/components/DetalleVacante";
 import type { Vacante } from "@/lib/esquemas";
+
+const navegacion = vi.hoisted(() => ({
+  push: vi.fn(),
+  segmento: null as string | null,
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: navegacion.push }),
+  useSelectedLayoutSegment: () => navegacion.segmento,
+  useParams: () => ({ id: navegacion.segmento ?? "" }),
+}));
 
 const VACANTE: Vacante = {
   id: 7,
@@ -13,6 +26,10 @@ const VACANTE: Vacante = {
   descripcion: "Análisis de información comercial.",
   formacion_requerida: null,
   experiencia_requerida: "2 años",
+  salario: "$3.500.000 mensuales",
+  tipo_contrato: "termino_indefinido",
+  jornada: "tiempo_completo",
+  modalidad: "hibrido",
   estado: "publicada",
   fecha_creacion: "2026-12-01T12:00:00Z",
   requisitos: [{ habilidad: "sql", nivel: null }],
@@ -36,6 +53,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.clearAllMocks();
+  navegacion.segmento = null;
 });
 
 describe("buscador de vacantes", () => {
@@ -58,6 +77,93 @@ describe("buscador de vacantes", () => {
 
     expect(await screen.findByText(/No hay vacantes publicadas que coincidan/)).toBeInTheDocument();
     expect(fetchSimulado.mock.calls[1][0]).toBe("/api/backend/vacantes?q=kotlin");
+  });
+});
+
+describe("información de la vacante", () => {
+  function esperarFichaCompleta() {
+    const ficha = within(screen.getByRole("article"));
+    expect(ficha.getByRole("heading", { name: "Analista de datos" })).toBeInTheDocument();
+    for (const titulo of ["Resumen", "Descripción", "Habilidades necesarias"]) {
+      expect(ficha.getByRole("heading", { name: titulo })).toBeInTheDocument();
+    }
+    expect(ficha.getByText("$3.500.000 mensuales")).toBeInTheDocument();
+    expect(ficha.getByText("Término indefinido")).toBeInTheDocument();
+    expect(ficha.getByText("Tiempo completo")).toBeInTheDocument();
+    expect(ficha.getByText("Híbrido")).toBeInTheDocument();
+    expect(ficha.getByText("sql")).toBeInTheDocument();
+    expect(ficha.getByRole("button", { name: "Postularme" })).toBeInTheDocument();
+  }
+
+  it("sin elegir muestra la primera de la lista", async () => {
+    fetchSimulado.mockReturnValue(respuestaJson([VACANTE]));
+    render(
+      <BuscadorVacantes>
+        <PrimeraVacante />
+      </BuscadorVacantes>,
+    );
+
+    await screen.findByRole("article");
+    esperarFichaCompleta();
+  });
+
+  it("muestra la vacante elegida y la marca en la lista", async () => {
+    navegacion.segmento = "7";
+    fetchSimulado.mockImplementation((url: string) =>
+      respuestaJson(url.endsWith("/vacantes/7") ? VACANTE : [{ ...VACANTE, id: 9 }, VACANTE]),
+    );
+    render(
+      <BuscadorVacantes>
+        <DetalleVacante />
+      </BuscadorVacantes>,
+    );
+
+    await screen.findByRole("article");
+    esperarFichaCompleta();
+    const enlaces = await screen.findAllByRole("link", { name: "Analista de datos" });
+    expect(enlaces.map((e) => e.getAttribute("aria-current"))).toEqual([null, "page"]);
+    expect(screen.getByRole("link", { name: "Volver a las vacantes" })).toHaveAttribute(
+      "href",
+      "/vacantes",
+    );
+  });
+
+  it("una vacante antigua sin resumen lo indica", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([
+        { ...VACANTE, salario: null, tipo_contrato: null, jornada: null, modalidad: null },
+      ]),
+    );
+    render(
+      <BuscadorVacantes>
+        <PrimeraVacante />
+      </BuscadorVacantes>,
+    );
+
+    await screen.findByRole("article");
+    expect(screen.getAllByText("No especificado")).toHaveLength(4);
+  });
+});
+
+describe("carrusel de la página de inicio", () => {
+  it("muestra máximo cinco vacantes y todas llevan al registro", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson(Array.from({ length: 6 }, (_, i) => ({ ...VACANTE, id: i + 1 }))),
+    );
+    render(<CarruselVacantes />);
+
+    const enlaces = await screen.findAllByRole("link", { name: "Analista de datos" });
+    expect(enlaces).toHaveLength(5);
+    for (const enlace of enlaces) expect(enlace).toHaveAttribute("href", "/registro");
+    expect(fetchSimulado.mock.calls[0][0]).toBe("/api/backend/vacantes/destacadas");
+    expect(screen.getByRole("button", { name: "Vacantes siguientes" })).toBeInTheDocument();
+  });
+
+  it("no aparece si la API falla", async () => {
+    fetchSimulado.mockReturnValue(respuestaJson({ error: { codigo: "X", mensaje: "X" } }, 503));
+    const { container } = render(<CarruselVacantes />);
+
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 });
 

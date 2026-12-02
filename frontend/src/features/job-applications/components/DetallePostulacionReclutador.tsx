@@ -8,12 +8,10 @@
  * está en proceso, la página lo consulta cada pocos segundos.
  */
 
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
-import { IconoFlechaIzquierda } from "@/components/iconos";
-import { Aviso, Boton, Esqueleto, Spinner } from "@/components/ui";
+import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, Spinner, Volver } from "@/components/ui";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { PanelAnalisis } from "@/features/analysis/components/PanelAnalisis";
 import { api, mensajeDeError } from "@/lib/api";
@@ -31,7 +29,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string | null }) {
     <div className="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
       <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{titulo}</dt>
       <dd
-        className={`mt-1 whitespace-pre-line ${valor ? "text-slate-800" : "text-slate-400 italic"}`}
+        className={`mt-1 whitespace-pre-line [overflow-wrap:anywhere] ${valor ? "text-slate-800" : "text-slate-500 italic"}`}
       >
         {valor || "No registrado"}
       </dd>
@@ -97,13 +95,9 @@ export function DetallePostulacionReclutador() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Link
-        href={`/reclutador/vacantes/${detalle.vacante_id}/postulaciones`}
-        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
-      >
-        <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+      <Volver href={`/reclutador/vacantes/${detalle.vacante_id}/postulaciones`}>
         Volver a las postulaciones
-      </Link>
+      </Volver>
       <div className="flex flex-wrap items-center gap-4">
         <span
           aria-hidden="true"
@@ -111,7 +105,7 @@ export function DetallePostulacionReclutador() {
         >
           {detalle.nombre_candidato.trim().charAt(0).toUpperCase() || "?"}
         </span>
-        <div className="flex-1">
+        <div className="min-w-0 flex-1 break-words">
           <h1 className="text-2xl font-semibold tracking-tight text-tinta">
             {detalle.nombre_candidato}
           </h1>
@@ -129,9 +123,9 @@ export function DetallePostulacionReclutador() {
 
       <form
         onSubmit={cambiarEstado}
-        className="entrada flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+        className="entrada flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-superficie p-5 shadow-xs"
       >
-        <div className="flex flex-col gap-1.5">
+        <div className="flex w-full flex-col gap-1.5 sm:w-auto">
           <label htmlFor="estado" className="text-sm font-medium text-slate-700">
             Estado de la postulación
           </label>
@@ -140,7 +134,7 @@ export function DetallePostulacionReclutador() {
             name="estado"
             defaultValue={detalle.estado}
             key={detalle.estado}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
+            className={ESTILO_FILTRO}
           >
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
@@ -149,7 +143,7 @@ export function DetallePostulacionReclutador() {
             ))}
           </select>
         </div>
-        <Boton type="submit" disabled={guardando}>
+        <Boton type="submit" disabled={guardando} className="w-full sm:w-auto">
           {guardando && <Spinner />}
           {guardando ? "Guardando…" : "Guardar estado"}
         </Boton>
@@ -171,7 +165,7 @@ export function DetallePostulacionReclutador() {
         />
         <section
           aria-labelledby="titulo-perfil"
-          className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
+          className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
         >
           <h2 id="titulo-perfil" className="text-lg font-semibold text-tinta">
             Perfil del candidato

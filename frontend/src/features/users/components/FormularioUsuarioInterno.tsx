@@ -7,7 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
+import { Aviso, Boton, Campo, ESTILO_FILTRO, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaUsuarioInterno, type UsuarioAdministrado } from "@/lib/esquemas";
 
@@ -91,7 +91,7 @@ export function FormularioUsuarioInterno({
             id={`${prefijo}rol`}
             name="rol"
             defaultValue={usuario?.rol ?? "reclutador"}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
+            className={`${ESTILO_FILTRO} sm:min-h-11 sm:w-full`}
           >
             <option value="reclutador">Reclutador</option>
             <option value="administrador">Administrador</option>

@@ -6,21 +6,22 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
-import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
+import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { AccesoRapido } from "@/features/auth/components/AccesoRapido";
 import { ACCESO_DEMO_ACTIVO } from "@/features/auth/cuentasDemo";
 import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 
 export function FormularioLogin() {
   const router = useRouter();
   const parametros = useSearchParams();
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<{ codigo: string; mensaje: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useEstadoDeEnvio(false);
   // Correo de la cuenta de demostración que está ingresando, si la hay.
-  const [ingresandoDemo, setIngresandoDemo] = useState<string | null>(null);
+  const [ingresandoDemo, setIngresandoDemo] = useEstadoDeEnvio<string | null>(null);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -63,6 +64,9 @@ export function FormularioLogin() {
 
   return (
     <>
+      <Volver href="/" className="mb-3">
+        Volver al inicio
+      </Volver>
       <Titulo>Iniciar sesión</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && (
@@ -99,12 +103,12 @@ export function FormularioLogin() {
         </Boton>
       </form>
       <div className="mt-4 flex flex-col gap-2 text-sm">
-        <Link href="/recuperar" className="text-marca-700 underline">
+        <Link href="/recuperar" className="text-enlace underline">
           ¿Olvidó su contraseña?
         </Link>
         <p>
           ¿Busca empleo?{" "}
-          <Link href="/registro" className="text-marca-700 underline">
+          <Link href="/registro" className="text-enlace underline">
             Cree su cuenta de candidato
           </Link>
         </p>

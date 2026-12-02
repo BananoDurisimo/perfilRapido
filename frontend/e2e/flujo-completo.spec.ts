@@ -97,6 +97,8 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
 
   await candidata.goto("/vacantes");
   await candidata.getByRole("link", { name: cargo }).click();
+  // La lista ya muestra la primera vacante a la derecha: se espera a la elegida.
+  await expect(candidata).toHaveURL(/\/vacantes\/\d+$/);
   await candidata.getByRole("button", { name: "Postularme" }).click();
   await expect(candidata.getByText("Te postulaste a esta vacante.")).toBeVisible();
 
@@ -122,7 +124,10 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
     .getByRole("link", { name: "Ver postulaciones" })
     .click();
   await reclutador.getByRole("link", { name: "Ver revisión de Ana Prueba" }).click();
-  await expect(reclutador.getByText("Coincidencia alta")).toBeVisible({ timeout: 30_000 });
+  // Next.js conserva oculta la lista anterior, que también muestra el nivel.
+  await expect(reclutador.getByText("Coincidencia alta").filter({ visible: true })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(reclutador.getByText(/Cumple 2 de 2 habilidades requeridas/)).toBeVisible();
   await reclutador.getByLabel("Estado de la postulación").selectOption("en_revision");
   await reclutador.getByRole("button", { name: "Guardar estado" }).click();
@@ -154,4 +159,19 @@ test("las cookies de sesión no son accesibles desde JavaScript", async ({ page,
     expect(cookie.sameSite).toBe("Strict");
   }
   expect(await page.evaluate(() => document.cookie)).not.toContain("pr_acceso");
+});
+
+test("al volver atrás después de ingresar, el botón no queda en «Ingresando…»", async ({
+  page,
+}) => {
+  await iniciarSesion(page, ADMIN_CORREO, ADMIN_CONTRASENA);
+  await expect(page).toHaveURL(/\/admin\/usuarios$/);
+
+  // Next.js conserva la pantalla de acceso; al volver, el formulario debe estar listo.
+  await page.goBack();
+  await page.waitForLoadState();
+  if (new URL(page.url()).pathname === "/login") {
+    await expect(page.getByRole("button", { name: "Ingresar", exact: true })).toBeEnabled();
+  }
+  await expect(page.getByText("Ingresando…")).toHaveCount(0);
 });

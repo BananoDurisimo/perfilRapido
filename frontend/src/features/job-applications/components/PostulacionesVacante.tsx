@@ -10,8 +10,17 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import { IconoFlecha, IconoFlechaIzquierda, IconoUsuarios } from "@/components/iconos";
-import { Aviso, Esqueleto, EstadoVacio, Insignia, Titulo } from "@/components/ui";
+import { IconoFlecha, IconoUsuarios } from "@/components/iconos";
+import {
+  Aviso,
+  BarraFiltros,
+  Esqueleto,
+  EstadoVacio,
+  Insignia,
+  Seleccion,
+  Titulo,
+  Volver,
+} from "@/components/ui";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { NivelCoincidencia } from "@/features/analysis/components/PanelAnalisis";
 import { api, mensajeDeError } from "@/lib/api";
@@ -64,53 +73,39 @@ export function PostulacionesVacante() {
 
   return (
     <>
-      <Link
-        href={`/reclutador/vacantes/${vacanteId}`}
-        className="group mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
-      >
-        <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+      <Volver href={`/reclutador/vacantes/${vacanteId}`} className="mb-3">
         Volver a la vacante
-      </Link>
+      </Volver>
       <Titulo>Postulaciones{vacante ? `: ${vacante.cargo}` : ""}</Titulo>
-      <div className="mb-5 flex flex-wrap gap-4">
-        <div className="flex items-center gap-2">
-          <label htmlFor="filtro-estado" className="text-sm font-medium text-slate-700">
-            Estado
-          </label>
-          <select
-            id="filtro-estado"
-            value={estado}
-            onChange={(e) => {
-              setPostulaciones(null);
-              setEstado(e.target.value as EstadoPostulacion | "");
-            }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          >
-            <option value="">Todos</option>
-            {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
-              <option key={valor} value={valor}>
-                {texto}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-center gap-2">
-          <label htmlFor="filtro-nivel" className="text-sm font-medium text-slate-700">
-            Nivel de coincidencia
-          </label>
-          <select
-            id="filtro-nivel"
-            value={nivel}
-            onChange={(e) => setNivel(e.target.value as typeof nivel)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
-          >
-            <option value="">Todos</option>
-            <option value="alto">Alta</option>
-            <option value="medio">Media</option>
-            <option value="bajo">Baja</option>
-          </select>
-        </div>
-      </div>
+      <BarraFiltros>
+        <Seleccion
+          id="filtro-estado"
+          etiqueta="Estado"
+          value={estado}
+          onChange={(e) => {
+            setPostulaciones(null);
+            setEstado(e.target.value as EstadoPostulacion | "");
+          }}
+        >
+          <option value="">Todos</option>
+          {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
+            <option key={valor} value={valor}>
+              {texto}
+            </option>
+          ))}
+        </Seleccion>
+        <Seleccion
+          id="filtro-nivel"
+          etiqueta="Nivel de coincidencia"
+          value={nivel}
+          onChange={(e) => setNivel(e.target.value as typeof nivel)}
+        >
+          <option value="">Todos</option>
+          <option value="alto">Alta</option>
+          <option value="medio">Media</option>
+          <option value="bajo">Baja</option>
+        </Seleccion>
+      </BarraFiltros>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && postulaciones === null && <Esqueleto filas={3} />}
@@ -118,49 +113,52 @@ export function PostulacionesVacante() {
         <EstadoVacio icono={<IconoUsuarios />}>No hay postulaciones con estos filtros.</EstadoVacio>
       )}
       {visibles.length > 0 && (
-        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
-          <table className="w-full text-left text-sm">
+        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
+          <table role="table" className="tabla-tarjetas w-full text-left text-sm">
             <caption className="sr-only">Postulaciones de la vacante</caption>
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-medium">
+            <thead
+              role="rowgroup"
+              className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
+            >
+              <tr role="row">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   Candidato
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   Fecha
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   Estado
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   Análisis
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   Perfil
                 </th>
-                <th scope="col" className="px-4 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
                   <span className="sr-only">Acciones</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="divide-y divide-slate-100">
               {visibles.map((p) => (
-                <tr key={p.id} className="transition-colors hover:bg-slate-50">
-                  <td className="px-4 py-3">
+                <tr role="row" key={p.id} className="transition-colors hover:bg-slate-50">
+                  <td role="cell" data-titulo="Candidato" className="md:px-4 md:py-3">
                     <Link
                       href={`/reclutador/postulaciones/${p.id}`}
-                      className="font-medium text-tinta hover:text-marca-700"
+                      className="font-medium text-tinta hover:text-enlace"
                     >
                       {p.nombre_candidato}
                     </Link>
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
+                  <td role="cell" data-titulo="Fecha" className="md:px-4 md:py-3 text-slate-600">
                     {formatoFecha.format(new Date(p.fecha))}
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-titulo="Estado" className="md:px-4 md:py-3">
                     <InsigniaPostulacion estado={p.estado} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-titulo="Análisis" className="md:px-4 md:py-3">
                     {p.nivel_coincidencia ? (
                       <NivelCoincidencia nivel={p.nivel_coincidencia} />
                     ) : (
@@ -169,18 +167,18 @@ export function PostulacionesVacante() {
                       </span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td role="cell" data-titulo="Perfil" className="md:px-4 md:py-3">
                     {p.requiere_revision ? (
                       <Insignia tono="ambar">Revisar perfil</Insignia>
                     ) : (
-                      <span className="text-slate-400">—</span>
+                      <span className="text-slate-500">—</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-right">
+                  <td role="cell" className="md:px-4 md:py-3 text-right">
                     <Link
                       href={`/reclutador/postulaciones/${p.id}`}
                       aria-label={`Ver revisión de ${p.nombre_candidato}`}
-                      className="group inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-marca-300 hover:bg-marca-50 hover:text-marca-700"
+                      className="group inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-superficie px-3 py-1.5 text-xs max-md:w-full md:min-h-9 font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-marca-300 hover:bg-marca-50 hover:text-enlace"
                     >
                       Ver revisión
                       <IconoFlecha className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

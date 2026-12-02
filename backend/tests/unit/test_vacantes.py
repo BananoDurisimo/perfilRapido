@@ -8,7 +8,10 @@ from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.vacancies.entities import (
     DatosVacante,
     EstadoVacante,
+    Jornada,
+    Modalidad,
     Requisito,
+    TipoContrato,
     Vacante,
     normalizar_requisitos,
 )
@@ -34,6 +37,10 @@ class RepositorioVacantesEnMemoria:
             EstadoVacante.BORRADOR,
             AHORA,
             list(datos.requisitos),
+            datos.salario,
+            datos.tipo_contrato,
+            datos.jornada,
+            datos.modalidad,
         )
         self.vacantes[vacante.id] = vacante
         return replace(vacante)
@@ -59,12 +66,12 @@ class RepositorioVacantesEnMemoria:
             if v.reclutador_id == reclutador_id and (estado is None or v.estado == estado)
         ]
 
-    def buscar_publicadas(self, palabra_clave=None):
+    def buscar_publicadas(self, palabra_clave=None, limite=None):
         publicadas = [v for v in self.vacantes.values() if v.estado == EstadoVacante.PUBLICADA]
         if palabra_clave:
             palabra = palabra_clave.lower()
             publicadas = [v for v in publicadas if palabra in v.cargo.lower()]
-        return publicadas
+        return publicadas[:limite]
 
     def confirmar(self):
         pass
@@ -95,6 +102,39 @@ def test_una_vacante_nueva_queda_en_borrador_y_limpia_sus_datos(servicio):
     assert vacante.estado == EstadoVacante.BORRADOR
     assert vacante.cargo == "Analista de datos"
     assert vacante.requisitos == [Requisito("python", None), Requisito("sql", None)]
+
+
+def test_guarda_el_resumen_de_la_oferta(servicio):
+    vacante = servicio.crear(
+        RECLUTADOR,
+        _datos(
+            salario="  $3.000.000  ",
+            tipo_contrato=TipoContrato.TERMINO_FIJO,
+            jornada=Jornada.TIEMPO_COMPLETO,
+            modalidad=Modalidad.HIBRIDO,
+        ),
+    )
+
+    assert vacante.salario == "$3.000.000"
+    assert vacante.tipo_contrato == TipoContrato.TERMINO_FIJO
+    assert vacante.jornada == Jornada.TIEMPO_COMPLETO
+    assert vacante.modalidad == Modalidad.HIBRIDO
+
+
+def test_un_salario_en_blanco_queda_sin_valor(servicio):
+    assert servicio.crear(RECLUTADOR, _datos(salario="   ")).salario is None
+
+
+def test_destacadas_son_maximo_cinco_y_solo_publicadas(servicio):
+    servicio.crear(RECLUTADOR, _datos())  # Borrador: no aparece.
+    publicadas = [servicio.crear(RECLUTADOR, _datos()) for _ in range(6)]
+    for v in publicadas:
+        servicio.publicar(RECLUTADOR, v.id)
+
+    destacadas = servicio.listar_destacadas()
+
+    assert len(destacadas) == 5
+    assert {v.id for v in destacadas} <= {v.id for v in publicadas}
 
 
 def test_normalizar_requisitos_quita_vacios_y_repetidos():

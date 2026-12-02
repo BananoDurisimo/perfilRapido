@@ -9,9 +9,16 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { IconoMas } from "@/components/iconos";
-import { AreaTexto, Aviso, Boton, Campo, Spinner } from "@/components/ui";
+import { AreaTexto, Aviso, Boton, Campo, Seleccion, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
-import { erroresPorCampo, esquemaVacante, type Vacante } from "@/lib/esquemas";
+import {
+  erroresPorCampo,
+  esquemaVacante,
+  ETIQUETAS_JORNADA,
+  ETIQUETAS_MODALIDAD,
+  ETIQUETAS_TIPO_CONTRATO,
+  type Vacante,
+} from "@/lib/esquemas";
 
 type Requisito = { clave: number; habilidad: string; nivel: string };
 
@@ -47,6 +54,10 @@ export function FormularioVacante({
       descripcion: String(datos.get("descripcion") ?? ""),
       formacion_requerida: texto("formacion_requerida"),
       experiencia_requerida: texto("experiencia_requerida"),
+      salario: texto("salario"),
+      tipo_contrato: texto("tipo_contrato"),
+      jornada: texto("jornada"),
+      modalidad: texto("modalidad"),
       requisitos: requisitos
         .map((r) => ({
           habilidad: String(datos.get(`habilidad-${r.clave}`) ?? "").trim(),
@@ -78,10 +89,65 @@ export function FormularioVacante({
     <form
       onSubmit={guardar}
       noValidate
-      className="entrada flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
+      className="entrada flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Campo etiqueta="Cargo" nombre="cargo" defaultValue={vacante?.cargo} error={errores.cargo} />
+      <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+        <legend className="px-1 text-sm font-medium text-slate-700">Resumen de la oferta</legend>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo
+            etiqueta="Salario"
+            nombre="salario"
+            maxLength={100}
+            placeholder="$3.000.000 mensuales"
+            defaultValue={vacante?.salario ?? ""}
+            error={errores.salario}
+          />
+          <Seleccion
+            id="tipo_contrato"
+            name="tipo_contrato"
+            etiqueta="Tipo de contrato"
+            completo
+            defaultValue={vacante?.tipo_contrato ?? ""}
+          >
+            <option value="">Sin especificar</option>
+            {Object.entries(ETIQUETAS_TIPO_CONTRATO).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
+              </option>
+            ))}
+          </Seleccion>
+          <Seleccion
+            id="jornada"
+            name="jornada"
+            etiqueta="Tiempo"
+            completo
+            defaultValue={vacante?.jornada ?? ""}
+          >
+            <option value="">Sin especificar</option>
+            {Object.entries(ETIQUETAS_JORNADA).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
+              </option>
+            ))}
+          </Seleccion>
+          <Seleccion
+            id="modalidad"
+            name="modalidad"
+            etiqueta="Modalidad"
+            completo
+            defaultValue={vacante?.modalidad ?? ""}
+          >
+            <option value="">Sin especificar</option>
+            {Object.entries(ETIQUETAS_MODALIDAD).map(([valor, texto]) => (
+              <option key={valor} value={valor}>
+                {texto}
+              </option>
+            ))}
+          </Seleccion>
+        </div>
+      </fieldset>
       <AreaTexto
         etiqueta="Descripción"
         nombre="descripcion"
@@ -107,7 +173,7 @@ export function FormularioVacante({
         )}
         {requisitos.map((requisito, indice) => (
           <div key={requisito.clave} className="flex animate-aparecer flex-wrap items-end gap-2">
-            <div className="flex flex-1 flex-col gap-1">
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto sm:flex-1">
               <label
                 htmlFor={`habilidad-${requisito.clave}`}
                 className="text-xs font-medium text-slate-600"
@@ -119,10 +185,10 @@ export function FormularioVacante({
                 name={`habilidad-${requisito.clave}`}
                 defaultValue={requisito.habilidad}
                 maxLength={100}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
+                className="min-h-11 rounded-xl border border-slate-300 bg-superficie px-3 py-1.5 shadow-xs sm:min-h-10 transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
               />
             </div>
-            <div className="flex w-36 flex-col gap-1">
+            <div className="flex w-full flex-col gap-1 sm:w-36">
               <label
                 htmlFor={`nivel-${requisito.clave}`}
                 className="text-xs font-medium text-slate-600"
@@ -134,7 +200,7 @@ export function FormularioVacante({
                 name={`nivel-${requisito.clave}`}
                 defaultValue={requisito.nivel}
                 maxLength={30}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
+                className="min-h-11 rounded-xl border border-slate-300 bg-superficie px-3 py-1.5 shadow-xs sm:min-h-10 transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
               />
             </div>
             <Boton

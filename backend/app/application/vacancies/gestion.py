@@ -3,11 +3,13 @@
 - El reclutador gestiona sus propias vacantes: crear (borrador), modificar, publicar,
   cerrar y eliminar (solo borradores).
 - El candidato lista y busca las publicadas y ve su detalle.
+- La página de inicio muestra, sin sesión, las publicadas más recientes.
 """
 
 import logging
 
 from app.domain.vacancies.entities import (
+    MAXIMO_DESTACADAS,
     DatosVacante,
     EstadoVacante,
     Vacante,
@@ -29,6 +31,10 @@ def _limpiar(datos: DatosVacante) -> DatosVacante:
         formacion_requerida=texto(datos.formacion_requerida),
         experiencia_requerida=texto(datos.experiencia_requerida),
         requisitos=normalizar_requisitos(datos.requisitos),
+        salario=texto(datos.salario),
+        tipo_contrato=datos.tipo_contrato,
+        jornada=datos.jornada,
+        modalidad=datos.modalidad,
     )
 
 
@@ -95,6 +101,10 @@ class ServicioVacantes:
         if vacante is None or not vacante.visible_para_candidatos():
             raise VacanteNoEncontrada()
         return vacante
+
+    # --- Página de inicio (sin sesión) ---
+    def listar_destacadas(self) -> list[Vacante]:
+        return self._repo.buscar_publicadas(limite=MAXIMO_DESTACADAS)
 
     def _cambiar_estado(self, vacante: Vacante, estado: EstadoVacante) -> Vacante:
         self._repo.cambiar_estado(vacante.id, estado)

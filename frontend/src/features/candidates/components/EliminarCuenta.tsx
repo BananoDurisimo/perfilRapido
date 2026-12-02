@@ -10,11 +10,12 @@ import { useState, type FormEvent } from "react";
 
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, cerrarSesion, mensajeDeError } from "@/lib/api";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 
 export function EliminarCuenta() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useEstadoDeEnvio(false);
 
   async function eliminar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -42,7 +43,7 @@ export function EliminarCuenta() {
   return (
     <section
       aria-labelledby="titulo-eliminar"
-      className="entrada rounded-xl border border-red-200 bg-white p-6 shadow-xs"
+      className="entrada rounded-xl border border-red-200 bg-superficie p-4 sm:p-6 shadow-xs"
     >
       <h2 id="titulo-eliminar" className="text-lg font-semibold text-red-800">
         Eliminar mi cuenta

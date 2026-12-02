@@ -36,43 +36,46 @@ export function MisPostulaciones() {
       {postulaciones?.length === 0 && (
         <EstadoVacio icono={<IconoLista />}>
           Aún no se ha postulado.{" "}
-          <Link href="/vacantes" className="font-medium text-marca-700 hover:underline">
+          <Link href="/vacantes" className="font-medium text-enlace hover:underline">
             Ver vacantes publicadas
           </Link>
         </EstadoVacio>
       )}
       {postulaciones && postulaciones.length > 0 && (
-        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
-          <table className="w-full text-left text-sm">
+        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
+          <table role="table" className="tabla-tarjetas w-full text-left text-sm">
             <caption className="sr-only">Mis postulaciones</caption>
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
-              <tr>
-                <th scope="col" className="px-5 py-3 font-medium">
+            <thead
+              role="rowgroup"
+              className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
+            >
+              <tr role="row">
+                <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
                   Vacante
                 </th>
-                <th scope="col" className="px-5 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
                   Fecha
                 </th>
-                <th scope="col" className="px-5 py-3 font-medium">
+                <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
                   Estado
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody role="rowgroup" className="divide-y divide-slate-100">
               {postulaciones.map((p) => (
-                <tr key={p.id} className="transition-colors hover:bg-slate-50">
-                  <td className="px-5 py-3.5">
+                <tr role="row" key={p.id} className="transition-colors hover:bg-slate-50">
+                  <td role="cell" data-titulo="Vacante" className="md:px-5 md:py-3.5">
                     <Link
                       href={`/vacantes/${p.vacante_id}`}
-                      className="font-medium text-tinta hover:text-marca-700"
+                      className="font-medium text-tinta hover:text-enlace"
                     >
                       {p.cargo}
                     </Link>
                   </td>
-                  <td className="px-5 py-3.5 text-slate-600">
+                  <td role="cell" data-titulo="Fecha" className="md:px-5 md:py-3.5 text-slate-600">
                     {formatoFecha.format(new Date(p.fecha))}
                   </td>
-                  <td className="px-5 py-3.5">
+                  <td role="cell" data-titulo="Estado" className="md:px-5 md:py-3.5">
                     <InsigniaPostulacion estado={p.estado} />
                   </td>
                 </tr>

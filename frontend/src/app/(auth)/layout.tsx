@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { BotonTema } from "@/components/BotonTema";
 import { IconoCheck, Marca } from "@/components/iconos";
 
 const VENTAJAS = [
@@ -17,7 +18,7 @@ const VENTAJAS = [
 export default function LayoutAcceso({ children }: { children: React.ReactNode }) {
   return (
     <div className="grid flex-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="cuadricula relative hidden overflow-hidden bg-gradient-to-br from-marca-950 via-marca-900 to-marca-700 text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
+      <aside className="cuadricula panel-marca relative hidden overflow-hidden bg-gradient-to-br from-marca-950 via-marca-900 to-marca-700 text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
         <div
           aria-hidden="true"
           className="absolute -top-24 -right-24 h-80 w-80 rounded-full bg-marca-400/25 blur-3xl"
@@ -54,7 +55,10 @@ export default function LayoutAcceso({ children }: { children: React.ReactNode }
         </p>
       </aside>
 
-      <main className="relative flex flex-col items-center justify-center px-4 py-10 sm:px-8">
+      <main className="relative isolate flex min-w-0 flex-col items-center justify-center px-4 pt-20 pb-10 sm:px-8">
+        <div className="absolute top-4 right-4">
+          <BotonTema />
+        </div>
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-0 -z-10 h-80 bg-gradient-to-b from-marca-50 to-transparent lg:hidden"
@@ -64,7 +68,7 @@ export default function LayoutAcceso({ children }: { children: React.ReactNode }
           <span className="font-titulos text-2xl font-semibold text-tinta">PerfilRápido</span>
         </Link>
         <div
-          className="entrada w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-marca-900/[0.06] sm:p-8"
+          className="entrada w-full max-w-md rounded-3xl border border-slate-200/80 bg-superficie p-5 shadow-xl shadow-marca-900/[0.06] sm:p-8"
           style={{ "--retraso": "60ms" } as React.CSSProperties}
         >
           {children}
@@ -73,7 +77,7 @@ export default function LayoutAcceso({ children }: { children: React.ReactNode }
           Sus datos se tratan según la Ley 1581 de 2012.{" "}
           <Link
             href="/politica-de-datos"
-            className="font-medium text-marca-700 underline-offset-2 hover:underline"
+            className="font-medium text-enlace underline-offset-2 hover:underline"
           >
             Política de datos
           </Link>

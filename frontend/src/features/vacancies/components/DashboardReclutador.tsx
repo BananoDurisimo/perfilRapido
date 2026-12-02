@@ -35,12 +35,12 @@ function TarjetaResumen({
 }) {
   return (
     <section
-      className="entrada flex flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-shadow duration-200 hover:shadow-md"
+      className="entrada flex flex-col rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-shadow duration-200 hover:shadow-md"
       style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
     >
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-medium tracking-wide text-slate-500 uppercase">{titulo}</h2>
-        <span className="rounded-lg bg-marca-50 p-2 text-marca-600">{icono}</span>
+        <span className="rounded-lg bg-marca-50 p-2 text-enlace">{icono}</span>
       </div>
       {children}
     </section>
@@ -83,7 +83,7 @@ function BarraNiveles({ alto, medio, bajo }: { alto: number; medio: number; bajo
 }
 
 const ENLACE =
-  "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-marca-700";
+  "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-enlace";
 
 export function DashboardReclutador() {
   const [resumen, setResumen] = useState<Resumen | null>(null);
