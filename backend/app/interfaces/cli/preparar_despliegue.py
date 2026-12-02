@@ -6,6 +6,8 @@
    ADMIN_CONTRASENA cuando no coincide y lo reactiva si estaba desactivado. Así, cambiar
    la variable en Render y volver a desplegar recupera el acceso. Una cuenta con ese
    correo que no sea de administrador no se modifica.
+3. Si está definida DATOS_DEMO_CONTRASENA, carga una sola vez los datos de demostración
+   (ver datos_demo.py).
 
 Pensado para el comando de inicio en Render, cuyo plan gratuito no ofrece consola:
 
@@ -24,6 +26,7 @@ from app.entorno import cargar_archivo_env
 from app.infrastructure.database.repositorio_usuarios import RepositorioUsuariosSQL
 from app.infrastructure.database.session import obtener_sesion
 from app.infrastructure.security.contrasenas import HasherArgon2
+from app.interfaces.cli.datos_demo import cargar_si_esta_configurado
 
 PYPROJECT = Path(__file__).resolve().parents[3] / "pyproject.toml"
 
@@ -82,6 +85,9 @@ def main() -> None:
     cargar_archivo_env()
     aplicar_migraciones()
     print(crear_administrador_inicial())
+    mensaje_demo = cargar_si_esta_configurado()
+    if mensaje_demo:
+        print(mensaje_demo)
 
 
 if __name__ == "__main__":
