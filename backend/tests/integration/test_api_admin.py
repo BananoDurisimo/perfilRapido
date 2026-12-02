@@ -166,3 +166,42 @@ def test_preparar_despliegue_no_toca_cuentas_que_no_son_de_administrador(
         json={"correo": correo, "contrasena": "clave-rita-123"},
     )
     assert sesion.json()["rol"] == "reclutador"
+
+
+def test_datos_demo_se_cargan_una_sola_vez_y_permiten_recorrer_el_aplicativo(
+    cliente, base_migrada, monkeypatch
+):
+    from app.infrastructure.ai.simulado import ProveedorSimulado
+    from app.interfaces.cli import datos_demo
+
+    monkeypatch.setattr(datos_demo, "obtener_proveedor_ia", ProveedorSimulado)
+    # Un dominio propio por ejecución, para no chocar con cargas anteriores en la misma base.
+    dominio = f"demo-{uuid4().hex[:8]}.test"
+    monkeypatch.setattr(datos_demo, "DOMINIO", dominio)
+    monkeypatch.setattr(datos_demo, "MARCADOR", f"laura.gomez@{dominio}")
+
+    mensaje = datos_demo.cargar_datos_demo("clave-demo-123")
+    assert "11 postulaciones (11 análisis completados)" in mensaje
+    assert datos_demo.cargar_datos_demo("clave-demo-123") == (
+        "Los datos de demostración ya están cargados."
+    )
+
+    reclutadora = cliente.post(
+        "/auth/login", json={"correo": f"laura.gomez@{dominio}", "contrasena": "clave-demo-123"}
+    )
+    assert reclutadora.json()["rol"] == "reclutador"
+    token = reclutadora.json()["token_acceso"]
+    vacantes = cliente.get(
+        "/reclutador/vacantes", headers={"Authorization": f"Bearer {token}"}
+    ).json()
+    assert {v["estado"] for v in vacantes} == {"publicada", "borrador"}
+
+    candidata = cliente.post(
+        "/auth/login",
+        json={"correo": f"valentina.rios@{dominio}", "contrasena": "clave-demo-123"},
+    )
+    token = candidata.json()["token_acceso"]
+    mias = cliente.get(
+        "/candidato/postulaciones", headers={"Authorization": f"Bearer {token}"}
+    ).json()
+    assert {p["estado"] for p in mias} == {"en_revision", "no_seleccionada"}

@@ -49,6 +49,10 @@ services:
         sync: false
       - key: ADMIN_NOMBRE
         value: Administrador
+      # Opcional: si se define, el despliegue carga una vez cuentas, vacantes y
+      # postulaciones de demostración, todas con esta contraseña.
+      - key: DATOS_DEMO_CONTRASENA
+        sync: false
 
   - type: web
     name: perfilrapido-web
