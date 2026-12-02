@@ -13,13 +13,19 @@ import { FormularioVacante } from "@/features/vacancies/components/FormularioVac
 import { TONO_ESTADO } from "@/features/vacancies/components/VacantesReclutador";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_VACANTE, type Vacante } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function NuevaVacante() {
+  const t = useTexto();
   const router = useRouter();
   return (
     <>
-      <Titulo descripcion="La vacante se crea como borrador; los candidatos la ven cuando la publique.">
-        Nueva vacante
+      <Titulo
+        descripcion={t(
+          "La vacante se crea como borrador; los candidatos la ven cuando la publique.",
+        )}
+      >
+        {t("Nueva vacante")}
       </Titulo>
       <FormularioVacante
         onGuardada={(vacante) => router.replace(`/reclutador/vacantes/${vacante.id}`)}
@@ -29,6 +35,7 @@ export function NuevaVacante() {
 }
 
 export function EditorVacante() {
+  const t = useTexto();
   const router = useRouter();
   const id = Number(useParams<{ id: string }>().id);
   const [vacante, setVacante] = useState<Vacante | null>(null);
@@ -43,7 +50,7 @@ export function EditorVacante() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Volver href="/reclutador/vacantes">Volver a mis vacantes</Volver>
+      <Volver href="/reclutador/vacantes">{t("Volver a mis vacantes")}</Volver>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && !vacante && <Esqueleto filas={2} />}
       {vacante && (
@@ -51,7 +58,7 @@ export function EditorVacante() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <Titulo>{vacante.cargo}</Titulo>
             <Insignia tono={TONO_ESTADO[vacante.estado]}>
-              Estado: {ETIQUETAS_ESTADO_VACANTE[vacante.estado]}
+              {t("Estado")}: {t(ETIQUETAS_ESTADO_VACANTE[vacante.estado])}
             </Insignia>
           </div>
           <AccionesVacante
@@ -63,12 +70,14 @@ export function EditorVacante() {
             href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
             className="group inline-flex items-center gap-1 self-start text-sm font-medium text-enlace"
           >
-            Ver postulaciones de esta vacante
+            {t("Ver postulaciones de esta vacante")}
             <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          {guardada && <Aviso tipo="exito">Guardamos los cambios.</Aviso>}
+          {guardada && <Aviso tipo="exito">{t("Guardamos los cambios.")}</Aviso>}
           {vacante.estado === "cerrada" ? (
-            <Aviso tipo="info">Una vacante cerrada no se modifica; vuelva a publicarla.</Aviso>
+            <Aviso tipo="info">
+              {t("Una vacante cerrada no se modifica; vuelva a publicarla.")}
+            </Aviso>
           ) : (
             <FormularioVacante
               key={vacante.fecha_creacion + vacante.estado}

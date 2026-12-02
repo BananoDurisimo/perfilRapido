@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 
+import { BotonIdioma } from "@/components/BotonIdioma";
 import { BotonTema } from "@/components/BotonTema";
 import {
   IconoCheck,
@@ -13,6 +16,7 @@ import {
   Marca,
 } from "@/components/iconos";
 import { CarruselVacantes } from "@/features/vacancies/components/CarruselVacantes";
+import { useTexto } from "@/lib/useTexto";
 
 const PASOS = [
   {
@@ -57,6 +61,7 @@ const retraso = (ms: number) => ({ "--retraso": `${ms}ms` }) as React.CSSPropert
 
 /** Vista previa decorativa del panel del reclutador (no es interactiva). */
 function VistaPrevia() {
+  const t = useTexto();
   const filas = [
     { inicial: "V", nombre: "Valentina R.", nivel: "Coincidencia alta", tono: "emerald" },
     { inicial: "S", nombre: "Santiago M.", nivel: "Coincidencia media", tono: "amber" },
@@ -75,11 +80,11 @@ function VistaPrevia() {
           <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-          <span className="ml-3 text-xs font-medium text-slate-500">Postulaciones</span>
+          <span className="ml-3 text-xs font-medium text-slate-500">{t("Postulaciones")}</span>
         </div>
         <div className="p-5">
-          <p className="font-titulos text-sm font-semibold text-tinta">Analista de datos</p>
-          <p className="text-xs text-slate-500">3 postulaciones · ordenadas por fecha</p>
+          <p className="font-titulos text-sm font-semibold text-tinta">{t("Analista de datos")}</p>
+          <p className="text-xs text-slate-500">{t("3 postulaciones · ordenadas por fecha")}</p>
           <ul className="mt-4 flex flex-col gap-2.5">
             {filas.map((fila) => (
               <li
@@ -93,14 +98,14 @@ function VistaPrevia() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-[0.7rem] font-semibold ring-1 ring-inset ${tonos[fila.tono]}`}
                 >
-                  {fila.nivel}
+                  {t(fila.nivel)}
                 </span>
               </li>
             ))}
           </ul>
           <div className="mt-4 rounded-xl bg-marca-50 p-3 text-xs leading-relaxed text-enlace-fuerte">
-            <span className="font-semibold">Explicación:</span> cumple SQL y Power BI; tiene 3 años
-            de experiencia frente a 2 requeridos.
+            <span className="font-semibold">{t("Explicación:")}</span>{" "}
+            {t("cumple SQL y Power BI; tiene 3 años de experiencia frente a 2 requeridos.")}
           </div>
         </div>
       </div>
@@ -108,7 +113,7 @@ function VistaPrevia() {
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
           <IconoCheck className="h-3.5 w-3.5" />
         </span>
-        Decisión humana
+        {t("Decisión humana")}
       </div>
     </div>
   );
@@ -116,29 +121,31 @@ function VistaPrevia() {
 
 /** Página de inicio: presentación y acceso para candidatos y para el equipo de selección. */
 export default function HomePage() {
+  const t = useTexto();
   return (
     <div className="flex flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-200/60 bg-superficie/80 backdrop-blur-lg">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2.5 sm:py-3">
           <Link href="/" className="flex items-center gap-2.5 rounded-xl">
             <Marca className="h-9 w-9 shrink-0" />
-            <span className="font-titulos text-lg font-semibold text-tinta max-[359px]:sr-only">
+            <span className="font-titulos text-lg font-semibold text-tinta max-[439px]:sr-only">
               PerfilRápido
             </span>
           </Link>
-          <nav aria-label="Acceso" className="flex items-center gap-1.5 sm:gap-2">
+          <nav aria-label={t("Acceso")} className="flex items-center gap-1.5 sm:gap-2">
+            <BotonIdioma />
             <BotonTema />
             <Link
               href="/login"
               className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-slate-700 transition-colors hover:bg-slate-100 sm:min-h-10 sm:px-4"
             >
-              Iniciar sesión
+              {t("Iniciar sesión")}
             </Link>
             <Link
               href="/registro"
               className="hidden min-h-10 items-center rounded-xl bg-marca-700 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-marca-800 sm:inline-flex"
             >
-              Crear cuenta
+              {t("Crear cuenta")}
             </Link>
           </nav>
         </div>
@@ -158,7 +165,7 @@ export default function HomePage() {
           <div className="text-center lg:text-left">
             <span className="entrada inline-flex items-center gap-1.5 rounded-full border border-marca-200 bg-superficie px-3 py-1 text-xs font-semibold text-enlace-fuerte shadow-xs">
               <IconoChispa className="h-3.5 w-3.5" />
-              Análisis con IA, decisión humana
+              {t("Análisis con IA, decisión humana")}
             </span>
             <h1
               className="entrada mt-6 bg-gradient-to-br from-marca-950 via-marca-800 to-marca-600 bg-clip-text text-4xl font-bold text-transparent min-[400px]:text-5xl sm:text-6xl dark:from-white dark:via-marca-400 dark:to-marca-500"
@@ -170,14 +177,15 @@ export default function HomePage() {
               className="entrada mt-4 font-titulos text-xl font-medium text-tinta sm:text-2xl"
               style={retraso(110)}
             >
-              Selección de personal más rápida, justa y explicada.
+              {t("Selección de personal más rápida, justa y explicada.")}
             </p>
             <p
               className="entrada mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg lg:mx-0"
               style={retraso(160)}
             >
-              Postúlate a vacantes con tu hoja de vida. El reclutador revisa cada postulación con un
-              análisis anonimizado y explicado; la decisión siempre es humana.
+              {t(
+                "Postúlate a vacantes con tu hoja de vida. El reclutador revisa cada postulación con un análisis anonimizado y explicado; la decisión siempre es humana.",
+              )}
             </p>
             <div
               className="entrada mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap lg:justify-start"
@@ -187,14 +195,14 @@ export default function HomePage() {
                 href="/registro"
                 className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-marca-700 px-6 font-semibold text-white shadow-lg shadow-marca-900/20 transition-all duration-200 hover:bg-marca-800 hover:shadow-xl"
               >
-                Crear cuenta de candidato
+                {t("Crear cuenta de candidato")}
                 <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/login"
                 className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-superficie px-6 font-semibold text-slate-800 shadow-xs transition-colors duration-200 hover:border-marca-300 hover:bg-marca-50"
               >
-                Iniciar sesión
+                {t("Iniciar sesión")}
               </Link>
             </div>
           </div>
@@ -214,7 +222,7 @@ export default function HomePage() {
               id="titulo-pasos"
               className="text-center text-2xl font-semibold text-tinta sm:text-3xl"
             >
-              Cómo funciona
+              {t("Cómo funciona")}
             </h2>
             <ol className="mt-10 grid gap-6 md:grid-cols-3">
               {PASOS.map(({ Icono, titulo, texto }, i) => (
@@ -224,11 +232,11 @@ export default function HomePage() {
                       <Icono />
                     </span>
                     <span className="font-titulos text-sm font-semibold text-enlace">
-                      Paso {i + 1}
+                      {t("Paso {numero}", { numero: i + 1 })}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-lg font-semibold text-tinta">{titulo}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{texto}</p>
+                  <h3 className="mt-4 text-lg font-semibold text-tinta">{t(titulo)}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{t(texto)}</p>
                 </li>
               ))}
             </ol>
@@ -236,7 +244,7 @@ export default function HomePage() {
         </section>
 
         <section
-          aria-label="Características"
+          aria-label={t("Características")}
           className="mx-auto grid max-w-6xl gap-5 px-4 py-16 md:grid-cols-3"
         >
           {CARACTERISTICAS.map(({ Icono, titulo, texto }, i) => (
@@ -248,23 +256,23 @@ export default function HomePage() {
               <span className="inline-flex rounded-xl bg-marca-50 p-2.5 text-enlace ring-1 ring-marca-100">
                 <Icono />
               </span>
-              <h2 className="mt-4 text-base font-semibold text-tinta">{titulo}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{texto}</p>
+              <h2 className="mt-4 text-base font-semibold text-tinta">{t(titulo)}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{t(texto)}</p>
             </article>
           ))}
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-20">
           <div className="cuadricula panel-marca relative overflow-hidden rounded-3xl bg-gradient-to-br from-marca-900 via-marca-800 to-marca-600 px-5 py-10 text-center text-white shadow-xl sm:px-8 sm:py-12 shadow-marca-900/20">
-            <h2 className="text-2xl font-semibold sm:text-3xl">¿Listo para postularte?</h2>
+            <h2 className="text-2xl font-semibold sm:text-3xl">{t("¿Listo para postularte?")}</h2>
             <p className="mx-auto mt-3 max-w-lg text-marca-100">
-              Cree su cuenta gratis, cargue su hoja de vida y empiece a postularse hoy.
+              {t("Cree su cuenta gratis, cargue su hoja de vida y empiece a postularse hoy.")}
             </p>
             <Link
               href="/registro"
               className="group mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-white px-6 font-semibold text-marca-900 shadow-lg transition-all duration-200 hover:bg-marca-50"
             >
-              Crear mi cuenta
+              {t("Crear mi cuenta")}
               <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
@@ -274,10 +282,11 @@ export default function HomePage() {
       <footer className="border-t border-slate-200 bg-superficie">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-6 text-xs text-slate-500">
           <span className="flex items-center gap-2">
-            <Marca className="h-6 w-6" />© PerfilRápido. Apoyo a la selección con decisión humana.
+            <Marca className="h-6 w-6" />
+            {t("© PerfilRápido. Apoyo a la selección con decisión humana.")}
           </span>
           <Link href="/politica-de-datos" className="font-medium hover:text-enlace hover:underline">
-            Política de tratamiento de datos
+            {t("Política de tratamiento de datos")}
           </Link>
         </div>
       </footer>

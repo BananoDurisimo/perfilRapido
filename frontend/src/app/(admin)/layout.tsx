@@ -1,4 +1,5 @@
 import { Encabezado } from "@/components/Encabezado";
+import { T } from "@/components/T";
 
 /** Panel del administrador (T19). El proxy solo deja entrar al rol administrador. */
 export default function LayoutAdministrador({ children }: { children: React.ReactNode }) {
@@ -25,7 +26,7 @@ export default function LayoutAdministrador({ children }: { children: React.Reac
           {children}
         </main>
         <footer className="border-t border-slate-200/70 px-4 py-5 text-center text-xs text-slate-500">
-          PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.
+          <T>PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.</T>
         </footer>
       </div>
     </>

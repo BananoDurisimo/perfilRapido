@@ -214,3 +214,9 @@ def test_sin_titulos_todo_queda_como_experiencia_sin_el_nombre():
     resultado = estructurar("Ana Prueba\nVendedora en Tienda Ficticia (2015-2020)")
 
     assert resultado.experiencia == ["Vendedora en Tienda Ficticia (2015-2020)"]
+
+
+def test_una_habilidad_del_catalogo_no_se_repite_por_las_mayusculas():
+    estructura = estructurar("Habilidades\nSQL, Python", ["SQL", "python", "Power BI"])
+
+    assert estructura.habilidades == ["sql", "python"]

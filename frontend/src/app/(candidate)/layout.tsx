@@ -1,4 +1,5 @@
 import { Encabezado } from "@/components/Encabezado";
+import { T } from "@/components/T";
 
 /** Portal del candidato (T19). El proxy solo deja entrar al rol candidato. */
 export default function LayoutCandidato({ children }: { children: React.ReactNode }) {
@@ -26,7 +27,7 @@ export default function LayoutCandidato({ children }: { children: React.ReactNod
           {children}
         </main>
         <footer className="border-t border-slate-200/70 px-4 py-5 text-center text-xs text-slate-500">
-          PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.
+          <T>PerfilRápido · El análisis con IA es un apoyo; la decisión siempre es humana.</T>
         </footer>
       </div>
     </>

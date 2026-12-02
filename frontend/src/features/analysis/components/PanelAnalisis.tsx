@@ -13,6 +13,7 @@ import { IconoChispa } from "@/components/iconos";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Analisis } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export const ETIQUETAS_NIVEL = { alto: "Alta", medio: "Media", bajo: "Baja" } as const;
 const ESTILOS_NIVEL = {
@@ -22,6 +23,7 @@ const ESTILOS_NIVEL = {
 } as const;
 
 export function NivelCoincidencia({ nivel }: { nivel: keyof typeof ETIQUETAS_NIVEL }) {
+  const t = useTexto();
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${ESTILOS_NIVEL[nivel].insignia}`}
@@ -30,7 +32,7 @@ export function NivelCoincidencia({ nivel }: { nivel: keyof typeof ETIQUETAS_NIV
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-full ${ESTILOS_NIVEL[nivel].punto}`}
       />
-      <span>Coincidencia {ETIQUETAS_NIVEL[nivel].toLowerCase()}</span>
+      <span>{t(`Coincidencia ${ETIQUETAS_NIVEL[nivel].toLowerCase()}`)}</span>
     </span>
   );
 }
@@ -44,6 +46,7 @@ export function PanelAnalisis({
   analisis: Analisis | null;
   onCambio: (analisis: Analisis) => void;
 }) {
+  const t = useTexto();
   const [error, setError] = useState<string | null>(null);
   const [reintentando, setReintentando] = useState(false);
 
@@ -70,20 +73,22 @@ export function PanelAnalisis({
     >
       <h2 id="titulo-analisis" className="flex items-center gap-2 text-lg font-semibold text-tinta">
         <IconoChispa className="h-5 w-5 text-marca-500" />
-        Análisis del perfil
+        {t("Análisis del perfil")}
       </h2>
       <p className="mt-1 text-xs text-slate-500">
-        Generado con IA sobre el perfil anonimizado. Es un apoyo: la decisión es suya.
+        {t("Generado con IA sobre el perfil anonimizado. Es un apoyo: la decisión es suya.")}
       </p>
       <div className="mt-4 flex flex-col gap-4">
         {error && <Aviso tipo="error">{error}</Aviso>}
         {(!analisis ||
           analisis.estado === "pendiente" ||
           analisis.estado === "en_procesamiento") && (
-          <Aviso tipo="info">El análisis está en proceso. Esta página se actualiza sola.</Aviso>
+          <Aviso tipo="info">
+            {t("El análisis está en proceso. Esta página se actualiza sola.")}
+          </Aviso>
         )}
         {analisis?.estado === "error" && (
-          <Aviso tipo="error">El análisis no se pudo completar. Puede reintentarlo.</Aviso>
+          <Aviso tipo="error">{t("El análisis no se pudo completar. Puede reintentarlo.")}</Aviso>
         )}
         {analisis?.estado === "completado" && analisis.nivel_coincidencia && (
           <>
@@ -92,7 +97,7 @@ export function PanelAnalisis({
             </div>
             <div>
               <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                Resumen
+                {t("Resumen")}
               </h3>
               <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
                 {analisis.resumen}
@@ -100,7 +105,7 @@ export function PanelAnalisis({
             </div>
             <div>
               <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                Habilidades detectadas
+                {t("Habilidades detectadas")}
               </h3>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {analisis.habilidades_detectadas.map((h) => (
@@ -115,7 +120,7 @@ export function PanelAnalisis({
             </div>
             <div>
               <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                Explicación de los criterios
+                {t("Explicación de los criterios")}
               </h3>
               <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
                 {analisis.explicacion}
@@ -126,7 +131,7 @@ export function PanelAnalisis({
         {analisis?.reintentable && analisis.estado === "error" && (
           <Boton onClick={reintentar} disabled={reintentando} className="self-start">
             {reintentando && <Spinner />}
-            {reintentando ? "Reintentando…" : "Reintentar análisis"}
+            {reintentando ? t("Reintentando…") : t("Reintentar análisis")}
           </Boton>
         )}
       </div>

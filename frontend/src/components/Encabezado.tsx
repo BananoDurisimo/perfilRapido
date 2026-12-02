@@ -6,15 +6,18 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense } from "react";
 
+import { BotonIdioma } from "@/components/BotonIdioma";
 import { BotonTema } from "@/components/BotonTema";
 import { IconoSalir, Marca } from "@/components/iconos";
 import { Spinner } from "@/components/ui";
 import { cerrarSesion } from "@/lib/api";
 import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
+import { useTexto } from "@/lib/useTexto";
 
 export type EnlaceNavegacion = { href: string; texto: string };
 
 function Enlaces({ enlaces, ruta }: { enlaces: EnlaceNavegacion[]; ruta: string | null }) {
+  const t = useTexto();
   // El enlace más específico que coincide con la ruta es el activo.
   const activo = enlaces
     .filter((e) => ruta === e.href || (ruta?.startsWith(`${e.href}/`) ?? false))
@@ -37,7 +40,7 @@ function Enlaces({ enlaces, ruta }: { enlaces: EnlaceNavegacion[]; ruta: string 
                 : "text-slate-600 hover:bg-slate-100 hover:text-tinta")
             }
           >
-            {enlace.texto}
+            {t(enlace.texto)}
           </Link>
         );
       })}
@@ -51,6 +54,7 @@ function EnlacesConRutaActual({ enlaces }: { enlaces: EnlaceNavegacion[] }) {
 }
 
 export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: EnlaceNavegacion[] }) {
+  const t = useTexto();
   const router = useRouter();
   const [saliendo, setSaliendo] = useEstadoDeEnvio(false);
 
@@ -73,14 +77,14 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
         <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl md:flex-none">
           <Marca className="h-9 w-9 shrink-0" />
           <span className="flex min-w-0 flex-col leading-tight">
-            <span className="font-titulos text-[0.95rem] font-semibold text-tinta">
+            <span className="font-titulos text-[0.95rem] font-semibold text-tinta truncate">
               PerfilRápido
             </span>
-            <span className="truncate text-xs font-medium text-enlace">{titulo}</span>
+            <span className="truncate text-xs font-medium text-enlace">{t(titulo)}</span>
           </span>
         </Link>
         <nav
-          aria-label="Navegación principal"
+          aria-label={t("Navegación principal")}
           className="sin-barra order-last -mx-4 flex w-[calc(100%+2rem)] gap-1 overflow-x-auto px-4 py-0.5 md:order-none md:mx-0 md:w-auto md:flex-1 md:px-0"
         >
           <Suspense fallback={<Enlaces enlaces={enlaces} ruta={null} />}>
@@ -88,6 +92,7 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
           </Suspense>
         </nav>
         <div className="flex items-center gap-2">
+          <BotonIdioma />
           <BotonTema />
           <button
             type="button"
@@ -98,7 +103,7 @@ export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: Enlac
             {saliendo ? <Spinner /> : <IconoSalir className="h-4 w-4" />}
             {/* En el celular solo se ve el ícono; el texto queda para lectores de pantalla. */}
             <span className="sr-only sm:not-sr-only">
-              {saliendo ? "Saliendo…" : "Cerrar sesión"}
+              {saliendo ? t("Saliendo…") : t("Cerrar sesión")}
             </span>
           </button>
         </div>

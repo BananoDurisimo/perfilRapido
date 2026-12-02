@@ -9,8 +9,10 @@ import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRestablecer } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function FormularioRestablecer() {
+  const t = useTexto();
   const token = useSearchParams().get("token");
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -20,10 +22,10 @@ export function FormularioRestablecer() {
   if (!token) {
     return (
       <>
-        <Titulo>Restablecer contraseña</Titulo>
-        <Aviso tipo="error">El enlace no es válido.</Aviso>
+        <Titulo>{t("Restablecer contraseña")}</Titulo>
+        <Aviso tipo="error">{t("El enlace no es válido.")}</Aviso>
         <Link href="/recuperar" className="mt-4 inline-block text-enlace underline">
-          Solicitar un nuevo enlace
+          {t("Solicitar un nuevo enlace")}
         </Link>
       </>
     );
@@ -57,10 +59,10 @@ export function FormularioRestablecer() {
   if (listo) {
     return (
       <>
-        <Titulo>Contraseña actualizada</Titulo>
-        <Aviso tipo="exito">Ya puede iniciar sesión con su nueva contraseña.</Aviso>
+        <Titulo>{t("Contraseña actualizada")}</Titulo>
+        <Aviso tipo="exito">{t("Ya puede iniciar sesión con su nueva contraseña.")}</Aviso>
         <Link href="/login" className="mt-4 inline-block text-enlace underline">
-          Iniciar sesión
+          {t("Iniciar sesión")}
         </Link>
       </>
     );
@@ -68,26 +70,26 @@ export function FormularioRestablecer() {
 
   return (
     <>
-      <Titulo>Nueva contraseña</Titulo>
+      <Titulo>{t("Nueva contraseña")}</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && (
           <Aviso tipo="error">
-            {error}{" "}
+            {t(error)}{" "}
             <Link href="/recuperar" className="underline">
-              Solicitar un nuevo enlace
+              {t("Solicitar un nuevo enlace")}
             </Link>
           </Aviso>
         )}
         <Campo
-          etiqueta="Nueva contraseña"
+          etiqueta={t("Nueva contraseña")}
           nombre="nueva_contrasena"
           type="password"
           autoComplete="new-password"
-          ayuda="Mínimo 8 caracteres."
+          ayuda={t("Mínimo 8 caracteres.")}
           error={errores.nueva_contrasena}
         />
         <Campo
-          etiqueta="Confirmar contraseña"
+          etiqueta={t("Confirmar contraseña")}
           nombre="confirmacion"
           type="password"
           autoComplete="new-password"
@@ -95,7 +97,7 @@ export function FormularioRestablecer() {
         />
         <Boton type="submit" disabled={enviando} className="w-full py-2.5">
           {enviando && <Spinner />}
-          {enviando ? "Guardando…" : "Guardar contraseña"}
+          {enviando ? t("Guardando…") : t("Guardar contraseña")}
         </Boton>
       </form>
     </>

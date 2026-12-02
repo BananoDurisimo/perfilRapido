@@ -154,7 +154,8 @@ def _habilidades_del_catalogo(texto: str, catalogo: list[str]) -> list[str]:
     for nombre in catalogo:
         patron = rf"(?<![\w.+#]){re.escape(_sin_tildes(nombre))}(?![\w+#])"
         if re.search(patron, texto_normal):
-            encontradas.append(nombre)
+            # Normalizado: el catálogo puede tener "SQL" y la hoja de vida ya aportó "sql".
+            encontradas.append(normalizar_habilidad(nombre))
     return encontradas
 
 

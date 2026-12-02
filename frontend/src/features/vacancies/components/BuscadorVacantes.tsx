@@ -27,6 +27,7 @@ import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 const VacantesListadas = createContext<Vacante[] | null>(null);
 
@@ -48,6 +49,7 @@ function ElementoLista({
   elegida: "si" | "por-defecto" | "no";
   retraso: number;
 }) {
+  const t = useTexto();
   const marcada =
     elegida === "si"
       ? "border-marca-500 ring-1 ring-marca-500"
@@ -73,7 +75,7 @@ function ElementoLista({
       <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-600">
         {vacante.descripcion}
       </p>
-      <ul aria-label="Resumen" className="mt-2.5 flex flex-wrap gap-1.5">
+      <ul aria-label={t("Resumen")} className="mt-2.5 flex flex-wrap gap-1.5">
         {datosDelResumen(vacante)
           .filter((d) => d.valor)
           .map(({ titulo, valor }) => (
@@ -81,8 +83,8 @@ function ElementoLista({
               key={titulo}
               className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
             >
-              <span className="sr-only">{titulo}: </span>
-              {valor}
+              <span className="sr-only">{t(titulo)}: </span>
+              {t(valor ?? "")}
             </li>
           ))}
       </ul>
@@ -91,6 +93,7 @@ function ElementoLista({
 }
 
 export function BuscadorVacantes({ children }: { children?: ReactNode }) {
+  const t = useTexto();
   const router = useRouter();
   const segmento = useSelectedLayoutSegment();
   const enDetalle = segmento !== null;
@@ -136,12 +139,14 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
   return (
     <VacantesListadas.Provider value={vacantes}>
       <div className={enDetalle ? "hidden lg:block" : undefined}>
-        <Titulo descripcion="Explore las oportunidades disponibles y postúlese con su hoja de vida.">
-          Vacantes publicadas
+        <Titulo
+          descripcion={t("Explore las oportunidades disponibles y postúlese con su hoja de vida.")}
+        >
+          {t("Vacantes publicadas")}
         </Titulo>
         <form role="search" onSubmit={buscar} className="mb-6 flex flex-col gap-2 sm:flex-row">
           <label htmlFor="q" className="sr-only">
-            Buscar por palabra clave
+            {t("Buscar por palabra clave")}
           </label>
           <div className="relative min-w-0 flex-1">
             <IconoBuscar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -150,19 +155,19 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
               name="q"
               type="search"
               maxLength={100}
-              placeholder="Cargo, habilidad o palabra clave"
+              placeholder={t("Cargo, habilidad o palabra clave")}
               className={`${ESTILO_FILTRO} pl-10 sm:min-h-11 sm:w-full`}
             />
           </div>
           <Boton type="submit" className="sm:min-h-11">
-            Buscar
+            {t("Buscar")}
           </Boton>
         </form>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,23rem)_minmax(0,1fr)] lg:items-start">
         <section
-          aria-label="Lista de vacantes"
+          aria-label={t("Lista de vacantes")}
           className={enDetalle ? "hidden lg:block" : undefined}
         >
           {error && <Aviso tipo="error">{error}</Aviso>}
@@ -170,8 +175,8 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
           {vacantes?.length === 0 && (
             <EstadoVacio icono={<IconoMaletin />}>
               {busqueda
-                ? `No hay vacantes publicadas que coincidan con “${busqueda}”.`
-                : "Por ahora no hay vacantes publicadas."}
+                ? t("No hay vacantes publicadas que coincidan con “{busqueda}”.", { busqueda })
+                : t("Por ahora no hay vacantes publicadas.")}
             </EstadoVacio>
           )}
           <ul className="flex flex-col gap-3">
@@ -194,7 +199,7 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
         </section>
         <section
           ref={detalle}
-          aria-label="Información de la vacante"
+          aria-label={t("Información de la vacante")}
           className={`min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:rounded-2xl ${enDetalle ? "" : "hidden lg:block"}`}
         >
           {children}

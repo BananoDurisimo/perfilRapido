@@ -13,8 +13,10 @@ import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
 import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
+import { useTexto } from "@/lib/useTexto";
 
 export function FormularioLogin() {
+  const t = useTexto();
   const router = useRouter();
   const parametros = useSearchParams();
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -65,29 +67,29 @@ export function FormularioLogin() {
   return (
     <>
       <Volver href="/" className="mb-3">
-        Volver al inicio
+        {t("Volver al inicio")}
       </Volver>
-      <Titulo>Iniciar sesión</Titulo>
+      <Titulo>{t("Iniciar sesión")}</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && (
           <Aviso tipo="error">
-            {error.mensaje}{" "}
+            {t(error.mensaje)}{" "}
             {error.codigo === "CORREO_NO_VERIFICADO" && (
               <Link href="/verificar-correo" className="underline">
-                Reenviar el enlace de verificación
+                {t("Reenviar el enlace de verificación")}
               </Link>
             )}
           </Aviso>
         )}
         <Campo
-          etiqueta="Correo electrónico"
+          etiqueta={t("Correo electrónico")}
           nombre="correo"
           type="email"
           autoComplete="email"
           error={errores.correo}
         />
         <Campo
-          etiqueta="Contraseña"
+          etiqueta={t("Contraseña")}
           nombre="contrasena"
           type="password"
           autoComplete="current-password"
@@ -99,17 +101,17 @@ export function FormularioLogin() {
           className="w-full py-2.5"
         >
           {enviando && <Spinner />}
-          {enviando ? "Ingresando…" : "Ingresar"}
+          {enviando ? t("Ingresando…") : t("Ingresar")}
         </Boton>
       </form>
       <div className="mt-4 flex flex-col gap-2 text-sm">
         <Link href="/recuperar" className="text-enlace underline">
-          ¿Olvidó su contraseña?
+          {t("¿Olvidó su contraseña?")}
         </Link>
         <p>
-          ¿Busca empleo?{" "}
+          {t("¿Busca empleo?")}{" "}
           <Link href="/registro" className="text-enlace underline">
-            Cree su cuenta de candidato
+            {t("Cree su cuenta de candidato")}
           </Link>
         </p>
       </div>

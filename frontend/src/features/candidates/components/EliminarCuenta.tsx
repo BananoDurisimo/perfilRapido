@@ -11,8 +11,10 @@ import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, cerrarSesion, mensajeDeError } from "@/lib/api";
 import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
+import { useTexto } from "@/lib/useTexto";
 
 export function EliminarCuenta() {
+  const t = useTexto();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useEstadoDeEnvio(false);
@@ -46,15 +48,17 @@ export function EliminarCuenta() {
       className="entrada rounded-xl border border-red-200 bg-superficie p-4 sm:p-6 shadow-xs"
     >
       <h2 id="titulo-eliminar" className="text-lg font-semibold text-red-800">
-        Eliminar mi cuenta
+        {t("Eliminar mi cuenta")}
       </h2>
       <p className="mt-1 text-sm text-slate-700">
-        Se borran su perfil, sus postulaciones y sus análisis. Esta acción no se puede deshacer.
+        {t(
+          "Se borran su perfil, sus postulaciones y sus análisis. Esta acción no se puede deshacer.",
+        )}
       </p>
       <form onSubmit={eliminar} className="mt-4 flex flex-col gap-3">
         {error && <Aviso tipo="error">{error}</Aviso>}
         <Campo
-          etiqueta="Contraseña actual"
+          etiqueta={t("Contraseña actual")}
           nombre="contrasena"
           type="password"
           autoComplete="current-password"
@@ -68,12 +72,12 @@ export function EliminarCuenta() {
             className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-red-600"
           />
           <label htmlFor="confirmo" className="text-sm text-slate-700">
-            Entiendo que se eliminarán todos mis datos.
+            {t("Entiendo que se eliminarán todos mis datos.")}
           </label>
         </div>
         <Boton type="submit" variante="peligro" disabled={enviando} className="self-start">
           {enviando && <Spinner />}
-          {enviando ? "Eliminando…" : "Eliminar mi cuenta"}
+          {enviando ? t("Eliminando…") : t("Eliminar mi cuenta")}
         </Boton>
       </form>
     </section>

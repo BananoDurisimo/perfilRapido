@@ -9,6 +9,7 @@ import { IconoFlecha, IconoGrafico, IconoMaletin, IconoUsuarios } from "@/compon
 import { Aviso, Esqueleto, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_POSTULACION, type EstadoPostulacion } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export type Resumen = {
   vacantes_por_estado: Record<string, number>;
@@ -86,6 +87,7 @@ const ENLACE =
   "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-enlace";
 
 export function DashboardReclutador() {
+  const t = useTexto();
   const [resumen, setResumen] = useState<Resumen | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -97,53 +99,62 @@ export function DashboardReclutador() {
 
   return (
     <>
-      <Titulo descripcion="Estado general de sus vacantes, postulaciones y análisis.">
-        Resumen
+      <Titulo descripcion={t("Estado general de sus vacantes, postulaciones y análisis.")}>
+        {t("Resumen")}
       </Titulo>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && !resumen && <Esqueleto filas={3} />}
       {resumen && (
         <div className="grid gap-4 md:grid-cols-3">
-          <TarjetaResumen titulo="Vacantes" icono={<IconoMaletin />} retraso={0}>
+          <TarjetaResumen titulo={t("Vacantes")} icono={<IconoMaletin />} retraso={0}>
             <Total valor={sumar(resumen.vacantes_por_estado)} />
             <dl className="text-sm">
-              <Fila etiqueta="Publicadas" valor={resumen.vacantes_por_estado.publicada ?? 0} />
-              <Fila etiqueta="Borradores" valor={resumen.vacantes_por_estado.borrador ?? 0} />
-              <Fila etiqueta="Cerradas" valor={resumen.vacantes_por_estado.cerrada ?? 0} />
+              <Fila etiqueta={t("Publicadas")} valor={resumen.vacantes_por_estado.publicada ?? 0} />
+              <Fila etiqueta={t("Borradores")} valor={resumen.vacantes_por_estado.borrador ?? 0} />
+              <Fila etiqueta={t("Cerradas")} valor={resumen.vacantes_por_estado.cerrada ?? 0} />
             </dl>
             <Link href="/reclutador/vacantes" className={ENLACE}>
-              Gestionar vacantes
+              {t("Gestionar vacantes")}
               <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </TarjetaResumen>
-          <TarjetaResumen titulo="Postulaciones" icono={<IconoUsuarios />} retraso={70}>
+          <TarjetaResumen titulo={t("Postulaciones")} icono={<IconoUsuarios />} retraso={70}>
             <Total valor={sumar(resumen.postulaciones_por_estado)} />
             <dl className="text-sm">
               {(Object.keys(ETIQUETAS_ESTADO_POSTULACION) as EstadoPostulacion[]).map((estado) => (
                 <Fila
                   key={estado}
-                  etiqueta={ETIQUETAS_ESTADO_POSTULACION[estado]}
+                  etiqueta={t(ETIQUETAS_ESTADO_POSTULACION[estado])}
                   valor={resumen.postulaciones_por_estado[estado] ?? 0}
                 />
               ))}
             </dl>
           </TarjetaResumen>
-          <TarjetaResumen titulo="Análisis" icono={<IconoGrafico />} retraso={140}>
+          <TarjetaResumen titulo={t("Análisis")} icono={<IconoGrafico />} retraso={140}>
             <BarraNiveles
               alto={resumen.analisis_por_nivel.alto ?? 0}
               medio={resumen.analisis_por_nivel.medio ?? 0}
               bajo={resumen.analisis_por_nivel.bajo ?? 0}
             />
             <dl className="text-sm">
-              <Fila etiqueta="Coincidencia alta" valor={resumen.analisis_por_nivel.alto ?? 0} />
-              <Fila etiqueta="Coincidencia media" valor={resumen.analisis_por_nivel.medio ?? 0} />
-              <Fila etiqueta="Coincidencia baja" valor={resumen.analisis_por_nivel.bajo ?? 0} />
-              <Fila etiqueta="Pendientes" valor={resumen.analisis_pendientes} />
-              <Fila etiqueta="Con error (reintentables)" valor={resumen.analisis_con_error} />
-              <Fila etiqueta="Perfiles para revisar" valor={resumen.perfiles_en_revision} />
+              <Fila
+                etiqueta={t("Coincidencia alta")}
+                valor={resumen.analisis_por_nivel.alto ?? 0}
+              />
+              <Fila
+                etiqueta={t("Coincidencia media")}
+                valor={resumen.analisis_por_nivel.medio ?? 0}
+              />
+              <Fila
+                etiqueta={t("Coincidencia baja")}
+                valor={resumen.analisis_por_nivel.bajo ?? 0}
+              />
+              <Fila etiqueta={t("Pendientes")} valor={resumen.analisis_pendientes} />
+              <Fila etiqueta={t("Con error (reintentables)")} valor={resumen.analisis_con_error} />
+              <Fila etiqueta={t("Perfiles para revisar")} valor={resumen.perfiles_en_revision} />
             </dl>
             <p className="mt-auto pt-4 text-xs text-slate-500">
-              El análisis es un apoyo: la decisión sobre cada postulación es suya.
+              {t("El análisis es un apoyo: la decisión sobre cada postulación es suya.")}
             </p>
           </TarjetaResumen>
         </div>

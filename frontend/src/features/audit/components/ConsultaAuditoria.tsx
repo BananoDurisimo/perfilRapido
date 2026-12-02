@@ -8,6 +8,8 @@ import { IconoBuscar, IconoEscudo } from "@/components/iconos";
 import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, EstadoVacio, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { RegistroAuditoria } from "@/lib/esquemas";
+import { formatearFecha } from "@/lib/idioma";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export const TAMANO_PAGINA = 50;
 
@@ -19,11 +21,13 @@ const ETIQUETAS_OPERACION: Record<string, string> = {
   eliminacion_por_inactividad: "Eliminación por inactividad",
 };
 
-const formatoFecha = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeStyle: "short" });
+const FORMATO_FECHA = { dateStyle: "medium", timeStyle: "short" } as const;
 
 type Filtros = { operacion: string; elemento: string; desde: string; hasta: string };
 
 export function ConsultaAuditoria() {
+  const t = useTexto();
+  const idioma = useIdioma();
   const [filtros, setFiltros] = useState<Filtros>({
     operacion: "",
     elemento: "",
@@ -77,8 +81,12 @@ export function ConsultaAuditoria() {
 
   return (
     <>
-      <Titulo descripcion="Quién consultó, creó, modificó o eliminó datos de candidatos, y cuándo. Los registros no incluyen datos personales.">
-        Auditoría
+      <Titulo
+        descripcion={t(
+          "Quién consultó, creó, modificó o eliminó datos de candidatos, y cuándo. Los registros no incluyen datos personales.",
+        )}
+      >
+        {t("Auditoría")}
       </Titulo>
       <form
         onSubmit={filtrar}
@@ -86,73 +94,75 @@ export function ConsultaAuditoria() {
       >
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="operacion" className="text-sm font-medium text-slate-700">
-            Operación
+            {t("Operación")}
           </label>
           <select id="operacion" name="operacion" className={ESTILO_FILTRO}>
-            <option value="">Todas</option>
+            <option value="">{t("Todas")}</option>
             {Object.entries(ETIQUETAS_OPERACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </select>
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="elemento" className="text-sm font-medium text-slate-700">
-            Elemento
+            {t("Elemento")}
           </label>
           <input
             id="elemento"
             name="elemento"
-            placeholder="candidato:12"
+            placeholder={t("candidato:12")}
             maxLength={100}
             className={ESTILO_FILTRO}
           />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="desde" className="text-sm font-medium text-slate-700">
-            Desde
+            {t("Desde")}
           </label>
           <input id="desde" name="desde" type="date" className={ESTILO_FILTRO} />
         </div>
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="hasta" className="text-sm font-medium text-slate-700">
-            Hasta
+            {t("Hasta")}
           </label>
           <input id="hasta" name="hasta" type="date" className={ESTILO_FILTRO} />
         </div>
         <Boton type="submit" className="col-span-full">
           <IconoBuscar className="h-4 w-4" />
-          Filtrar
+          {t("Filtrar")}
         </Boton>
       </form>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && !resultado && <Esqueleto filas={3} />}
       {resultado?.registros.length === 0 && (
-        <EstadoVacio icono={<IconoEscudo />}>No hay registros con estos filtros.</EstadoVacio>
+        <EstadoVacio icono={<IconoEscudo />}>
+          {t("No hay registros con estos filtros.")}
+        </EstadoVacio>
       )}
       {resultado && resultado.registros.length > 0 && (
         <>
           <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
             <table role="table" className="tabla-tarjetas w-full text-left text-sm">
-              <caption className="sr-only">Registros de auditoría</caption>
+              <caption className="sr-only">{t("Registros de auditoría")}</caption>
               <thead
                 role="rowgroup"
                 className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
               >
                 <tr role="row">
                   <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                    Fecha
+                    {t("Fecha")}
                   </th>
                   <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                    Usuario
+                    {t("Usuario")}
                   </th>
                   <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                    Operación
+                    {t("Operación")}
                   </th>
                   <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                    Elemento
+                    {t("Elemento")}
                   </th>
                 </tr>
               </thead>
@@ -164,13 +174,13 @@ export function ConsultaAuditoria() {
                       data-titulo="Fecha"
                       className="md:px-4 md:py-3 whitespace-nowrap text-slate-600"
                     >
-                      {formatoFecha.format(new Date(r.fecha))}
+                      {formatearFecha(r.fecha, idioma, FORMATO_FECHA)}
                     </td>
                     <td role="cell" data-titulo="Usuario" className="md:px-4 md:py-3">
-                      {r.usuario_id ?? "Sistema o cuenta eliminada"}
+                      {r.usuario_id ?? t("Sistema o cuenta eliminada")}
                     </td>
                     <td role="cell" data-titulo="Operación" className="md:px-4 md:py-3">
-                      {ETIQUETAS_OPERACION[r.operacion] ?? r.operacion}
+                      {t(ETIQUETAS_OPERACION[r.operacion] ?? r.operacion)}
                     </td>
                     <td
                       role="cell"
@@ -185,7 +195,7 @@ export function ConsultaAuditoria() {
             </table>
           </div>
           <nav
-            aria-label="Paginación"
+            aria-label={t("Paginación")}
             className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600"
           >
             <Boton
@@ -193,17 +203,21 @@ export function ConsultaAuditoria() {
               disabled={pagina === 0}
               onClick={() => setPagina((p) => p - 1)}
             >
-              Anterior
+              {t("Anterior")}
             </Boton>
             <span>
-              Página {pagina + 1} de {paginas} ({resultado.total} registros)
+              {t("Página {pagina} de {paginas} ({total} registros)", {
+                pagina: pagina + 1,
+                paginas,
+                total: resultado.total,
+              })}
             </span>
             <Boton
               variante="secundario"
               disabled={pagina + 1 >= paginas}
               onClick={() => setPagina((p) => p + 1)}
             >
-              Siguiente
+              {t("Siguiente")}
             </Boton>
           </nav>
         </>

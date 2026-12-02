@@ -15,8 +15,8 @@ const DOMINIO = "demo.perfilrapido.test";
 export type CuentaDemo = { nombre: string; correo: string; detalle: string };
 
 export const RECLUTADORES_DEMO: CuentaDemo[] = [
-  { nombre: "Laura Gómez", correo: `laura.gomez@${DOMINIO}`, detalle: "4 vacantes" },
-  { nombre: "Andrés Pérez", correo: `andres.perez@${DOMINIO}`, detalle: "3 vacantes" },
+  { nombre: "Laura Gómez", correo: `laura.gomez@${DOMINIO}`, detalle: "8 vacantes" },
+  { nombre: "Andrés Pérez", correo: `andres.perez@${DOMINIO}`, detalle: "7 vacantes" },
 ];
 
 export const CANDIDATOS_DEMO: CuentaDemo[] = [
