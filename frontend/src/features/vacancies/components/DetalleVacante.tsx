@@ -30,7 +30,7 @@ export function DetalleVacante() {
     <div className="flex flex-col gap-5">
       <Link
         href="/vacantes"
-        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
+        className="group inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
       >
         <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
         Volver a las vacantes
@@ -39,11 +39,9 @@ export function DetalleVacante() {
       {error && <Aviso tipo="error">{error}</Aviso>}
       {idValido && !error && !vacante && <Esqueleto filas={1} />}
       {vacante && (
-        <article className="entrada overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-          <header className="border-b border-slate-100 bg-gradient-to-r from-indigo-50/70 to-white px-6 py-5">
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-              {vacante.cargo}
-            </h1>
+        <article className="entrada overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
+          <header className="border-b border-slate-100 bg-gradient-to-r from-marca-50/70 to-white px-6 py-5">
+            <h1 className="text-2xl font-semibold tracking-tight text-tinta">{vacante.cargo}</h1>
           </header>
           <div className="flex flex-col gap-6 p-6">
             <p className="leading-relaxed whitespace-pre-line text-slate-700">
@@ -54,7 +52,7 @@ export function DetalleVacante() {
                 <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
                   Formación requerida
                 </dt>
-                <dd className="mt-1 text-slate-900">
+                <dd className="mt-1 text-tinta">
                   {vacante.formacion_requerida ?? "No especificada"}
                 </dd>
               </div>
@@ -62,7 +60,7 @@ export function DetalleVacante() {
                 <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">
                   Experiencia requerida
                 </dt>
-                <dd className="mt-1 text-slate-900">
+                <dd className="mt-1 text-tinta">
                   {vacante.experiencia_requerida ?? "No especificada"}
                 </dd>
               </div>
@@ -76,11 +74,11 @@ export function DetalleVacante() {
                   {vacante.requisitos.map((r) => (
                     <li
                       key={r.habilidad}
-                      className="rounded-md bg-indigo-50 px-2.5 py-1 text-sm font-medium text-indigo-800"
+                      className="rounded-md bg-marca-50 px-2.5 py-1 text-sm font-medium text-marca-800"
                     >
                       {r.habilidad}
                       {r.nivel ? (
-                        <span className="font-normal text-indigo-600"> ({r.nivel})</span>
+                        <span className="font-normal text-marca-600"> ({r.nivel})</span>
                       ) : (
                         ""
                       )}

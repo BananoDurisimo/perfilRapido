@@ -102,9 +102,9 @@ export function GestionUsuarios() {
 
       <section
         aria-labelledby="titulo-nuevo"
-        className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+        className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
       >
-        <h2 id="titulo-nuevo" className="mb-4 text-lg font-semibold text-slate-900">
+        <h2 id="titulo-nuevo" className="mb-4 text-lg font-semibold text-tinta">
           Nuevo usuario interno
         </h2>
         <FormularioUsuarioInterno
@@ -116,7 +116,7 @@ export function GestionUsuarios() {
       </section>
 
       <section aria-labelledby="titulo-lista" className="flex flex-col gap-3">
-        <h2 id="titulo-lista" className="text-lg font-semibold text-slate-900">
+        <h2 id="titulo-lista" className="text-lg font-semibold text-tinta">
           Cuentas
         </h2>
         <div className="flex flex-wrap gap-4">
@@ -128,7 +128,7 @@ export function GestionUsuarios() {
               id="filtro-rol"
               value={rol}
               onChange={(e) => setRol(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
             >
               <option value="">Todos</option>
               {Object.entries(ETIQUETAS_ROL).map(([valor, texto]) => (
@@ -146,7 +146,7 @@ export function GestionUsuarios() {
               id="filtro-estado-cuenta"
               value={estado}
               onChange={(e) => setEstado(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
             >
               <option value="">Todos</option>
               {Object.entries(ETIQUETAS_ESTADO).map(([valor, texto]) => (
@@ -176,14 +176,14 @@ export function GestionUsuarios() {
                     aria-hidden="true"
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
                       usuario.estado === "activo"
-                        ? "bg-indigo-100 text-indigo-700"
+                        ? "bg-marca-100 text-marca-700"
                         : "bg-slate-100 text-slate-500"
                     }`}
                   >
                     {usuario.nombre.trim().charAt(0).toUpperCase() || "?"}
                   </span>
                   <div>
-                    <p className="font-medium text-slate-900">{usuario.nombre}</p>
+                    <p className="font-medium text-tinta">{usuario.nombre}</p>
                     <p className="text-sm text-slate-600">
                       {usuario.correo} · {ETIQUETAS_ROL[usuario.rol]}
                     </p>

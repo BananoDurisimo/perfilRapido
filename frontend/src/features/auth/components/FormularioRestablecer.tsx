@@ -22,7 +22,7 @@ export function FormularioRestablecer() {
       <>
         <Titulo>Restablecer contraseña</Titulo>
         <Aviso tipo="error">El enlace no es válido.</Aviso>
-        <Link href="/recuperar" className="mt-4 inline-block text-indigo-700 underline">
+        <Link href="/recuperar" className="mt-4 inline-block text-marca-700 underline">
           Solicitar un nuevo enlace
         </Link>
       </>
@@ -59,7 +59,7 @@ export function FormularioRestablecer() {
       <>
         <Titulo>Contraseña actualizada</Titulo>
         <Aviso tipo="exito">Ya puede iniciar sesión con su nueva contraseña.</Aviso>
-        <Link href="/login" className="mt-4 inline-block text-indigo-700 underline">
+        <Link href="/login" className="mt-4 inline-block text-marca-700 underline">
           Iniciar sesión
         </Link>
       </>

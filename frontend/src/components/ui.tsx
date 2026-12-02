@@ -11,9 +11,10 @@ import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { IconoAlerta, IconoCheck, IconoInfo } from "@/components/iconos";
 
 const ESTILO_CAMPO =
-  "rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-xs transition-colors " +
-  "placeholder:text-slate-400 hover:border-slate-400 focus:border-indigo-500 focus:outline-none " +
-  "focus:ring-4 focus:ring-indigo-100 aria-invalid:border-red-500 aria-invalid:focus:ring-red-100";
+  "min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-tinta shadow-xs " +
+  "transition-[border-color,box-shadow] duration-150 placeholder:text-slate-400 " +
+  "hover:border-slate-400 focus:border-marca-600 focus:ring-4 focus:ring-marca-100 " +
+  "focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:ring-red-100";
 
 type PropsCampo = ComponentProps<"input"> & {
   etiqueta: string;
@@ -95,11 +96,15 @@ type Variante = "primario" | "secundario" | "peligro" | "fantasma";
 
 const ESTILOS_BOTON: Record<Variante, string> = {
   primario:
-    "bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 hover:shadow-md active:bg-indigo-800",
+    "bg-marca-700 text-white shadow-sm shadow-marca-900/20 hover:bg-marca-800 " +
+    "hover:shadow-md hover:shadow-marca-900/20 active:bg-marca-900",
   secundario:
-    "border border-slate-300 bg-white text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50",
-  peligro: "bg-red-600 text-white shadow-sm hover:bg-red-700 hover:shadow-md active:bg-red-800",
-  fantasma: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+    "border border-slate-300 bg-white text-slate-700 shadow-xs hover:border-marca-300 " +
+    "hover:bg-marca-50 hover:text-marca-800",
+  peligro:
+    "border border-red-200 bg-white text-red-700 shadow-xs hover:border-red-600 " +
+    "hover:bg-red-600 hover:text-white",
+  fantasma: "text-slate-600 hover:bg-slate-100 hover:text-tinta",
 };
 
 export function Boton({
@@ -111,8 +116,9 @@ export function Boton({
   return (
     <button
       className={
-        "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium " +
-        "transition-all duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 " +
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm " +
+        "font-semibold transition-all duration-200 active:scale-[0.98] " +
+        "disabled:pointer-events-none disabled:opacity-50 " +
         `${ESTILOS_BOTON[variante]} ${className}`
       }
       {...props}
@@ -144,7 +150,11 @@ const ESTILOS_AVISO: Record<
     prefijo: "Listo:",
     Icono: IconoCheck,
   },
-  info: { clases: "border-sky-200 bg-sky-50 text-sky-800", prefijo: "Aviso:", Icono: IconoInfo },
+  info: {
+    clases: "border-marca-200 bg-marca-50 text-marca-900",
+    prefijo: "Aviso:",
+    Icono: IconoInfo,
+  },
 };
 
 /** Aviso con ícono y texto de prefijo, para no depender solo del color. */
@@ -153,7 +163,7 @@ export function Aviso({ tipo = "info", children }: { tipo?: TipoAviso; children:
   return (
     <div
       role={tipo === "error" ? "alert" : "status"}
-      className={`flex animate-aparecer items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm ${clases}`}
+      className={`flex animate-aparecer items-start gap-2.5 rounded-xl border px-4 py-3 text-sm leading-relaxed ${clases}`}
     >
       <Icono className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
@@ -171,9 +181,11 @@ export function Titulo({
   descripcion?: ReactNode;
 }) {
   return (
-    <div className="mb-6">
-      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{children}</h1>
-      {descripcion && <p className="mt-1 text-sm text-slate-600">{descripcion}</p>}
+    <div className="mb-7">
+      <h1 className="text-2xl font-semibold text-tinta sm:text-[1.75rem]">{children}</h1>
+      {descripcion && (
+        <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-600">{descripcion}</p>
+      )}
     </div>
   );
 }
@@ -192,7 +204,7 @@ export function Esqueleto({ filas = 3 }: { filas?: number }) {
   return (
     <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
       {Array.from({ length: filas }, (_, i) => (
-        <div key={i} className="rounded-xl border border-slate-200 bg-white p-5">
+        <div key={i} className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <div className="esqueleto h-4 w-1/3" />
           <div className="esqueleto mt-3 h-3 w-full" />
           <div className="esqueleto mt-2 h-3 w-2/3" />
@@ -212,9 +224,11 @@ export function Tarjeta({
   return (
     <div
       className={
-        "entrada rounded-xl border border-slate-200 bg-white p-5 shadow-xs " +
+        "entrada rounded-2xl border border-slate-200/80 bg-white p-5 " +
+        "shadow-[0_1px_2px_rgb(15_42_61/0.04)] " +
         (interactiva
-          ? "transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md "
+          ? "transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-200 " +
+            "hover:shadow-lg hover:shadow-marca-900/[0.06] "
           : "") +
         className
       }
@@ -224,11 +238,11 @@ export function Tarjeta({
   );
 }
 
-type TonoInsignia = "gris" | "indigo" | "verde" | "ambar" | "rojo" | "azul";
+type TonoInsignia = "gris" | "marca" | "verde" | "ambar" | "rojo" | "azul";
 
 const ESTILOS_INSIGNIA: Record<TonoInsignia, string> = {
   gris: "bg-slate-100 text-slate-700 ring-slate-200",
-  indigo: "bg-indigo-50 text-indigo-700 ring-indigo-200",
+  marca: "bg-marca-50 text-marca-700 ring-marca-200",
   verde: "bg-emerald-50 text-emerald-700 ring-emerald-200",
   ambar: "bg-amber-50 text-amber-800 ring-amber-200",
   rojo: "bg-red-50 text-red-700 ring-red-200",
@@ -255,8 +269,10 @@ export function Insignia({
 /** Mensaje para listas vacías, con ícono. */
 export function EstadoVacio({ icono, children }: { icono: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex animate-aparecer flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-slate-600">
-      <span className="rounded-full bg-slate-100 p-3 text-slate-500">{icono}</span>
+    <div className="flex animate-aparecer flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/70 px-6 py-12 text-center text-slate-600">
+      <span className="rounded-2xl bg-marca-50 p-3.5 text-marca-600 ring-1 ring-marca-100">
+        {icono}
+      </span>
       <div className="text-sm">{children}</div>
     </div>
   );

@@ -99,12 +99,12 @@ export function FormularioLogin() {
         </Boton>
       </form>
       <div className="mt-4 flex flex-col gap-2 text-sm">
-        <Link href="/recuperar" className="text-indigo-700 underline">
+        <Link href="/recuperar" className="text-marca-700 underline">
           ¿Olvidó su contraseña?
         </Link>
         <p>
           ¿Busca empleo?{" "}
-          <Link href="/registro" className="text-indigo-700 underline">
+          <Link href="/registro" className="text-marca-700 underline">
             Cree su cuenta de candidato
           </Link>
         </p>

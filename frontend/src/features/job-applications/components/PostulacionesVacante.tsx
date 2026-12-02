@@ -66,7 +66,7 @@ export function PostulacionesVacante() {
     <>
       <Link
         href={`/reclutador/vacantes/${vacanteId}`}
-        className="group mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-indigo-700"
+        className="group mb-4 inline-flex items-center gap-1.5 self-start text-sm font-medium text-slate-600 transition-colors hover:text-marca-700"
       >
         <IconoFlechaIzquierda className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
         Volver a la vacante
@@ -84,7 +84,7 @@ export function PostulacionesVacante() {
               setPostulaciones(null);
               setEstado(e.target.value as EstadoPostulacion | "");
             }}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           >
             <option value="">Todos</option>
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
@@ -102,7 +102,7 @@ export function PostulacionesVacante() {
             id="filtro-nivel"
             value={nivel}
             onChange={(e) => setNivel(e.target.value as typeof nivel)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           >
             <option value="">Todos</option>
             <option value="alto">Alta</option>
@@ -118,7 +118,7 @@ export function PostulacionesVacante() {
         <EstadoVacio icono={<IconoUsuarios />}>No hay postulaciones con estos filtros.</EstadoVacio>
       )}
       {visibles.length > 0 && (
-        <div className="entrada overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs">
+        <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Postulaciones de la vacante</caption>
             <thead className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase">
@@ -149,7 +149,7 @@ export function PostulacionesVacante() {
                   <td className="px-4 py-3">
                     <Link
                       href={`/reclutador/postulaciones/${p.id}`}
-                      className="font-medium text-slate-900 hover:text-indigo-700"
+                      className="font-medium text-tinta hover:text-marca-700"
                     >
                       {p.nombre_candidato}
                     </Link>
@@ -180,7 +180,7 @@ export function PostulacionesVacante() {
                     <Link
                       href={`/reclutador/postulaciones/${p.id}`}
                       aria-label={`Ver revisión de ${p.nombre_candidato}`}
-                      className="group inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                      className="group inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-marca-300 hover:bg-marca-50 hover:text-marca-700"
                     >
                       Ver revisión
                       <IconoFlecha className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />

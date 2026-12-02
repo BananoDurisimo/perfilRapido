@@ -38,7 +38,7 @@ export function VerificacionCorreo() {
       <>
         <Titulo>Correo verificado</Titulo>
         <Aviso tipo="exito">Su cuenta está activa.</Aviso>
-        <Link href="/login" className="mt-4 inline-block text-indigo-700 underline">
+        <Link href="/login" className="mt-4 inline-block text-marca-700 underline">
           Iniciar sesión
         </Link>
       </>

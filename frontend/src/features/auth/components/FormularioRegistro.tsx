@@ -58,7 +58,7 @@ export function FormularioRegistro() {
         <Aviso tipo={resultado.correo_enviado ? "exito" : "info"}>{resultado.mensaje}</Aviso>
         <p className="mt-4 text-sm text-slate-700">
           Debe verificar su correo antes de ingresar. ¿No le llegó?{" "}
-          <Link href="/verificar-correo" className="text-indigo-700 underline">
+          <Link href="/verificar-correo" className="text-marca-700 underline">
             Solicitar un nuevo enlace
           </Link>
           .
@@ -112,7 +112,7 @@ export function FormularioRegistro() {
             />
             <label htmlFor="acepta_politica" className="text-sm text-slate-800">
               Autorizo el tratamiento de mis datos personales según la{" "}
-              <Link href="/politica-de-datos" target="_blank" className="text-indigo-700 underline">
+              <Link href="/politica-de-datos" target="_blank" className="text-marca-700 underline">
                 política de tratamiento de datos
               </Link>{" "}
               (Ley 1581 de 2012).
@@ -131,7 +131,7 @@ export function FormularioRegistro() {
       </form>
       <p className="mt-4 text-sm">
         ¿Ya tiene cuenta?{" "}
-        <Link href="/login" className="text-indigo-700 underline">
+        <Link href="/login" className="text-marca-700 underline">
           Inicie sesión
         </Link>
       </p>

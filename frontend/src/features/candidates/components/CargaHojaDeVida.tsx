@@ -60,9 +60,9 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
   return (
     <section
       aria-labelledby="titulo-hoja"
-      className="entrada rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="entrada rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
-      <h2 id="titulo-hoja" className="text-lg font-semibold text-slate-900">
+      <h2 id="titulo-hoja" className="text-lg font-semibold text-tinta">
         Hoja de vida
       </h2>
       <p id="ayuda-hoja" className="mt-1 text-sm text-slate-600">
@@ -72,8 +72,8 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
       <div className="mt-4 flex flex-col gap-3">
         {exito && <Aviso tipo="exito">Procesamos su hoja de vida. Revise sus datos abajo.</Aviso>}
         {error && <Aviso tipo="error">{error}</Aviso>}
-        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center transition-colors hover:border-indigo-300 hover:bg-indigo-50/40">
-          <span className="rounded-full bg-white p-3 text-indigo-600 shadow-xs ring-1 ring-slate-200">
+        <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-4 py-6 text-center transition-colors hover:border-marca-300 hover:bg-marca-50/40">
+          <span className="rounded-full bg-white p-3 text-marca-600 shadow-xs ring-1 ring-slate-200">
             <IconoSubir />
           </span>
           <label htmlFor="archivo" className="text-sm font-medium text-slate-700">
@@ -86,7 +86,7 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             aria-describedby="ayuda-hoja"
             onChange={elegir}
-            className="max-w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white file:transition-colors hover:file:bg-indigo-700"
+            className="max-w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-marca-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white file:transition-colors hover:file:bg-marca-700"
           />
         </div>
         <Boton

@@ -35,12 +35,12 @@ function TarjetaResumen({
 }) {
   return (
     <section
-      className="entrada flex flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-xs transition-shadow duration-200 hover:shadow-md"
+      className="entrada flex flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-shadow duration-200 hover:shadow-md"
       style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
     >
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-sm font-medium tracking-wide text-slate-500 uppercase">{titulo}</h2>
-        <span className="rounded-lg bg-indigo-50 p-2 text-indigo-600">{icono}</span>
+        <span className="rounded-lg bg-marca-50 p-2 text-marca-600">{icono}</span>
       </div>
       {children}
     </section>
@@ -48,14 +48,14 @@ function TarjetaResumen({
 }
 
 function Total({ valor }: { valor: number }) {
-  return <p className="mb-3 text-4xl font-semibold tracking-tight text-slate-900">{valor}</p>;
+  return <p className="mb-3 text-4xl font-semibold tracking-tight text-tinta">{valor}</p>;
 }
 
 function Fila({ etiqueta, valor }: { etiqueta: string; valor: number }) {
   return (
     <div className="flex justify-between border-b border-slate-100 py-1.5 last:border-0">
       <dt className="text-slate-600">{etiqueta}</dt>
-      <dd className="font-semibold text-slate-900 tabular-nums">{valor}</dd>
+      <dd className="font-semibold text-tinta tabular-nums">{valor}</dd>
     </div>
   );
 }
@@ -83,7 +83,7 @@ function BarraNiveles({ alto, medio, bajo }: { alto: number; medio: number; bajo
 }
 
 const ENLACE =
-  "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-indigo-700";
+  "group mt-auto inline-flex items-center gap-1 self-start pt-4 text-sm font-medium text-marca-700";
 
 export function DashboardReclutador() {
   const [resumen, setResumen] = useState<Resumen | null>(null);

@@ -78,7 +78,7 @@ export function FormularioVacante({
     <form
       onSubmit={guardar}
       noValidate
-      className="entrada flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      className="entrada flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Campo etiqueta="Cargo" nombre="cargo" defaultValue={vacante?.cargo} error={errores.cargo} />
@@ -119,7 +119,7 @@ export function FormularioVacante({
                 name={`habilidad-${requisito.clave}`}
                 defaultValue={requisito.habilidad}
                 maxLength={100}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
               />
             </div>
             <div className="flex w-36 flex-col gap-1">
@@ -134,7 +134,7 @@ export function FormularioVacante({
                 name={`nivel-${requisito.clave}`}
                 defaultValue={requisito.nivel}
                 maxLength={30}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 focus:outline-none"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 shadow-xs transition-colors hover:border-slate-400 focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
               />
             </div>
             <Boton

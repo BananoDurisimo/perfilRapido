@@ -14,7 +14,7 @@ export default function PaginaRecuperar() {
         nueva contraseña. El enlace vence en 1 hora.
       </p>
       <FormularioCorreo ruta="/auth/recuperar-contrasena" textoBoton="Enviar enlace" />
-      <Link href="/login" className="mt-4 inline-block text-sm text-indigo-700 underline">
+      <Link href="/login" className="mt-4 inline-block text-sm text-marca-700 underline">
         Volver al inicio de sesión
       </Link>
     </>
