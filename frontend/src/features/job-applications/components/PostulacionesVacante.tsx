@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import { IconoFlechaIzquierda, IconoUsuarios } from "@/components/iconos";
+import { IconoFlecha, IconoFlechaIzquierda, IconoUsuarios } from "@/components/iconos";
 import { Aviso, Esqueleto, EstadoVacio, Insignia, Titulo } from "@/components/ui";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { NivelCoincidencia } from "@/features/analysis/components/PanelAnalisis";
@@ -136,7 +136,10 @@ export function PostulacionesVacante() {
                   Análisis
                 </th>
                 <th scope="col" className="px-4 py-3 font-medium">
-                  Revisión
+                  Perfil
+                </th>
+                <th scope="col" className="px-4 py-3 font-medium">
+                  <span className="sr-only">Acciones</span>
                 </th>
               </tr>
             </thead>
@@ -172,6 +175,16 @@ export function PostulacionesVacante() {
                     ) : (
                       <span className="text-slate-400">—</span>
                     )}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <Link
+                      href={`/reclutador/postulaciones/${p.id}`}
+                      aria-label={`Ver revisión de ${p.nombre_candidato}`}
+                      className="group inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700"
+                    >
+                      Ver revisión
+                      <IconoFlecha className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </Link>
                   </td>
                 </tr>
               ))}
