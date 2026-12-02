@@ -13,10 +13,12 @@ import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRegistro } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 type Respuesta = { mensaje: string; correo_enviado: boolean };
 
 export function FormularioRegistro() {
+  const t = useTexto();
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<Respuesta | null>(null);
@@ -58,14 +60,14 @@ export function FormularioRegistro() {
     return (
       <>
         <Volver onClick={() => setResultado(null)} className="mb-3">
-          Volver al registro
+          {t("Volver al registro")}
         </Volver>
-        <Titulo>Revise su correo</Titulo>
+        <Titulo>{t("Revise su correo")}</Titulo>
         <Aviso tipo={resultado.correo_enviado ? "exito" : "info"}>{resultado.mensaje}</Aviso>
         <p className="mt-4 text-sm text-slate-700">
-          Debe verificar su correo antes de ingresar. ¿No le llegó?{" "}
+          {t("Debe verificar su correo antes de ingresar. ¿No le llegó?")}{" "}
           <Link href="/verificar-correo" className="text-enlace underline">
-            Solicitar un nuevo enlace
+            {t("Solicitar un nuevo enlace")}
           </Link>
           .
         </p>
@@ -73,7 +75,7 @@ export function FormularioRegistro() {
           href="/login"
           className="mt-6 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-marca-700 px-4 text-sm font-semibold text-white transition-colors hover:bg-marca-800"
         >
-          Ir a iniciar sesión
+          {t("Ir a iniciar sesión")}
         </Link>
       </>
     );
@@ -82,20 +84,20 @@ export function FormularioRegistro() {
   return (
     <>
       <Volver href="/" className="mb-3">
-        Volver al inicio
+        {t("Volver al inicio")}
       </Volver>
-      <Titulo>Crear cuenta de candidato</Titulo>
+      <Titulo>{t("Crear cuenta de candidato")}</Titulo>
       <form onSubmit={enviar} noValidate className="flex flex-col gap-4">
         {error && <Aviso tipo="error">{error}</Aviso>}
         <Campo
-          etiqueta="Nombre completo"
+          etiqueta={t("Nombre completo")}
           nombre="nombre"
           autoComplete="name"
           defaultValue={previos.nombre}
           error={errores.nombre}
         />
         <Campo
-          etiqueta="Correo electrónico"
+          etiqueta={t("Correo electrónico")}
           nombre="correo"
           type="email"
           autoComplete="email"
@@ -103,15 +105,15 @@ export function FormularioRegistro() {
           error={errores.correo}
         />
         <Campo
-          etiqueta="Contraseña"
+          etiqueta={t("Contraseña")}
           nombre="contrasena"
           type="password"
           autoComplete="new-password"
-          ayuda="Mínimo 8 caracteres."
+          ayuda={t("Mínimo 8 caracteres.")}
           error={errores.contrasena}
         />
         <Campo
-          etiqueta="Confirmar contraseña"
+          etiqueta={t("Confirmar contraseña")}
           nombre="confirmacion"
           type="password"
           autoComplete="new-password"
@@ -128,28 +130,28 @@ export function FormularioRegistro() {
               aria-describedby={errores.acepta_politica ? "acepta_politica-error" : undefined}
             />
             <label htmlFor="acepta_politica" className="text-sm text-slate-800">
-              Autorizo el tratamiento de mis datos personales según la{" "}
+              {t("Autorizo el tratamiento de mis datos personales según la")}{" "}
               <Link href="/politica-de-datos" target="_blank" className="text-enlace underline">
-                política de tratamiento de datos
+                {t("política de tratamiento de datos")}
               </Link>{" "}
-              (Ley 1581 de 2012).
+              {t("(Ley 1581 de 2012).")}
             </label>
           </div>
           {errores.acepta_politica && (
             <p id="acepta_politica-error" className="text-sm text-red-700">
-              {errores.acepta_politica}
+              {t(errores.acepta_politica)}
             </p>
           )}
         </div>
         <Boton type="submit" disabled={enviando} className="w-full py-2.5">
           {enviando && <Spinner />}
-          {enviando ? "Creando cuenta…" : "Crear cuenta"}
+          {enviando ? t("Creando cuenta…") : t("Crear cuenta")}
         </Boton>
       </form>
       <p className="mt-4 text-sm">
-        ¿Ya tiene cuenta?{" "}
+        {t("¿Ya tiene cuenta?")}{" "}
         <Link href="/login" className="text-enlace underline">
-          Inicie sesión
+          {t("Inicie sesión")}
         </Link>
       </p>
     </>

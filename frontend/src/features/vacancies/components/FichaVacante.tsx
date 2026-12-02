@@ -1,3 +1,5 @@
+"use client";
+
 /** Información completa de una vacante publicada con el botón de postulación (RF-07, RF-11). */
 
 import type { ReactNode } from "react";
@@ -5,8 +7,8 @@ import type { ReactNode } from "react";
 import { BotonPostulacion } from "@/features/job-applications/components/BotonPostulacion";
 import { ResumenOferta } from "@/features/vacancies/components/ResumenOferta";
 import type { Vacante } from "@/lib/esquemas";
-
-const formatoFecha = new Intl.DateTimeFormat("es-CO", { dateStyle: "long" });
+import { formatearFecha } from "@/lib/idioma";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
@@ -20,6 +22,8 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 const TEXTO = "leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-slate-700";
 
 export function FichaVacante({ vacante }: { vacante: Vacante }) {
+  const t = useTexto();
+  const idioma = useIdioma();
   return (
     <article className="entrada overflow-hidden rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
       <header className="flex flex-col gap-4 border-b border-slate-200/70 bg-gradient-to-r from-marca-50/70 to-superficie px-4 py-5 sm:px-6">
@@ -28,20 +32,22 @@ export function FichaVacante({ vacante }: { vacante: Vacante }) {
             {vacante.cargo}
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Publicada el {formatoFecha.format(new Date(vacante.fecha_creacion))}
+            {t("Publicada el {fecha}", {
+              fecha: formatearFecha(vacante.fecha_creacion, idioma, { dateStyle: "long" }),
+            })}
           </p>
         </div>
         {/* La clave reinicia el estado de la postulación al cambiar de vacante. */}
         <BotonPostulacion key={vacante.id} vacanteId={vacante.id} />
       </header>
       <div className="flex flex-col gap-6 px-4 py-5 sm:p-6">
-        <Seccion titulo="Resumen">
+        <Seccion titulo={t("Resumen")}>
           <ResumenOferta oferta={vacante} />
         </Seccion>
-        <Seccion titulo="Descripción">
+        <Seccion titulo={t("Descripción")}>
           <p className={TEXTO}>{vacante.descripcion}</p>
         </Seccion>
-        <Seccion titulo="Habilidades necesarias">
+        <Seccion titulo={t("Habilidades necesarias")}>
           {vacante.requisitos.length > 0 ? (
             <ul className="flex flex-wrap gap-2">
               {vacante.requisitos.map((r) => (
@@ -55,15 +61,15 @@ export function FichaVacante({ vacante }: { vacante: Vacante }) {
               ))}
             </ul>
           ) : (
-            <p className="text-slate-500">No especificadas</p>
+            <p className="text-slate-500">{t("No especificadas")}</p>
           )}
         </Seccion>
         <div className="grid gap-6 sm:grid-cols-2">
-          <Seccion titulo="Formación requerida">
-            <p className={TEXTO}>{vacante.formacion_requerida ?? "No especificada"}</p>
+          <Seccion titulo={t("Formación requerida")}>
+            <p className={TEXTO}>{vacante.formacion_requerida ?? t("No especificada")}</p>
           </Seccion>
-          <Seccion titulo="Experiencia requerida">
-            <p className={TEXTO}>{vacante.experiencia_requerida ?? "No especificada"}</p>
+          <Seccion titulo={t("Experiencia requerida")}>
+            <p className={TEXTO}>{vacante.experiencia_requerida ?? t("No especificada")}</p>
           </Seccion>
         </div>
       </div>

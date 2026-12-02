@@ -19,6 +19,7 @@ import {
   ETIQUETAS_TIPO_CONTRATO,
   type Vacante,
 } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 type Requisito = { clave: number; habilidad: string; nivel: string };
 
@@ -29,6 +30,7 @@ export function FormularioVacante({
   vacante?: Vacante;
   onGuardada: (vacante: Vacante) => void;
 }) {
+  const t = useTexto();
   // Claves deterministas (0, 1, 2…): el servidor y el navegador generan los mismos
   // nombres de campo al hidratar la página prerenderizada (defecto E-06).
   const [requisitos, setRequisitos] = useState<Requisito[]>(() =>
@@ -92,84 +94,93 @@ export function FormularioVacante({
       className="entrada flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <Campo etiqueta="Cargo" nombre="cargo" defaultValue={vacante?.cargo} error={errores.cargo} />
+      <Campo
+        etiqueta={t("Cargo")}
+        nombre="cargo"
+        defaultValue={vacante?.cargo}
+        error={errores.cargo}
+      />
       <fieldset className="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-        <legend className="px-1 text-sm font-medium text-slate-700">Resumen de la oferta</legend>
+        <legend className="px-1 text-sm font-medium text-slate-700">
+          {t("Resumen de la oferta")}
+        </legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo
-            etiqueta="Salario"
+            etiqueta={t("Salario")}
             nombre="salario"
             maxLength={100}
-            placeholder="$3.000.000 mensuales"
+            placeholder={t("$3.000.000 mensuales")}
             defaultValue={vacante?.salario ?? ""}
             error={errores.salario}
           />
           <Seleccion
             id="tipo_contrato"
             name="tipo_contrato"
-            etiqueta="Tipo de contrato"
+            etiqueta={t("Tipo de contrato")}
             completo
             defaultValue={vacante?.tipo_contrato ?? ""}
           >
-            <option value="">Sin especificar</option>
+            <option value="">{t("Sin especificar")}</option>
             {Object.entries(ETIQUETAS_TIPO_CONTRATO).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </Seleccion>
           <Seleccion
             id="jornada"
             name="jornada"
-            etiqueta="Tiempo"
+            etiqueta={t("Tiempo")}
             completo
             defaultValue={vacante?.jornada ?? ""}
           >
-            <option value="">Sin especificar</option>
+            <option value="">{t("Sin especificar")}</option>
             {Object.entries(ETIQUETAS_JORNADA).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </Seleccion>
           <Seleccion
             id="modalidad"
             name="modalidad"
-            etiqueta="Modalidad"
+            etiqueta={t("Modalidad")}
             completo
             defaultValue={vacante?.modalidad ?? ""}
           >
-            <option value="">Sin especificar</option>
+            <option value="">{t("Sin especificar")}</option>
             {Object.entries(ETIQUETAS_MODALIDAD).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </Seleccion>
         </div>
       </fieldset>
       <AreaTexto
-        etiqueta="Descripción"
+        etiqueta={t("Descripción")}
         nombre="descripcion"
         rows={5}
         defaultValue={vacante?.descripcion}
         error={errores.descripcion}
       />
       <AreaTexto
-        etiqueta="Formación requerida"
+        etiqueta={t("Formación requerida")}
         nombre="formacion_requerida"
         defaultValue={vacante?.formacion_requerida ?? ""}
       />
       <AreaTexto
-        etiqueta="Experiencia requerida"
+        etiqueta={t("Experiencia requerida")}
         nombre="experiencia_requerida"
         defaultValue={vacante?.experiencia_requerida ?? ""}
       />
 
       <fieldset className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
-        <legend className="px-1 text-sm font-medium text-slate-700">Habilidades requeridas</legend>
+        <legend className="px-1 text-sm font-medium text-slate-700">
+          {t("Habilidades requeridas")}
+        </legend>
         {errores.requisitos && (
-          <p className="animate-aparecer-suave text-sm text-red-700">{errores.requisitos}</p>
+          <p className="animate-aparecer-suave text-sm text-red-700">{t(errores.requisitos)}</p>
         )}
         {requisitos.map((requisito, indice) => (
           <div key={requisito.clave} className="flex animate-aparecer flex-wrap items-end gap-2">
@@ -178,7 +189,7 @@ export function FormularioVacante({
                 htmlFor={`habilidad-${requisito.clave}`}
                 className="text-xs font-medium text-slate-600"
               >
-                Habilidad {indice + 1}
+                {t("Habilidad {numero}", { numero: indice + 1 })}
               </label>
               <input
                 id={`habilidad-${requisito.clave}`}
@@ -193,7 +204,7 @@ export function FormularioVacante({
                 htmlFor={`nivel-${requisito.clave}`}
                 className="text-xs font-medium text-slate-600"
               >
-                Nivel (opcional)
+                {t("Nivel (opcional)")}
               </label>
               <input
                 id={`nivel-${requisito.clave}`}
@@ -206,10 +217,10 @@ export function FormularioVacante({
             <Boton
               type="button"
               variante="secundario"
-              aria-label={`Quitar habilidad ${indice + 1}`}
+              aria-label={t("Quitar habilidad {numero}", { numero: indice + 1 })}
               onClick={() => setRequisitos((r) => r.filter((x) => x.clave !== requisito.clave))}
             >
-              Quitar
+              {t("Quitar")}
             </Boton>
           </div>
         ))}
@@ -225,13 +236,17 @@ export function FormularioVacante({
           }
         >
           <IconoMas className="h-4 w-4" />
-          Agregar habilidad
+          {t("Agregar habilidad")}
         </Boton>
       </fieldset>
 
       <Boton type="submit" disabled={enviando} className="self-start px-5 py-2.5">
         {enviando && <Spinner />}
-        {enviando ? "Guardando…" : vacante ? "Guardar cambios" : "Crear vacante (borrador)"}
+        {enviando
+          ? t("Guardando…")
+          : vacante
+            ? t("Guardar cambios")
+            : t("Crear vacante (borrador)")}
       </Boton>
     </form>
   );

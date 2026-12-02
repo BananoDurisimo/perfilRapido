@@ -13,10 +13,12 @@ import { InsigniaPostulacion } from "@/components/insignias";
 import { Aviso, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { PostulacionCandidato } from "@/lib/esquemas";
-
-const formatoFecha = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" });
+import { formatearFecha } from "@/lib/idioma";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export function MisPostulaciones() {
+  const t = useTexto();
+  const idioma = useIdioma();
   const [postulaciones, setPostulaciones] = useState<PostulacionCandidato[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,36 +30,36 @@ export function MisPostulaciones() {
 
   return (
     <>
-      <Titulo descripcion="Siga el estado de cada vacante a la que se ha postulado.">
-        Mis postulaciones
+      <Titulo descripcion={t("Siga el estado de cada vacante a la que se ha postulado.")}>
+        {t("Mis postulaciones")}
       </Titulo>
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && !postulaciones && <Esqueleto filas={2} />}
       {postulaciones?.length === 0 && (
         <EstadoVacio icono={<IconoLista />}>
-          Aún no se ha postulado.{" "}
+          {t("Aún no se ha postulado.")}{" "}
           <Link href="/vacantes" className="font-medium text-enlace hover:underline">
-            Ver vacantes publicadas
+            {t("Ver vacantes publicadas")}
           </Link>
         </EstadoVacio>
       )}
       {postulaciones && postulaciones.length > 0 && (
         <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
           <table role="table" className="tabla-tarjetas w-full text-left text-sm">
-            <caption className="sr-only">Mis postulaciones</caption>
+            <caption className="sr-only">{t("Mis postulaciones")}</caption>
             <thead
               role="rowgroup"
               className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
             >
               <tr role="row">
                 <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
-                  Vacante
+                  {t("Vacante")}
                 </th>
                 <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
-                  Fecha
+                  {t("Fecha")}
                 </th>
                 <th role="columnheader" scope="col" className="px-5 py-3 font-medium">
-                  Estado
+                  {t("Estado")}
                 </th>
               </tr>
             </thead>
@@ -73,7 +75,7 @@ export function MisPostulaciones() {
                     </Link>
                   </td>
                   <td role="cell" data-titulo="Fecha" className="md:px-5 md:py-3.5 text-slate-600">
-                    {formatoFecha.format(new Date(p.fecha))}
+                    {formatearFecha(p.fecha, idioma)}
                   </td>
                   <td role="cell" data-titulo="Estado" className="md:px-5 md:py-3.5">
                     <InsigniaPostulacion estado={p.estado} />

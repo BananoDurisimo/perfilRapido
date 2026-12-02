@@ -30,8 +30,9 @@ import {
   type PostulacionReclutador,
   type Vacante,
 } from "@/lib/esquemas";
+import { formatearFecha } from "@/lib/idioma";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
-const formatoFecha = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium" });
 const TEXTO_ANALISIS = {
   pendiente: "En proceso",
   en_procesamiento: "En proceso",
@@ -40,6 +41,8 @@ const TEXTO_ANALISIS = {
 } as const;
 
 export function PostulacionesVacante() {
+  const t = useTexto();
+  const idioma = useIdioma();
   const vacanteId = Number(useParams<{ id: string }>().id);
   const [vacante, setVacante] = useState<Vacante | null>(null);
   const [estado, setEstado] = useState<EstadoPostulacion | "">("");
@@ -74,70 +77,75 @@ export function PostulacionesVacante() {
   return (
     <>
       <Volver href={`/reclutador/vacantes/${vacanteId}`} className="mb-3">
-        Volver a la vacante
+        {t("Volver a la vacante")}
       </Volver>
-      <Titulo>Postulaciones{vacante ? `: ${vacante.cargo}` : ""}</Titulo>
+      <Titulo>
+        {t("Postulaciones")}
+        {vacante ? `: ${vacante.cargo}` : ""}
+      </Titulo>
       <BarraFiltros>
         <Seleccion
           id="filtro-estado"
-          etiqueta="Estado"
+          etiqueta={t("Estado")}
           value={estado}
           onChange={(e) => {
             setPostulaciones(null);
             setEstado(e.target.value as EstadoPostulacion | "");
           }}
         >
-          <option value="">Todos</option>
+          <option value="">{t("Todos")}</option>
           {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
             <option key={valor} value={valor}>
-              {texto}
+              {t(texto)}
             </option>
           ))}
         </Seleccion>
         <Seleccion
           id="filtro-nivel"
-          etiqueta="Nivel de coincidencia"
+          etiqueta={t("Nivel de coincidencia")}
           value={nivel}
           onChange={(e) => setNivel(e.target.value as typeof nivel)}
         >
-          <option value="">Todos</option>
-          <option value="alto">Alta</option>
-          <option value="medio">Media</option>
-          <option value="bajo">Baja</option>
+          <option value="">{t("Todos")}</option>
+          <option value="alto">{t("Alta")}</option>
+          <option value="medio">{t("Media")}</option>
+          <option value="bajo">{t("Baja")}</option>
         </Seleccion>
       </BarraFiltros>
 
       {error && <Aviso tipo="error">{error}</Aviso>}
       {!error && postulaciones === null && <Esqueleto filas={3} />}
       {postulaciones && visibles.length === 0 && (
-        <EstadoVacio icono={<IconoUsuarios />}>No hay postulaciones con estos filtros.</EstadoVacio>
+        <EstadoVacio icono={<IconoUsuarios />}>
+          {t("No hay postulaciones con estos filtros.")}
+        </EstadoVacio>
       )}
       {visibles.length > 0 && (
         <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
           <table role="table" className="tabla-tarjetas w-full text-left text-sm">
-            <caption className="sr-only">Postulaciones de la vacante</caption>
+            <caption className="sr-only">{t("Postulaciones de la vacante")}</caption>
             <thead
               role="rowgroup"
               className="border-b border-slate-200 bg-slate-50 text-xs tracking-wide text-slate-500 uppercase"
             >
               <tr role="row">
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  Candidato
+                  {t("Candidato")}
                 </th>
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  Fecha
+                  {t("Fecha")}
                 </th>
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  Estado
+                  {t("Estado")}
                 </th>
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  Análisis
+                  {t("Análisis")}
                 </th>
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  Perfil
+                  {t("Perfil")}
                 </th>
                 <th role="columnheader" scope="col" className="px-4 py-3 font-medium">
-                  <span className="sr-only">Acciones</span>
+                  <span className="sr-only">{t("Acciones")}</span>
                 </th>
               </tr>
             </thead>
@@ -153,7 +161,7 @@ export function PostulacionesVacante() {
                     </Link>
                   </td>
                   <td role="cell" data-titulo="Fecha" className="md:px-4 md:py-3 text-slate-600">
-                    {formatoFecha.format(new Date(p.fecha))}
+                    {formatearFecha(p.fecha, idioma)}
                   </td>
                   <td role="cell" data-titulo="Estado" className="md:px-4 md:py-3">
                     <InsigniaPostulacion estado={p.estado} />
@@ -163,13 +171,16 @@ export function PostulacionesVacante() {
                       <NivelCoincidencia nivel={p.nivel_coincidencia} />
                     ) : (
                       <span className="text-slate-500">
-                        {(p.estado_analisis && TEXTO_ANALISIS[p.estado_analisis]) || "Sin análisis"}
+                        {t(
+                          (p.estado_analisis && TEXTO_ANALISIS[p.estado_analisis]) ||
+                            "Sin análisis",
+                        )}
                       </span>
                     )}
                   </td>
                   <td role="cell" data-titulo="Perfil" className="md:px-4 md:py-3">
                     {p.requiere_revision ? (
-                      <Insignia tono="ambar">Revisar perfil</Insignia>
+                      <Insignia tono="ambar">{t("Revisar perfil")}</Insignia>
                     ) : (
                       <span className="text-slate-500">—</span>
                     )}
@@ -177,10 +188,10 @@ export function PostulacionesVacante() {
                   <td role="cell" className="md:px-4 md:py-3 text-right">
                     <Link
                       href={`/reclutador/postulaciones/${p.id}`}
-                      aria-label={`Ver revisión de ${p.nombre_candidato}`}
+                      aria-label={t("Ver revisión de {nombre}", { nombre: p.nombre_candidato })}
                       className="group inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-slate-300 bg-superficie px-3 py-1.5 text-xs max-md:w-full md:min-h-9 font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-marca-300 hover:bg-marca-50 hover:text-enlace"
                     >
-                      Ver revisión
+                      {t("Ver revisión")}
                       <IconoFlecha className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   </td>

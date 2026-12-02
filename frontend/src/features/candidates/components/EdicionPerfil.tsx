@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { AreaTexto, Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function EdicionPerfil({
   perfil,
@@ -15,6 +16,7 @@ export function EdicionPerfil({
   perfil: Perfil;
   onGuardado: (perfil: Perfil) => void;
 }) {
+  const t = useTexto();
   const [error, setError] = useState<string | null>(null);
   const [guardado, setGuardado] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -55,16 +57,17 @@ export function EdicionPerfil({
       className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
     >
       <h2 id="titulo-datos" className="text-lg font-semibold text-tinta">
-        Mis datos profesionales
+        {t("Mis datos profesionales")}
       </h2>
       <p className="mt-1 text-sm text-slate-600">
-        Revise y corrija la información que extrajimos de su hoja de vida.
+        {t("Revise y corrija la información que extrajimos de su hoja de vida.")}
       </p>
       {perfil.requiere_revision && (
         <div className="mt-3">
           <Aviso tipo="info">
-            Encontramos texto oculto o instrucciones en su hoja de vida. Lo excluimos del análisis y
-            el reclutador revisará su perfil.
+            {t(
+              "Encontramos texto oculto o instrucciones en su hoja de vida. Lo excluimos del análisis y el reclutador revisará su perfil.",
+            )}
           </Aviso>
         </div>
       )}
@@ -74,36 +77,40 @@ export function EdicionPerfil({
         onSubmit={guardar}
         className="mt-4 flex flex-col gap-4"
       >
-        {guardado && <Aviso tipo="exito">Guardamos sus cambios.</Aviso>}
+        {guardado && <Aviso tipo="exito">{t("Guardamos sus cambios.")}</Aviso>}
         {error && <Aviso tipo="error">{error}</Aviso>}
         <Campo
-          etiqueta="Teléfono"
+          etiqueta={t("Teléfono")}
           nombre="telefono"
           type="tel"
           maxLength={30}
           defaultValue={perfil.telefono ?? ""}
         />
-        <AreaTexto etiqueta="Formación" nombre="formacion" defaultValue={perfil.formacion ?? ""} />
         <AreaTexto
-          etiqueta="Experiencia"
+          etiqueta={t("Formación")}
+          nombre="formacion"
+          defaultValue={perfil.formacion ?? ""}
+        />
+        <AreaTexto
+          etiqueta={t("Experiencia")}
           nombre="experiencia"
           rows={6}
           defaultValue={perfil.experiencia ?? ""}
         />
         <AreaTexto
-          etiqueta="Certificaciones"
+          etiqueta={t("Certificaciones")}
           nombre="certificaciones"
           defaultValue={perfil.certificaciones ?? ""}
         />
         <Campo
-          etiqueta="Habilidades"
+          etiqueta={t("Habilidades")}
           nombre="habilidades"
-          ayuda="Separadas por comas. Ejemplo: Python, SQL, Excel avanzado."
+          ayuda={t("Separadas por comas. Ejemplo: Python, SQL, Excel avanzado.")}
           defaultValue={perfil.habilidades.join(", ")}
         />
         <Boton type="submit" disabled={enviando} className="self-start">
           {enviando && <Spinner />}
-          {enviando ? "Guardando…" : "Guardar cambios"}
+          {enviando ? t("Guardando…") : t("Guardar cambios")}
         </Boton>
       </form>
     </section>

@@ -11,10 +11,12 @@ import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaCorreo } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 type Props = { ruta: string; textoBoton: string };
 
 export function FormularioCorreo({ ruta, textoBoton }: Props) {
+  const t = useTexto();
   const [errorCampo, setErrorCampo] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export function FormularioCorreo({ ruta, textoBoton }: Props) {
       {mensaje && <Aviso tipo="exito">{mensaje}</Aviso>}
       {error && <Aviso tipo="error">{error}</Aviso>}
       <Campo
-        etiqueta="Correo electrónico"
+        etiqueta={t("Correo electrónico")}
         nombre="correo"
         type="email"
         autoComplete="email"
@@ -58,7 +60,7 @@ export function FormularioCorreo({ ruta, textoBoton }: Props) {
       />
       <Boton type="submit" disabled={enviando} className="w-full py-2.5">
         {enviando && <Spinner />}
-        {enviando ? "Enviando…" : textoBoton}
+        {enviando ? t("Enviando…") : t(textoBoton)}
       </Boton>
     </form>
   );

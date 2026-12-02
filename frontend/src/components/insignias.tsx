@@ -1,5 +1,6 @@
 /** Insignias de estado con texto; el color solo refuerza el significado. */
 
+import { T } from "@/components/T";
 import { Insignia } from "@/components/ui";
 import {
   ETIQUETAS_ESTADO_POSTULACION,
@@ -19,12 +20,18 @@ const TONO_VACANTE = { borrador: "gris", publicada: "verde", cerrada: "rojo" } a
 
 export function InsigniaPostulacion({ estado }: { estado: EstadoPostulacion }) {
   return (
-    <Insignia tono={TONO_POSTULACION[estado]}>{ETIQUETAS_ESTADO_POSTULACION[estado]}</Insignia>
+    <Insignia tono={TONO_POSTULACION[estado]}>
+      <T>{ETIQUETAS_ESTADO_POSTULACION[estado]}</T>
+    </Insignia>
   );
 }
 
 export function InsigniaVacante({ estado }: { estado: Vacante["estado"] }) {
-  return <Insignia tono={TONO_VACANTE[estado]}>{ETIQUETAS_ESTADO_VACANTE[estado]}</Insignia>;
+  return (
+    <Insignia tono={TONO_VACANTE[estado]}>
+      <T>{ETIQUETAS_ESTADO_VACANTE[estado]}</T>
+    </Insignia>
+  );
 }
 
 /** Lista de habilidades como chips. */

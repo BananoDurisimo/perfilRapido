@@ -7,6 +7,7 @@ sesión con su rol, y solo el administrador accede a estos endpoints.
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import text
 
 from app.interfaces.cli.crear_administrador import main as crear_administrador
 from tests.integration.conftest import CONTRASENA, requiere_base
@@ -233,3 +234,36 @@ def test_no_se_elimina_un_reclutador_con_vacantes(cliente, admin, crear_cuenta, 
 
     assert respuesta.json()["error"]["codigo"] == "USUARIO_CON_VACANTES"
     assert reclutador_id in {u["id"] for u in cliente.get("/admin/usuarios", headers=admin).json()}
+
+
+def test_vacantes_demo_no_crea_usuarios_ni_repite_vacantes(
+    cliente, base_migrada, crear_cuenta, autenticar, monkeypatch
+):
+    from app.interfaces.cli import vacantes_demo
+
+    dominio = f"{uuid4().hex[:8]}.ejemplo.test"
+    monkeypatch.setattr(vacantes_demo, "DOMINIO", dominio)
+
+    def contar_usuarios():
+        with base_migrada.connect() as conexion:
+            return conexion.execute(text("SELECT count(*) FROM usuario")).scalar_one()
+
+    # Sin los reclutadores de demostración no hace nada.
+    antes = contar_usuarios()
+    assert vacantes_demo.cargar_vacantes_demo() is None
+    assert contar_usuarios() == antes
+
+    correos = [f"{usuario}@{dominio}" for _, usuario in vacantes_demo.RECLUTADORES]
+    for correo in correos:
+        crear_cuenta(correo, rol="reclutador")
+    antes = contar_usuarios()
+    assert "creadas: 8" in vacantes_demo.cargar_vacantes_demo()
+    assert vacantes_demo.cargar_vacantes_demo() is None
+    assert contar_usuarios() == antes
+
+    for correo in correos:
+        vacantes = cliente.get("/reclutador/vacantes", headers=autenticar(correo)).json()
+        assert len(vacantes) == 4
+        for vacante in vacantes:
+            assert vacante["estado"] == "publicada"
+            assert vacante["salario"] and vacante["modalidad"] and len(vacante["requisitos"]) == 4

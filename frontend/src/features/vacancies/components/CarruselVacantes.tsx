@@ -14,6 +14,7 @@ import { IconoFlecha, IconoFlechaIzquierda } from "@/components/iconos";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
 import { api } from "@/lib/api";
 import type { VacanteDestacada } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 const MAXIMO = 5;
 const ANCHO_TARJETA = "w-[85%] shrink-0 snap-start sm:w-80";
@@ -23,6 +24,7 @@ const ESTILO_FLECHA =
   "hover:bg-marca-50 hover:text-enlace disabled:pointer-events-none disabled:opacity-40";
 
 function TarjetaVacante({ vacante }: { vacante: VacanteDestacada }) {
+  const t = useTexto();
   const datos = datosDelResumen(vacante).filter((d) => d.valor);
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-slate-200/80 bg-superficie p-5 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:border-marca-300 hover:shadow-lg hover:shadow-marca-900/[0.06]">
@@ -39,18 +41,18 @@ function TarjetaVacante({ vacante }: { vacante: VacanteDestacada }) {
         {vacante.descripcion}
       </p>
       {datos.length > 0 && (
-        <ul aria-label="Resumen" className="mt-4 flex flex-col gap-1.5 text-sm text-slate-700">
+        <ul aria-label={t("Resumen")} className="mt-4 flex flex-col gap-1.5 text-sm text-slate-700">
           {datos.map(({ titulo, Icono, valor }) => (
             <li key={titulo} className="flex items-center gap-2">
               <Icono className="h-4 w-4 shrink-0 text-enlace" />
-              <span className="sr-only">{titulo}: </span>
-              {valor}
+              <span className="sr-only">{t(titulo)}: </span>
+              {t(valor ?? "")}
             </li>
           ))}
         </ul>
       )}
       <p className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-enlace">
-        Regístrese para postularse
+        {t("Regístrese para postularse")}
         <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </p>
     </article>
@@ -58,6 +60,7 @@ function TarjetaVacante({ vacante }: { vacante: VacanteDestacada }) {
 }
 
 export function CarruselVacantes() {
+  const t = useTexto();
   const lista = useRef<HTMLUListElement>(null);
   const [vacantes, setVacantes] = useState<VacanteDestacada[] | null>(null);
   const [posicion, setPosicion] = useState({ actual: 0, inicio: true, fin: false });
@@ -119,17 +122,17 @@ export function CarruselVacantes() {
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2 id="titulo-vacantes" className="text-2xl font-semibold text-tinta sm:text-3xl">
-            Vacantes recientes
+            {t("Vacantes recientes")}
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Cree su cuenta gratis y postúlese con su hoja de vida.
+            {t("Cree su cuenta gratis y postúlese con su hoja de vida.")}
           </p>
         </div>
         {vacantes && (
           <div className="hidden gap-2 sm:flex">
             <button
               type="button"
-              aria-label="Vacantes anteriores"
+              aria-label={t("Vacantes anteriores")}
               onClick={() => mover(-1)}
               disabled={posicion.inicio}
               className={ESTILO_FLECHA}
@@ -138,7 +141,7 @@ export function CarruselVacantes() {
             </button>
             <button
               type="button"
-              aria-label="Vacantes siguientes"
+              aria-label={t("Vacantes siguientes")}
               onClick={() => mover(1)}
               disabled={posicion.fin}
               className={ESTILO_FLECHA}
@@ -152,7 +155,7 @@ export function CarruselVacantes() {
       {vacantes === null ? (
         <div
           role="status"
-          aria-label="Cargando vacantes"
+          aria-label={t("Cargando vacantes")}
           className="mt-6 flex gap-4 overflow-hidden"
         >
           {Array.from({ length: 4 }, (_, i) => (

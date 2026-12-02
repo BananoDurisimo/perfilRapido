@@ -10,6 +10,7 @@ import { useState, type FormEvent } from "react";
 import { Aviso, Boton, Campo, ESTILO_FILTRO, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaUsuarioInterno, type UsuarioAdministrado } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export function FormularioUsuarioInterno({
   usuario,
@@ -20,6 +21,7 @@ export function FormularioUsuarioInterno({
   onGuardado: (usuario: UsuarioAdministrado) => void;
   onCancelar?: () => void;
 }) {
+  const t = useTexto();
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -61,14 +63,14 @@ export function FormularioUsuarioInterno({
       {error && <Aviso tipo="error">{error}</Aviso>}
       <div className="grid gap-3 sm:grid-cols-2">
         <Campo
-          etiqueta="Nombre"
+          etiqueta={t("Nombre")}
           nombre="nombre"
           id={`${prefijo}nombre`}
           defaultValue={usuario?.nombre}
           error={errores.nombre}
         />
         <Campo
-          etiqueta="Correo"
+          etiqueta={t("Correo")}
           nombre="correo"
           id={`${prefijo}correo`}
           type="email"
@@ -76,7 +78,7 @@ export function FormularioUsuarioInterno({
           error={errores.correo}
         />
         <Campo
-          etiqueta={usuario ? "Nueva contraseña (opcional)" : "Contraseña inicial"}
+          etiqueta={usuario ? t("Nueva contraseña (opcional)") : t("Contraseña inicial")}
           nombre="contrasena"
           id={`${prefijo}contrasena`}
           type="password"
@@ -85,7 +87,7 @@ export function FormularioUsuarioInterno({
         />
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${prefijo}rol`} className="text-sm font-medium text-slate-700">
-            Rol
+            {t("Rol")}
           </label>
           <select
             id={`${prefijo}rol`}
@@ -93,20 +95,20 @@ export function FormularioUsuarioInterno({
             defaultValue={usuario?.rol ?? "reclutador"}
             className={`${ESTILO_FILTRO} sm:min-h-11 sm:w-full`}
           >
-            <option value="reclutador">Reclutador</option>
-            <option value="administrador">Administrador</option>
+            <option value="reclutador">{t("Reclutador")}</option>
+            <option value="administrador">{t("Administrador")}</option>
           </select>
-          {errores.rol && <p className="text-sm text-red-700">{errores.rol}</p>}
+          {errores.rol && <p className="text-sm text-red-700">{t(errores.rol)}</p>}
         </div>
       </div>
       <div className="flex gap-2">
         <Boton type="submit" disabled={enviando}>
           {enviando && <Spinner />}
-          {enviando ? "Guardando…" : usuario ? "Guardar cambios" : "Crear usuario"}
+          {enviando ? t("Guardando…") : usuario ? t("Guardar cambios") : t("Crear usuario")}
         </Boton>
         {onCancelar && (
           <Boton type="button" variante="secundario" onClick={onCancelar}>
-            Cancelar
+            {t("Cancelar")}
           </Boton>
         )}
       </div>

@@ -10,6 +10,7 @@ import { useState } from "react";
 
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
+import { useTexto } from "@/lib/useTexto";
 
 type Estado =
   | { tipo: "inicial" }
@@ -18,6 +19,7 @@ type Estado =
   | { tipo: "error"; codigo: string; mensaje: string };
 
 export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
+  const t = useTexto();
   const [estado, setEstado] = useState<Estado>({ tipo: "inicial" });
 
   async function postularme() {
@@ -37,9 +39,9 @@ export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
   if (estado.tipo === "postulado") {
     return (
       <Aviso tipo="exito">
-        Te postulaste a esta vacante. Puedes seguir su estado en{" "}
+        {t("Te postulaste a esta vacante. Puedes seguir su estado en")}{" "}
         <Link href="/postulaciones" className="underline">
-          Mis postulaciones
+          {t("Mis postulaciones")}
         </Link>
         .
       </Aviso>
@@ -50,15 +52,15 @@ export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
     <div className="flex flex-col gap-3">
       {estado.tipo === "error" && (
         <Aviso tipo="error">
-          {estado.mensaje}{" "}
+          {t(estado.mensaje)}{" "}
           {estado.codigo === "SIN_HOJA_DE_VIDA" && (
             <Link href="/perfil" className="underline">
-              Cargar mi hoja de vida
+              {t("Cargar mi hoja de vida")}
             </Link>
           )}
           {estado.codigo === "POSTULACION_DUPLICADA" && (
             <Link href="/postulaciones" className="underline">
-              Ver mis postulaciones
+              {t("Ver mis postulaciones")}
             </Link>
           )}
         </Aviso>
@@ -69,7 +71,7 @@ export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
         className="self-start px-5 py-2.5"
       >
         {estado.tipo === "enviando" && <Spinner />}
-        {estado.tipo === "enviando" ? "Enviando postulación…" : "Postularme"}
+        {estado.tipo === "enviando" ? t("Enviando postulación…") : t("Postularme")}
       </Boton>
     </div>
   );

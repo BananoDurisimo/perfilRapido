@@ -25,6 +25,7 @@ import {
 import { FormularioUsuarioInterno } from "@/features/users/components/FormularioUsuarioInterno";
 import { api, mensajeDeError } from "@/lib/api";
 import type { UsuarioAdministrado } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 const ETIQUETAS_ROL = {
   administrador: "Administrador",
@@ -38,6 +39,7 @@ const ETIQUETAS_ESTADO = {
 } as const;
 
 export function GestionUsuarios() {
+  const t = useTexto();
   const [rol, setRol] = useState("");
   const [estado, setEstado] = useState("");
   const [usuarios, setUsuarios] = useState<UsuarioAdministrado[] | null>(null);
@@ -61,7 +63,9 @@ export function GestionUsuarios() {
   async function eliminar(usuario: UsuarioAdministrado) {
     if (
       !window.confirm(
-        `¿Eliminar la cuenta de ${usuario.nombre}? Se borrarán sus datos y no se puede deshacer.`,
+        t("¿Eliminar la cuenta de {nombre}? Se borrarán sus datos y no se puede deshacer.", {
+          nombre: usuario.nombre,
+        }),
       )
     ) {
       return;
@@ -71,7 +75,10 @@ export function GestionUsuarios() {
       await api(`/admin/usuarios/${usuario.id}`, { metodo: "DELETE" });
       setUsuarios((actuales) => (actuales ?? []).filter((u) => u.id !== usuario.id));
       setEditando((actual) => (actual === usuario.id ? null : actual));
-      setMensaje({ tipo: "exito", texto: `Se eliminó la cuenta de ${usuario.nombre}.` });
+      setMensaje({
+        tipo: "exito",
+        texto: t("Se eliminó la cuenta de {nombre}.", { nombre: usuario.nombre }),
+      });
     } catch (e) {
       setMensaje({ tipo: "error", texto: mensajeDeError(e) });
     }
@@ -96,7 +103,12 @@ export function GestionUsuarios() {
       );
       setMensaje({
         tipo: "exito",
-        texto: `Cuenta de ${usuario.nombre} ${accion === "desactivar" ? "desactivada" : "reactivada"}.`,
+        texto: t(
+          accion === "desactivar"
+            ? "Cuenta de {nombre} desactivada."
+            : "Cuenta de {nombre} reactivada.",
+          { nombre: usuario.nombre },
+        ),
       });
     } catch (e) {
       setMensaje({ tipo: "error", texto: mensajeDeError(e) });
@@ -105,8 +117,8 @@ export function GestionUsuarios() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Titulo descripcion="Cree cuentas para el equipo de selección y administre el acceso.">
-        Usuarios
+      <Titulo descripcion={t("Cree cuentas para el equipo de selección y administre el acceso.")}>
+        {t("Usuarios")}
       </Titulo>
 
       <section
@@ -114,44 +126,47 @@ export function GestionUsuarios() {
         className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
       >
         <h2 id="titulo-nuevo" className="mb-4 text-lg font-semibold text-tinta">
-          Nuevo usuario interno
+          {t("Nuevo usuario interno")}
         </h2>
         <FormularioUsuarioInterno
           onGuardado={(usuario) => {
             reemplazar(usuario);
-            setMensaje({ tipo: "exito", texto: `Se creó la cuenta de ${usuario.nombre}.` });
+            setMensaje({
+              tipo: "exito",
+              texto: t("Se creó la cuenta de {nombre}.", { nombre: usuario.nombre }),
+            });
           }}
         />
       </section>
 
       <section aria-labelledby="titulo-lista" className="flex flex-col gap-3">
         <h2 id="titulo-lista" className="text-lg font-semibold text-tinta">
-          Cuentas
+          {t("Cuentas")}
         </h2>
         <BarraFiltros className="mb-0">
           <Seleccion
             id="filtro-rol"
-            etiqueta="Rol"
+            etiqueta={t("Rol")}
             value={rol}
             onChange={(e) => setRol(e.target.value)}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {Object.entries(ETIQUETAS_ROL).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </Seleccion>
           <Seleccion
             id="filtro-estado-cuenta"
-            etiqueta="Estado"
+            etiqueta={t("Estado")}
             value={estado}
             onChange={(e) => setEstado(e.target.value)}
           >
-            <option value="">Todos</option>
+            <option value="">{t("Todos")}</option>
             {Object.entries(ETIQUETAS_ESTADO).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </Seleccion>
@@ -160,7 +175,9 @@ export function GestionUsuarios() {
         {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
         {!usuarios && !mensaje && <Esqueleto filas={3} />}
         {usuarios?.length === 0 && (
-          <EstadoVacio icono={<IconoUsuarios />}>No hay cuentas con estos filtros.</EstadoVacio>
+          <EstadoVacio icono={<IconoUsuarios />}>
+            {t("No hay cuentas con estos filtros.")}
+          </EstadoVacio>
         )}
         <ul className="flex flex-col gap-2">
           {usuarios?.map((usuario, i) => (
@@ -184,11 +201,11 @@ export function GestionUsuarios() {
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-tinta">{usuario.nombre}</p>
                     <p className="text-sm break-words [overflow-wrap:anywhere] text-slate-600">
-                      {usuario.correo} · {ETIQUETAS_ROL[usuario.rol]}
+                      {usuario.correo} · {t(ETIQUETAS_ROL[usuario.rol])}
                     </p>
                   </div>
                   <Insignia tono={usuario.estado === "activo" ? "verde" : "gris"}>
-                    {ETIQUETAS_ESTADO[usuario.estado]}
+                    {t(ETIQUETAS_ESTADO[usuario.estado])}
                   </Insignia>
                 </div>
                 <div className="flex w-full flex-wrap gap-2 *:flex-auto sm:w-auto sm:*:flex-none">
@@ -197,7 +214,7 @@ export function GestionUsuarios() {
                       variante="secundario"
                       onClick={() => setEditando(editando === usuario.id ? null : usuario.id)}
                     >
-                      Editar
+                      {t("Editar")}
                     </Boton>
                   )}
                   {usuario.estado === "inactivo" ? (
@@ -205,18 +222,18 @@ export function GestionUsuarios() {
                       variante="secundario"
                       onClick={() => cambiarEstado(usuario, "reactivar")}
                     >
-                      Reactivar
+                      {t("Reactivar")}
                     </Boton>
                   ) : (
                     <Boton
                       variante="secundario"
                       onClick={() => cambiarEstado(usuario, "desactivar")}
                     >
-                      Desactivar
+                      {t("Desactivar")}
                     </Boton>
                   )}
                   <Boton variante="peligro" onClick={() => eliminar(usuario)}>
-                    Eliminar
+                    {t("Eliminar")}
                   </Boton>
                 </div>
               </div>

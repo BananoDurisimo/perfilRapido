@@ -20,24 +20,27 @@ import {
   type DetallePostulacion,
   type EstadoPostulacion,
 } from "@/lib/esquemas";
+import { useTexto } from "@/lib/useTexto";
 
 export const INTERVALO_CONSULTA_MS = 5000;
 const MAXIMO_CONSULTAS = 24; // Dos minutos.
 
 function Dato({ titulo, valor }: { titulo: string; valor: string | null }) {
+  const t = useTexto();
   return (
     <div className="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
       <dt className="text-xs font-medium tracking-wide text-slate-500 uppercase">{titulo}</dt>
       <dd
         className={`mt-1 whitespace-pre-line [overflow-wrap:anywhere] ${valor ? "text-slate-800" : "text-slate-500 italic"}`}
       >
-        {valor || "No registrado"}
+        {valor || t("No registrado")}
       </dd>
     </div>
   );
 }
 
 export function DetallePostulacionReclutador() {
+  const t = useTexto();
   const id = Number(useParams<{ id: string }>().id);
   const [detalle, setDetalle] = useState<DetallePostulacion | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export function DetallePostulacionReclutador() {
   return (
     <div className="flex flex-col gap-5">
       <Volver href={`/reclutador/vacantes/${detalle.vacante_id}/postulaciones`}>
-        Volver a las postulaciones
+        {t("Volver a las postulaciones")}
       </Volver>
       <div className="flex flex-wrap items-center gap-4">
         <span
@@ -109,15 +112,18 @@ export function DetallePostulacionReclutador() {
           <h1 className="text-2xl font-semibold tracking-tight text-tinta">
             {detalle.nombre_candidato}
           </h1>
-          <p className="text-sm text-slate-600">Postulación a {detalle.cargo}</p>
+          <p className="text-sm text-slate-600">
+            {t("Postulación a {cargo}", { cargo: detalle.cargo })}
+          </p>
         </div>
         <InsigniaPostulacion estado={detalle.estado} />
       </div>
 
       {detalle.requiere_revision && (
         <Aviso tipo="info">
-          La hoja de vida tenía texto oculto o instrucciones para la IA. Se excluyeron del análisis;
-          revise el perfil con atención.
+          {t(
+            "La hoja de vida tenía texto oculto o instrucciones para la IA. Se excluyeron del análisis; revise el perfil con atención.",
+          )}
         </Aviso>
       )}
 
@@ -127,7 +133,7 @@ export function DetallePostulacionReclutador() {
       >
         <div className="flex w-full flex-col gap-1.5 sm:w-auto">
           <label htmlFor="estado" className="text-sm font-medium text-slate-700">
-            Estado de la postulación
+            {t("Estado de la postulación")}
           </label>
           <select
             id="estado"
@@ -138,14 +144,14 @@ export function DetallePostulacionReclutador() {
           >
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
               <option key={valor} value={valor}>
-                {texto}
+                {t(texto)}
               </option>
             ))}
           </select>
         </div>
         <Boton type="submit" disabled={guardando} className="w-full sm:w-auto">
           {guardando && <Spinner />}
-          {guardando ? "Guardando…" : "Guardar estado"}
+          {guardando ? t("Guardando…") : t("Guardar estado")}
         </Boton>
         {mensajeEstado && (
           <div className="w-full">
@@ -168,15 +174,15 @@ export function DetallePostulacionReclutador() {
           className="entrada rounded-2xl border border-slate-200/80 bg-superficie p-4 sm:p-6 shadow-[0_1px_2px_rgb(15_42_61/0.04)]"
         >
           <h2 id="titulo-perfil" className="text-lg font-semibold text-tinta">
-            Perfil del candidato
+            {t("Perfil del candidato")}
           </h2>
           <dl className="mt-4 flex flex-col gap-3">
-            <Dato titulo="Correo" valor={detalle.correo_candidato} />
-            <Dato titulo="Teléfono" valor={detalle.telefono} />
-            <Dato titulo="Formación" valor={detalle.formacion} />
-            <Dato titulo="Experiencia" valor={detalle.experiencia} />
-            <Dato titulo="Certificaciones" valor={detalle.certificaciones} />
-            <Dato titulo="Habilidades" valor={detalle.habilidades.join(", ")} />
+            <Dato titulo={t("Correo")} valor={detalle.correo_candidato} />
+            <Dato titulo={t("Teléfono")} valor={detalle.telefono} />
+            <Dato titulo={t("Formación")} valor={detalle.formacion} />
+            <Dato titulo={t("Experiencia")} valor={detalle.experiencia} />
+            <Dato titulo={t("Certificaciones")} valor={detalle.certificaciones} />
+            <Dato titulo={t("Habilidades")} valor={detalle.habilidades.join(", ")} />
           </dl>
         </section>
       </div>
