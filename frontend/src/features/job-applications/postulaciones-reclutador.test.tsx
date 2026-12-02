@@ -86,6 +86,10 @@ describe("postulaciones de una vacante", () => {
     expect(await screen.findByText("Candidato 1")).toBeInTheDocument();
     expect(screen.getByText("Coincidencia alta")).toBeInTheDocument();
     expect(screen.getByText("Con error")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver revisión de Candidato 1" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^\/reclutador\/postulaciones\/\d+$/),
+    );
 
     fireEvent.change(screen.getByLabelText("Nivel de coincidencia"), { target: { value: "bajo" } });
 

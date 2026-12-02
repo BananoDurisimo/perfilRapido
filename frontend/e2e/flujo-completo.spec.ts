@@ -121,7 +121,7 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
     .filter({ hasText: cargo })
     .getByRole("link", { name: "Ver postulaciones" })
     .click();
-  await reclutador.getByRole("link", { name: "Ana Prueba" }).click();
+  await reclutador.getByRole("link", { name: "Ver revisión de Ana Prueba" }).click();
   await expect(reclutador.getByText("Coincidencia alta")).toBeVisible({ timeout: 30_000 });
   await expect(reclutador.getByText(/Cumple 2 de 2 habilidades requeridas/)).toBeVisible();
   await reclutador.getByLabel("Estado de la postulación").selectOption("en_revision");
