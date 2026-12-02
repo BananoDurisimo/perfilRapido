@@ -97,6 +97,8 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
 
   await candidata.goto("/vacantes");
   await candidata.getByRole("link", { name: cargo }).click();
+  // La lista ya muestra la primera vacante a la derecha: se espera a la elegida.
+  await expect(candidata).toHaveURL(/\/vacantes\/\d+$/);
   await candidata.getByRole("button", { name: "Postularme" }).click();
   await expect(candidata.getByText("Te postulaste a esta vacante.")).toBeVisible();
 
@@ -122,7 +124,10 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
     .getByRole("link", { name: "Ver postulaciones" })
     .click();
   await reclutador.getByRole("link", { name: "Ver revisión de Ana Prueba" }).click();
-  await expect(reclutador.getByText("Coincidencia alta")).toBeVisible({ timeout: 30_000 });
+  // Next.js conserva oculta la lista anterior, que también muestra el nivel.
+  await expect(reclutador.getByText("Coincidencia alta").filter({ visible: true })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(reclutador.getByText(/Cumple 2 de 2 habilidades requeridas/)).toBeVisible();
   await reclutador.getByLabel("Estado de la postulación").selectOption("en_revision");
   await reclutador.getByRole("button", { name: "Guardar estado" }).click();
