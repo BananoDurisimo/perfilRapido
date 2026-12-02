@@ -7,6 +7,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
+import { AccesoRapido } from "@/features/auth/components/AccesoRapido";
+import { ACCESO_DEMO_ACTIVO } from "@/features/auth/cuentasDemo";
 import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
@@ -17,6 +19,8 @@ export function FormularioLogin() {
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<{ codigo: string; mensaje: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // Correo de la cuenta de demostración que está ingresando, si la hay.
+  const [ingresandoDemo, setIngresandoDemo] = useState<string | null>(null);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -27,10 +31,20 @@ export function FormularioLogin() {
       return;
     }
     setErrores({});
-    setError(null);
     setEnviando(true);
+    await ingresar(validacion.data.correo, validacion.data.contrasena);
+  }
+
+  async function ingresarDemo(correo: string, contrasena: string) {
+    setErrores({});
+    setIngresandoDemo(correo);
+    await ingresar(correo, contrasena);
+  }
+
+  async function ingresar(correo: string, contrasena: string) {
+    setError(null);
     try {
-      const { rol } = await iniciarSesion(validacion.data.correo, validacion.data.contrasena);
+      const { rol } = await iniciarSesion(correo, contrasena);
       const siguiente = rutaInternaSegura(parametros.get("siguiente"));
       const destino =
         siguiente && esRol(rol) && rolDeRuta(siguiente.split("?")[0]) === rol
@@ -43,6 +57,7 @@ export function FormularioLogin() {
     } catch (e) {
       setError({ codigo: e instanceof ErrorApi ? e.codigo : "ERROR", mensaje: mensajeDeError(e) });
       setEnviando(false);
+      setIngresandoDemo(null);
     }
   }
 
@@ -74,7 +89,11 @@ export function FormularioLogin() {
           autoComplete="current-password"
           error={errores.contrasena}
         />
-        <Boton type="submit" disabled={enviando} className="w-full py-2.5">
+        <Boton
+          type="submit"
+          disabled={enviando || ingresandoDemo !== null}
+          className="w-full py-2.5"
+        >
           {enviando && <Spinner />}
           {enviando ? "Ingresando…" : "Ingresar"}
         </Boton>
@@ -90,6 +109,7 @@ export function FormularioLogin() {
           </Link>
         </p>
       </div>
+      {ACCESO_DEMO_ACTIVO && <AccesoRapido ingresando={ingresandoDemo} onIngresar={ingresarDemo} />}
     </>
   );
 }
