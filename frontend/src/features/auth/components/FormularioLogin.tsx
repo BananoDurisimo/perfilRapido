@@ -12,15 +12,16 @@ import { ACCESO_DEMO_ACTIVO } from "@/features/auth/cuentasDemo";
 import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 
 export function FormularioLogin() {
   const router = useRouter();
   const parametros = useSearchParams();
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<{ codigo: string; mensaje: string } | null>(null);
-  const [enviando, setEnviando] = useState(false);
+  const [enviando, setEnviando] = useEstadoDeEnvio(false);
   // Correo de la cuenta de demostración que está ingresando, si la hay.
-  const [ingresandoDemo, setIngresandoDemo] = useState<string | null>(null);
+  const [ingresandoDemo, setIngresandoDemo] = useEstadoDeEnvio<string | null>(null);
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();

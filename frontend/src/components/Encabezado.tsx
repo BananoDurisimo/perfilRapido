@@ -4,11 +4,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 
 import { IconoSalir, Marca } from "@/components/iconos";
 import { Spinner } from "@/components/ui";
 import { cerrarSesion } from "@/lib/api";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 
 export type EnlaceNavegacion = { href: string; texto: string };
 
@@ -49,7 +50,7 @@ function EnlacesConRutaActual({ enlaces }: { enlaces: EnlaceNavegacion[] }) {
 
 export function Encabezado({ titulo, enlaces }: { titulo: string; enlaces: EnlaceNavegacion[] }) {
   const router = useRouter();
-  const [saliendo, setSaliendo] = useState(false);
+  const [saliendo, setSaliendo] = useEstadoDeEnvio(false);
 
   async function salir() {
     setSaliendo(true);
