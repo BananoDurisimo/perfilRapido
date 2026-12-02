@@ -21,6 +21,30 @@ class EstadoVacante(enum.StrEnum):
     CERRADA = "cerrada"
 
 
+class TipoContrato(enum.StrEnum):
+    TERMINO_INDEFINIDO = "termino_indefinido"
+    TERMINO_FIJO = "termino_fijo"
+    OBRA_O_LABOR = "obra_o_labor"
+    PRESTACION_DE_SERVICIOS = "prestacion_de_servicios"
+    APRENDIZAJE = "aprendizaje"
+
+
+class Jornada(enum.StrEnum):
+    TIEMPO_COMPLETO = "tiempo_completo"
+    MEDIO_TIEMPO = "medio_tiempo"
+    POR_HORAS = "por_horas"
+
+
+class Modalidad(enum.StrEnum):
+    PRESENCIAL = "presencial"
+    HIBRIDO = "hibrido"
+    REMOTO = "remoto"
+
+
+# Vacantes que se muestran en la página de inicio, sin sesión (RF-07).
+MAXIMO_DESTACADAS = 5
+
+
 @dataclass(frozen=True)
 class Requisito:
     habilidad: str
@@ -34,6 +58,10 @@ class DatosVacante:
     formacion_requerida: str | None = None
     experiencia_requerida: str | None = None
     requisitos: list[Requisito] = field(default_factory=list)
+    salario: str | None = None
+    tipo_contrato: TipoContrato | None = None
+    jornada: Jornada | None = None
+    modalidad: Modalidad | None = None
 
 
 @dataclass
@@ -47,6 +75,10 @@ class Vacante:
     estado: EstadoVacante
     fecha_creacion: datetime
     requisitos: list[Requisito] = field(default_factory=list)
+    salario: str | None = None
+    tipo_contrato: TipoContrato | None = None
+    jornada: Jornada | None = None
+    modalidad: Modalidad | None = None
 
     def puede_publicarse(self) -> bool:
         return self.estado in (EstadoVacante.BORRADOR, EstadoVacante.CERRADA)

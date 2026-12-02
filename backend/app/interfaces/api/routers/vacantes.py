@@ -2,6 +2,7 @@
 
 - `/reclutador/vacantes`: el reclutador gestiona sus vacantes (RF-06).
 - `/vacantes`: cualquier usuario con sesión consulta y busca las publicadas (RF-07).
+- `/vacantes/destacadas`: sin sesión, las más recientes para la página de inicio (RF-07).
 """
 
 from typing import Annotated
@@ -12,7 +13,7 @@ from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.users.entities import NombreRol, Usuario
 from app.domain.vacancies.entities import DatosVacante, EstadoVacante, Requisito
 from app.interfaces.api.dependencies import obtener_servicio_vacantes
-from app.interfaces.api.schemas.vacantes import SolicitudVacante, VacanteSalida
+from app.interfaces.api.schemas.vacantes import SolicitudVacante, VacanteDestacada, VacanteSalida
 from app.interfaces.api.seguridad import UsuarioActual, requerir_rol
 
 Servicio = Annotated[ServicioVacantes, Depends(obtener_servicio_vacantes)]
@@ -29,6 +30,10 @@ def _datos(solicitud: SolicitudVacante) -> DatosVacante:
         formacion_requerida=solicitud.formacion_requerida,
         experiencia_requerida=solicitud.experiencia_requerida,
         requisitos=[Requisito(r.habilidad, r.nivel) for r in solicitud.requisitos],
+        salario=solicitud.salario,
+        tipo_contrato=solicitud.tipo_contrato,
+        jornada=solicitud.jornada,
+        modalidad=solicitud.modalidad,
     )
 
 
@@ -86,6 +91,12 @@ def buscar_vacantes(
     q: Annotated[str | None, Query(max_length=100, description="Palabra clave")] = None,
 ) -> list[VacanteSalida]:
     return [VacanteSalida.desde(v) for v in servicio.buscar_publicadas(q)]
+
+
+# Antes de "/{vacante_id}": si no, "destacadas" se leería como un id.
+@router_publico.get("/destacadas", response_model=list[VacanteDestacada])
+def listar_vacantes_destacadas(servicio: Servicio) -> list[VacanteDestacada]:
+    return [VacanteDestacada.desde(v) for v in servicio.listar_destacadas()]
 
 
 @router_publico.get("/{vacante_id}", response_model=VacanteSalida)
