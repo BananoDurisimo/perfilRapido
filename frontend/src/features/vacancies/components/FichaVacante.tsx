@@ -5,10 +5,12 @@
 import type { ReactNode } from "react";
 
 import { BotonPostulacion } from "@/features/job-applications/components/BotonPostulacion";
+import { EscucharVacante } from "@/features/vacancies/components/EscucharVacante";
 import { InsigniaRecomendada } from "@/features/vacancies/components/InsigniaRecomendada";
 import { ResumenOferta } from "@/features/vacancies/components/ResumenOferta";
 import type { Vacante } from "@/lib/esquemas";
 import { formatearFecha } from "@/lib/idioma";
+import { COMO_POSTULARSE } from "@/lib/lectura";
 import { enIdioma } from "@/lib/ofertas";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
@@ -47,6 +49,8 @@ export function FichaVacante({ vacante: original }: { vacante: Vacante }) {
         </div>
         {/* La clave reinicia el estado de la postulación al cambiar de vacante. */}
         <BotonPostulacion key={vacante.id} vacanteId={vacante.id} />
+        {/* La clave detiene la lectura al cambiar de vacante o de idioma. */}
+        <EscucharVacante key={`${vacante.id}-${idioma}`} vacante={original} idioma={idioma} />
       </header>
       <div className="flex flex-col gap-6 px-4 py-5 sm:p-6">
         <Seccion titulo={t("Resumen")}>
@@ -80,6 +84,13 @@ export function FichaVacante({ vacante: original }: { vacante: Vacante }) {
             <p className={TEXTO}>{vacante.experiencia_requerida ?? t("No especificada")}</p>
           </Seccion>
         </div>
+        <Seccion titulo={t("Cómo postularse")}>
+          <ul className="flex list-disc flex-col gap-1 pl-5 leading-relaxed text-slate-700">
+            {COMO_POSTULARSE.map((paso) => (
+              <li key={paso}>{t(paso)}</li>
+            ))}
+          </ul>
+        </Seccion>
       </div>
     </article>
   );

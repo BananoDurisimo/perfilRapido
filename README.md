@@ -31,7 +31,7 @@ En el plan gratuito de Render la primera visita puede tardar cerca de un minuto.
 
 | Rol | Qué puede hacer |
 |---|---|
-| **Candidato** | Registrarse aceptando la política de datos, verificar su correo, recuperar la contraseña, buscar vacantes publicadas, cargar su hoja de vida (PDF o DOCX, máx. 5 MB), corregir los datos extraídos, postularse, ver el estado de sus postulaciones (sin el análisis) y eliminar su cuenta. |
+| **Candidato** | Registrarse aceptando la política de datos, verificar su correo, recuperar la contraseña, buscar vacantes publicadas, escuchar una vacante en voz alta, cargar su hoja de vida (PDF o DOCX, máx. 5 MB), corregir los datos extraídos, postularse, ver el estado de sus postulaciones (sin el análisis) y eliminar su cuenta. |
 | **Reclutador** | Ver un resumen, crear vacantes con requisitos, publicarlas y cerrarlas, revisar las postulaciones con el análisis (nivel, resumen, habilidades y explicación), ver la marca de perfil para revisar (texto oculto o instrucciones en la hoja de vida), reintentar un análisis con error y cambiar el estado manualmente. Al seleccionar o no seleccionar, el candidato recibe un correo (con dirección, fecha, hora y teléfono del encuentro si fue seleccionado). |
 | **Administrador** | Crear y editar administradores y reclutadores (roles fijos), desactivar o reactivar cuentas y consultar la auditoría. |
 
@@ -175,6 +175,7 @@ La [CI de GitHub Actions](https://github.com/BananoDurisimo/perfilRapido/actions
 - **Límite de intentos en memoria:** sirve con una instancia de la API; con varias, cada una cuenta por separado.
 - **Análisis en segundo plano:** si el servidor se reinicia durante un análisis, queda pendiente; se reintenta desde el detalle de la postulación o con `reintentar_analisis`.
 - **Correo de la decisión:** si Brevo no responde, el estado no cambia y se reintenta. Para corregir un encuentro ya enviado, pase la postulación a "En revisión" y selecciónela de nuevo (se envía otro correo). Las cuentas de demostración no reciben correos.
+- **Lectura en voz alta:** solo usa voces instaladas en el dispositivo, para no enviar el texto a otros servicios. Si no hay una en el idioma, se avisa.
 - **Anonimizador por reglas:** no detecta el género implícito en la forma de una palabra ("ingeniera"/"ingeniero") ni atributos escritos de formas no previstas. Las reglas y su conjunto de pruebas se amplían en [`backend/app/infrastructure/anonymization/`](backend/app/infrastructure/anonymization/) y [`backend/tests/fixtures/hojas_de_vida.py`](backend/tests/fixtures/hojas_de_vida.py).
 - **Extracción de hojas de vida:** las hojas de vida escaneadas (imagen sin texto) o con diseños muy irregulares no se estructuran bien; el candidato puede corregir sus datos en "Mi perfil".
 - **Política de datos:** [`/politica-de-datos`](https://perfilrapido-web.onrender.com/politica-de-datos) resume la [Constitución](CONSTITUTION.md); el texto legal definitivo debe aprobarlo el Responsable de datos.

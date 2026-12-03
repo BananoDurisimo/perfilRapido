@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.7 |
+| Versión | 1.8 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 03-12-2026 |
 | Estado | Borrador |
@@ -105,6 +105,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 ### RF-07 — Consulta de vacantes publicadas
 
 - **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La búsqueda filtra a medida que se escribe y los textos se muestran en el idioma de la interfaz. Si el candidato cargó su hoja de vida, primero van las vacantes que más se parecen a su perfil (habilidades, experiencia y formación, sin atributos protegidos ni IA); ninguna se oculta. La página de inicio muestra un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro o, con sesión de candidato, a la vacante.
+- **Lectura en voz alta:** el detalle tiene el botón "Escuchar toda la vacante", que lee solo esa vacante (cargo, resumen de la oferta, descripción, habilidades, formación, experiencia y cómo postularse) en el idioma de sus textos, con controles para pausar, continuar, volver al inicio y detener, utilizables con teclado y lector de pantalla. Los datos que la vacante no tiene se omiten. Solo se usan voces instaladas en el dispositivo: no se graba ni se envía nada a servicios externos. Si el navegador no lo admite o no hay voz en ese idioma, se informa.
 - **Entrada:** palabra clave opcional.
 - **Salida:** listado y detalle de vacantes publicadas.
 
@@ -395,6 +396,7 @@ Todos los errores de la API usan el formato único: código, mensaje legible e i
 | CP-15 | RF-09 | Procesar hoja de vida con texto oculto o en blanco | Perfil marcado para revisión y texto oculto excluido del análisis |
 | CP-16 | RNF-01 | Crear una postulación con Claude simulado | Respuesta en menos de 2 segundos, sin esperar al análisis |
 | CP-17 | RF-15 | Seleccionar o no seleccionar a un candidato | Correo enviado con la decisión (y el encuentro si fue seleccionado); si el correo falla, el estado no cambia |
+| CP-18 | RF-07 | Escuchar una vacante | Se lee solo esa vacante, sin datos vacíos, con voz local y controles accesibles |
 
 ## 21. Instrucciones para la IA
 
@@ -443,3 +445,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.5 | 03-12-2026 | Vacantes y análisis en dos idiomas (RF-06, RF-07, RF-13), orden por perfil y búsqueda en vivo (RF-07), primer ingreso a la hoja de vida (RF-08), punto de novedades (RF-12), dashboard por grupos y lista general de postulaciones (RF-15) y animaciones (RNF-03). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.6 | 03-12-2026 | Los perfiles para revisar salen del dashboard al cambiar el estado de la postulación (RF-15). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.7 | 03-12-2026 | Correo con la decisión del reclutador y los datos del encuentro (RF-15, CP-17, Constitución 1.3, política de datos 1.1). Aprobación pendiente: Product Owner, Líder técnico y Responsable de datos | Equipo PerfilRápido |
+| 1.8 | 03-12-2026 | Lectura en voz alta de la vacante y sección "Cómo postularse" (RF-07, CP-18). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |

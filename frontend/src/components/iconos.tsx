@@ -172,6 +172,32 @@ export const IconoUbicacion = (p: Props) => (
   </Icono>
 );
 
+export const IconoAudio = (p: Props) => (
+  <Icono {...p}>
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+    <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" />
+  </Icono>
+);
+
+export const IconoPausa = (p: Props) => (
+  <Icono {...p}>
+    <path d="M9 6v12M15 6v12" />
+  </Icono>
+);
+
+export const IconoDetener = (p: Props) => (
+  <Icono {...p}>
+    <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+  </Icono>
+);
+
+export const IconoReiniciar = (p: Props) => (
+  <Icono {...p}>
+    <path d="M5 12a7 7 0 1 0 2.2-5.1L5 9" />
+    <path d="M5 4.5V9h4.5" />
+  </Icono>
+);
+
 /** Marca de PerfilRápido: un perfil dentro de un documento con un destello. */
 export function Marca({ className = "h-8 w-8" }: { className?: string }) {
   return (
