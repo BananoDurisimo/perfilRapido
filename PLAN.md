@@ -9,7 +9,7 @@
 | Versión | 1.2 |
 | Responsable | Mariana López (Product Owner), Felipe Echeverri (Responsable de datos y privacidad), Vicente Rios (Líder técnico) |
 | Fecha | 01-12-2026 |
-| Estado | Borrador |
+| Estado | Aprobado |
 
 ## 1. Objetivo del plan
 
@@ -277,12 +277,12 @@ Cada fase corresponde a una fase de `TASKS.md`.
 
 ## 15. Criterios para iniciar la implementación
 
-- [ ] Constitución aprobada.
-- [ ] Especificación revisada.
-- [ ] Preguntas críticas de clarificación resueltas.
-- [ ] Arquitectura y dependencias aprobadas.
-- [ ] Responsabilidades de módulos definidas.
-- [ ] Estrategia de pruebas definida.
+- [x] Constitución aprobada.
+- [x] Especificación revisada.
+- [x] Preguntas críticas de clarificación resueltas.
+- [x] Arquitectura y dependencias aprobadas.
+- [x] Responsabilidades de módulos definidas.
+- [x] Estrategia de pruebas definida.
 
 ## 16. Decisiones técnicas
 
