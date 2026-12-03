@@ -1,16 +1,17 @@
 """Endpoints de postulaciones (T15: RF-11, RF-12 y RF-15; T17: análisis en segundo plano)."""
 
-from datetime import datetime
+from datetime import date, datetime, time
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.application.analysis.analizar import ServicioAnalisis
 from app.application.job_applications.postulaciones import ServicioPostulaciones
 from app.domain.analysis.entities import Analisis
 from app.domain.analysis.ports import ProveedorIA
 from app.domain.job_applications.entities import (
+    Encuentro,
     EstadoPostulacion,
     PostulacionDelCandidato,
     PostulacionParaReclutador,
@@ -174,8 +175,23 @@ class DetallePostulacionSalida(BaseModel):
     analisis: AnalisisSalida | None
 
 
+class SolicitudEncuentro(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    # En una sola línea: el texto va en el correo que recibe el candidato.
+    direccion: str = Field(min_length=5, max_length=200, pattern=r"^[^\r\n<>]+$")
+    fecha: date
+    hora: time
+    telefono: str = Field(pattern=r"^\+?[0-9][0-9 ()-]{6,19}$")
+
+    def a_entidad(self) -> Encuentro:
+        return Encuentro(self.direccion, self.fecha, self.hora.replace(tzinfo=None), self.telefono)
+
+
 class SolicitudCambioEstado(BaseModel):
     estado: EstadoPostulacion
+    # Obligatorio al pasar a "seleccionada"; en los demás estados se ignora.
+    encuentro: SolicitudEncuentro | None = None
 
 
 # --- Candidato ---
@@ -261,7 +277,8 @@ def cambiar_estado(
     reclutador: Reclutador,
     servicio: Servicio,
 ) -> PostulacionCreada:
-    p = servicio.cambiar_estado(reclutador.id, postulacion_id, solicitud.estado)
+    encuentro = solicitud.encuentro.a_entidad() if solicitud.encuentro else None
+    p = servicio.cambiar_estado(reclutador.id, postulacion_id, solicitud.estado, encuentro)
     return PostulacionCreada(id=p.id, vacante_id=p.vacante_id, estado=p.estado.value, fecha=p.fecha)
 
 

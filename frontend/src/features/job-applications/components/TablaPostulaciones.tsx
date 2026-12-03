@@ -9,6 +9,12 @@ import { IconoFlecha } from "@/components/iconos";
 import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Insignia } from "@/components/ui";
 import { NivelCoincidencia } from "@/features/analysis/components/PanelAnalisis";
+import {
+  AVISO_DECISION,
+  DialogoDecision,
+  esDecision,
+  type Decision,
+} from "@/features/job-applications/components/DialogoDecision";
 import { api, mensajeDeError } from "@/lib/api";
 import {
   ETIQUETAS_ESTADO_POSTULACION,
@@ -33,21 +39,29 @@ const ESTILO_ESTADO: Record<EstadoPostulacion, string> = {
   no_seleccionada: "bg-slate-100 text-slate-700 ring-slate-200",
 };
 
+type Mensaje = { tipo: "exito" | "error"; texto: string };
+
 function SelectorEstado({
   postulacion,
   onCambio,
-  onError,
+  onMensaje,
 }: {
   postulacion: PostulacionReclutador;
   onCambio: (p: PostulacionReclutador) => void;
-  onError: (mensaje: string | null) => void;
+  onMensaje: (mensaje: Mensaje | null) => void;
 }) {
   const t = useTexto();
   const [guardando, setGuardando] = useState(false);
+  const [decision, setDecision] = useState<Decision | null>(null);
 
   async function guardar(estado: EstadoPostulacion) {
+    onMensaje(null);
+    // La decisión envía un correo: antes se confirma y se piden los datos.
+    if (esDecision(estado)) {
+      setDecision(estado);
+      return;
+    }
     setGuardando(true);
-    onError(null);
     try {
       await api(`/reclutador/postulaciones/${postulacion.id}/estado`, {
         metodo: "PUT",
@@ -55,26 +69,41 @@ function SelectorEstado({
       });
       onCambio({ ...postulacion, estado });
     } catch (e) {
-      onError(mensajeDeError(e));
+      onMensaje({ tipo: "error", texto: mensajeDeError(e) });
     } finally {
       setGuardando(false);
     }
   }
 
   return (
-    <select
-      aria-label={t("Cambiar el estado de {nombre}", { nombre: postulacion.nombre_candidato })}
-      value={postulacion.estado}
-      disabled={guardando}
-      onChange={(e) => guardar(e.target.value as EstadoPostulacion)}
-      className={`min-h-11 w-40 cursor-pointer rounded-full px-3 text-base font-medium ring-1 transition-all duration-200 ring-inset hover:shadow-sm disabled:animate-pulse md:min-h-8 md:text-xs ${ESTILO_ESTADO[postulacion.estado]}`}
-    >
-      {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
-        <option key={valor} value={valor} className="bg-superficie text-tinta">
-          {t(texto)}
-        </option>
-      ))}
-    </select>
+    <>
+      <select
+        aria-label={t("Cambiar el estado de {nombre}", { nombre: postulacion.nombre_candidato })}
+        value={postulacion.estado}
+        disabled={guardando}
+        onChange={(e) => guardar(e.target.value as EstadoPostulacion)}
+        className={`min-h-11 w-40 cursor-pointer rounded-full px-3 text-base font-medium ring-1 transition-all duration-200 ring-inset hover:shadow-sm disabled:animate-pulse md:min-h-8 md:text-xs ${ESTILO_ESTADO[postulacion.estado]}`}
+      >
+        {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
+          <option key={valor} value={valor} className="bg-superficie text-tinta">
+            {t(texto)}
+          </option>
+        ))}
+      </select>
+      {decision && (
+        <DialogoDecision
+          postulacionId={postulacion.id}
+          nombre={postulacion.nombre_candidato}
+          decision={decision}
+          onCerrar={() => setDecision(null)}
+          onGuardado={() => {
+            setDecision(null);
+            onMensaje({ tipo: "exito", texto: AVISO_DECISION });
+            onCambio({ ...postulacion, estado: decision });
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -98,13 +127,13 @@ export function TablaPostulaciones({
 }) {
   const t = useTexto();
   const idioma = useIdioma();
-  const [error, setError] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState<Mensaje | null>(null);
 
   return (
     <>
-      {error && (
+      {mensaje && (
         <div className="mb-4">
-          <Aviso tipo="error">{error}</Aviso>
+          <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>
         </div>
       )}
       <div className="entrada overflow-x-auto rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
@@ -159,7 +188,7 @@ export function TablaPostulaciones({
                   {formatearFecha(p.fecha, idioma)}
                 </td>
                 <td role="cell" data-titulo={t("Estado")} className="md:px-4 md:py-3">
-                  <SelectorEstado postulacion={p} onCambio={onCambio} onError={setError} />
+                  <SelectorEstado postulacion={p} onCambio={onCambio} onMensaje={setMensaje} />
                 </td>
                 <td role="cell" data-titulo={t("Análisis")} className="md:px-4 md:py-3">
                   {p.nivel_coincidencia ? (

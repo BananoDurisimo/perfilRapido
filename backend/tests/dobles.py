@@ -148,6 +148,16 @@ class CorreoEnMemoria:
             raise ErrorServicioCorreo()
         self.enviados.append((nombre, correo, enlace))
 
+    def enviar_no_seleccionado(self, nombre, correo, cargo, enlace):
+        if self.falla:
+            raise ErrorServicioCorreo()
+        self.enviados.append((nombre, correo, cargo))
+
+    def enviar_seleccionado(self, nombre, correo, cargo, encuentro, enlace):
+        if self.falla:
+            raise ErrorServicioCorreo()
+        self.enviados.append((nombre, correo, cargo, encuentro))
+
     @property
     def ultimo_token(self) -> str:
         return self.enviados[-1][2].split("token=")[1]

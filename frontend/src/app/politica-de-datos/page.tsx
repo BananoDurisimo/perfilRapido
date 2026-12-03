@@ -34,7 +34,7 @@ export default function PoliticaDeDatos() {
             <T>Política de tratamiento de datos personales</T>
           </h1>
           <p className="mt-1 text-sm text-slate-500">
-            <T>Versión 1.0 · Ley 1581 de 2012</T>
+            <T>Versión 1.1 · Ley 1581 de 2012</T>
           </p>
         </div>
       </div>
@@ -100,8 +100,9 @@ export default function PoliticaDeDatos() {
           <p>
             <T>
               Usamos conexión cifrada (HTTPS), contraseñas con hash, acceso por rol y cifrado de la
-              base de datos. Los correos de verificación y recuperación se envían con Brevo, que
-              solo recibe su nombre y su correo.
+              base de datos. Los correos de verificación, de recuperación y de resultado de sus
+              postulaciones se envían con Brevo, que recibe su nombre, su correo y, en el resultado,
+              el cargo y los datos del encuentro. Nunca recibe su hoja de vida.
             </T>
           </p>
         </section>

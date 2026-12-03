@@ -206,6 +206,7 @@ def obtener_servicio_cuenta_candidato(
 
 def obtener_servicio_postulaciones(
     sesion: Annotated[Session, Depends(obtener_sesion)],
+    correo: Annotated[EnviadorCorreo, Depends(obtener_enviador_correo)],
 ) -> ServicioPostulaciones:
     return ServicioPostulaciones(
         postulaciones=RepositorioPostulacionesSQL(sesion),
@@ -213,6 +214,8 @@ def obtener_servicio_postulaciones(
         vacantes=RepositorioVacantesSQL(sesion),
         auditor=AuditorSQL(sesion),
         reloj=RelojSistema(),
+        notificador=correo,
+        enlace_postulaciones=f"{obtener_configuracion().url_frontend}/postulaciones",
     )
 
 

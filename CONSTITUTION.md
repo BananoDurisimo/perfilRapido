@@ -6,9 +6,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.2 |
+| Versión | 1.3 |
 | Responsables | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
-| Fecha | 01-12-2026 |
+| Fecha | 03-12-2026 |
 | Estado | Borrador |
 
 ## 1. Propósito
@@ -22,7 +22,7 @@ PerfilRápido es una aplicación web de Recursos Humanos con flujo tipo bolsa de
 - **Registro:** solo los candidatos se registran por cuenta propia, con verificación de correo electrónico. Las cuentas de administrador y reclutador las crea un administrador.
 - **Resultado del análisis:** para cada candidato y vacante, el sistema entrega un resumen del perfil, las habilidades detectadas, un nivel de coincidencia (alto, medio o bajo) y una explicación de los criterios que lo justifican.
 - **Decisión final:** siempre la toma una persona. El sistema no descarta, rechaza ni selecciona candidatos de forma automática.
-- **Fuera de alcance:** gestión de entrevistas, contratación, nómina y mensajería directa entre reclutador y candidato.
+- **Fuera de alcance:** gestión de entrevistas, contratación, nómina y mensajería directa entre reclutador y candidato. El correo con el resultado de la postulación y los datos de un encuentro es un aviso de una sola vía: el sistema no agenda ni gestiona entrevistas.
 
 ## 2. Tecnologías obligatorias
 
@@ -100,7 +100,7 @@ El proyecto **NO** debe:
 - **Servicios externos permitidos:**
   - Un único proveedor de modelos de IA, accedido por API comercial, cuyo contrato garantice que los datos enviados no se usan para entrenar modelos y no se retienen más allá de lo necesario para procesar la solicitud. El proveedor inicial es Anthropic (API de Claude).
   - Antes de enviar un perfil al proveedor se eliminan los atributos protegidos y los datos de contacto; el control de sesgo no depende del proveedor, sino de la restricción 5.1 y sus pruebas.
-  - Un servicio de correo transaccional (Brevo), solo para la verificación de cuenta y la recuperación de contraseña. Recibe únicamente el nombre y el correo del destinatario, nunca datos de la hoja de vida.
+  - Un servicio de correo transaccional (Brevo), solo para la verificación de cuenta, la recuperación de contraseña y el aviso de la decisión del reclutador sobre una postulación (seleccionada o no seleccionada). Recibe únicamente el nombre y el correo del destinatario y, en el aviso de la decisión, el cargo y los datos del encuentro (dirección, fecha, hora y teléfono de contacto). Nunca recibe datos de la hoja de vida ni el análisis.
 - **Manejo de secretos y credenciales:**
   - Nunca se suben secretos al repositorio. Se usan variables de entorno y un archivo `.env.example` sin valores reales.
   - En producción, los secretos se gestionan con el gestor de secretos del proveedor de despliegue.
@@ -137,6 +137,7 @@ El proyecto **NO** debe:
 |---|---|---|---|
 | 30-11-2026 | 1 (usuarios y registro), 3, 5.1 y 6 (autorización, retención y acceso) | Registro de candidatos con flujo tipo bolsa de empleo (Computrabajo) | Pendiente: Product Owner y Líder técnico |
 | 01-12-2026 | 1 (administrador), 3.1, 5.1 (guardado y prueba de sesgo) y 6 (correo, inactividad y auditoría) | Corregir inconsistencias con `PROJECT_SPEC.md` y `PLAN.md` | Pendiente: Product Owner, Líder técnico y Responsable de datos |
+| 03-12-2026 | 1 (fuera de alcance) y 6 (servicio de correo) | Avisar por correo la decisión del reclutador, con los datos del encuentro si el candidato es seleccionado | Pendiente: Product Owner, Líder técnico y Responsable de datos |
 
 ## 10. Checklist de aprobación
 

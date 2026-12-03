@@ -6,10 +6,13 @@
   las que cambiaron de estado y todavía no ha visto.
 - El reclutador lista las postulaciones de sus vacantes y cambia el estado (CP-12:
   el candidato no puede).
+- Al pasar a seleccionada o no seleccionada, el candidato recibe un correo. Si no se
+  puede enviar, el estado no cambia y el reclutador lo intenta de nuevo.
 - Cada creación, consulta del reclutador y cambio de estado queda en auditoría.
 """
 
 import logging
+from datetime import datetime, timedelta, timezone
 
 from app.domain.audit.entities import Operacion, elemento
 from app.domain.audit.ports import Auditor
@@ -17,6 +20,7 @@ from app.domain.candidates.ports import RepositorioCandidatos
 from app.domain.errors import AccesoDenegado
 from app.domain.job_applications.entities import (
     DetallePostulacion,
+    Encuentro,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
@@ -24,16 +28,23 @@ from app.domain.job_applications.entities import (
     ResumenReclutador,
 )
 from app.domain.job_applications.errors import (
+    CorreoDeEstadoNoEnviado,
+    EncuentroEnElPasado,
+    EncuentroRequerido,
     PostulacionNoEncontrada,
     SinHojaDeVida,
     VacanteNoPublicada,
 )
-from app.domain.job_applications.ports import RepositorioPostulaciones
+from app.domain.job_applications.ports import NotificadorDecision, RepositorioPostulaciones
+from app.domain.users.errors import ErrorServicioCorreo
 from app.domain.users.ports import Reloj
 from app.domain.vacancies.errors import VacanteNoEncontrada
 from app.domain.vacancies.ports import RepositorioVacantes
 
 logger = logging.getLogger("perfilrapido.postulaciones")
+
+# Las citas se escriben en hora de Colombia (UTC-5 todo el año).
+ZONA_HORARIA = timezone(timedelta(hours=-5))
 
 
 class ServicioPostulaciones:
@@ -44,12 +55,16 @@ class ServicioPostulaciones:
         vacantes: RepositorioVacantes,
         auditor: Auditor,
         reloj: Reloj,
+        notificador: NotificadorDecision,
+        enlace_postulaciones: str,
     ) -> None:
         self._postulaciones = postulaciones
         self._candidatos = candidatos
         self._vacantes = vacantes
         self._auditor = auditor
         self._reloj = reloj
+        self._notificador = notificador
+        self._enlace = enlace_postulaciones
 
     # --- Candidato ---
     def postularse(self, usuario_id: int, vacante_id: int) -> Postulacion:
@@ -125,11 +140,16 @@ class ServicioPostulaciones:
         return postulaciones
 
     def cambiar_estado(
-        self, reclutador_id: int, postulacion_id: int, estado: EstadoPostulacion
+        self,
+        reclutador_id: int,
+        postulacion_id: int,
+        estado: EstadoPostulacion,
+        encuentro: Encuentro | None = None,
     ) -> Postulacion:
         postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
         if estado == postulacion.estado:
             return postulacion  # Guardar el mismo estado no es una novedad para el candidato.
+        self._notificar(postulacion.id, estado, encuentro)
         self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora())
         self._auditor.registrar(
             reclutador_id, Operacion.MODIFICACION, elemento("postulacion", postulacion.id)
@@ -137,6 +157,29 @@ class ServicioPostulaciones:
         self._postulaciones.confirmar()
         logger.info("Postulación postulacion_id=%s pasa a %s", postulacion.id, estado)
         return self._postulaciones.obtener(postulacion.id)
+
+    def _notificar(
+        self, postulacion_id: int, estado: EstadoPostulacion, encuentro: Encuentro | None
+    ) -> None:
+        """Avisa al candidato la decisión. Se envía antes de guardar: si falla, nada cambia."""
+        if estado not in (EstadoPostulacion.SELECCIONADA, EstadoPostulacion.NO_SELECCIONADA):
+            return
+        if estado == EstadoPostulacion.SELECCIONADA:
+            if encuentro is None:
+                raise EncuentroRequerido()
+            cita = datetime.combine(encuentro.fecha, encuentro.hora, ZONA_HORARIA)
+            if cita <= self._reloj.ahora():
+                raise EncuentroEnElPasado()
+        detalle = self._postulaciones.detalle(postulacion_id)
+        destino = (detalle.nombre_candidato, detalle.correo_candidato, detalle.cargo)
+        try:
+            if estado == EstadoPostulacion.SELECCIONADA:
+                self._notificador.enviar_seleccionado(*destino, encuentro, self._enlace)
+            else:
+                self._notificador.enviar_no_seleccionado(*destino, self._enlace)
+        except ErrorServicioCorreo as exc:
+            logger.warning("Correo de decisión no enviado postulacion_id=%s", postulacion_id)
+            raise CorreoDeEstadoNoEnviado() from exc
 
     def obtener_para_reclutador(self, reclutador_id: int, postulacion_id: int) -> Postulacion:
         postulacion = self._postulaciones.obtener(postulacion_id)

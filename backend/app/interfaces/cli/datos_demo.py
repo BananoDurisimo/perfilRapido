@@ -15,12 +15,12 @@ quedan con error y se pueden reintentar desde la postulación.
 
 import os
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time, timedelta
 
 from app.application.job_applications.postulaciones import ServicioPostulaciones
 from app.application.vacancies.gestion import ServicioVacantes
 from app.domain.candidates.entities import DatosPerfil
-from app.domain.job_applications.entities import EstadoPostulacion
+from app.domain.job_applications.entities import Encuentro, EstadoPostulacion
 from app.domain.users.entities import VERSION_POLITICA_DATOS, NombreRol
 from app.domain.vacancies.entities import (
     DatosVacante,
@@ -44,6 +44,14 @@ DOMINIO = "demo.perfilrapido.test"
 MARCADOR = f"laura.gomez@{DOMINIO}"
 
 RECLUTADORES = [("Laura Gómez", "laura.gomez"), ("Andrés Pérez", "andres.perez")]
+
+
+class SinCorreos:
+    """Las cuentas de demostración no reciben correos."""
+
+    def enviar_no_seleccionado(self, *_) -> None: ...
+
+    def enviar_seleccionado(self, *_) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -309,7 +317,11 @@ def cargar_datos_demo(contrasena: str, analizar: bool = True) -> str:
             vacantes=RepositorioVacantesSQL(sesion),
             auditor=AuditorSQL(sesion),
             reloj=reloj,
+            notificador=SinCorreos(),
+            enlace_postulaciones="",
         )
+        fecha = reloj.ahora().date() + timedelta(days=2)
+        encuentro = Encuentro("Calle de demostración 1", fecha, time(9), "6010000000")
 
         reclutadores = [
             usuarios.crear_interno(
@@ -345,7 +357,7 @@ def cargar_datos_demo(contrasena: str, analizar: bool = True) -> str:
             )
             reclutador = reclutadores[VACANTES[indice_vacante].reclutador]
             if estado != EstadoPostulacion.RECIBIDA:
-                postulaciones.cambiar_estado(reclutador, postulacion.id, estado)
+                postulaciones.cambiar_estado(reclutador, postulacion.id, estado, encuentro)
             if analizar and analisis.analizar(postulacion.id).estado == "completado":
                 completados += 1
 

@@ -31,3 +31,33 @@ class PostulacionNoEncontrada(ErrorDominio):
 
     def __init__(self) -> None:
         super().__init__("POSTULACION_NO_ENCONTRADA", "La postulación no existe.")
+
+
+class EncuentroRequerido(ErrorDominio):
+    tipo = TipoError.VALIDACION
+
+    def __init__(self) -> None:
+        super().__init__(
+            "ENCUENTRO_REQUERIDO",
+            "Para seleccionar al candidato, indique la dirección, la fecha, la hora y un teléfono.",
+        )
+
+
+class EncuentroEnElPasado(ErrorDominio):
+    tipo = TipoError.VALIDACION
+
+    def __init__(self) -> None:
+        super().__init__(
+            "ENCUENTRO_EN_EL_PASADO", "La fecha y la hora del encuentro deben ser futuras."
+        )
+
+
+class CorreoDeEstadoNoEnviado(ErrorDominio):
+    tipo = TipoError.SERVICIO_EXTERNO
+
+    def __init__(self) -> None:
+        super().__init__(
+            "CORREO_DE_ESTADO_NO_ENVIADO",
+            "No se pudo enviar el correo al candidato, así que el estado no cambió. "
+            "Intente de nuevo en unos minutos.",
+        )

@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.6 |
+| Versión | 1.7 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 03-12-2026 |
 | Estado | Borrador |
@@ -58,7 +58,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 ### No incluye
 
 - Carga de hojas de vida por parte del reclutador en nombre de un candidato.
-- Mensajería entre reclutador y candidato, o avisos por correo de los cambios de estado.
+- Mensajería entre reclutador y candidato. Solo se avisa por correo la decisión del reclutador (seleccionada o no seleccionada).
 - Gestión de entrevistas, contratación y nómina.
 - Selección o rechazo automático de candidatos.
 - Análisis basado en atributos protegidos.
@@ -153,7 +153,8 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 ### RF-15 — Revisión de postulaciones
 
 - **Descripción:** permitir al reclutador listar y filtrar las postulaciones de sus vacantes, consultar su análisis y cambiar su estado manualmente. El dashboard indica qué postulaciones hay en cada grupo (coincidencia alta, media o baja, pendientes, con error y perfiles para revisar), el detalle por vacante y las habilidades más frecuentes. Un perfil para revisar sale de su grupo cuando el reclutador cambia el estado de la postulación; la marca se conserva en la lista y en el detalle. Las listas se ordenan solo por fecha o nombre, nunca por nivel.
-- **Entrada:** vacante, postulación y nuevo estado.
+- **Correo de la decisión:** al pasar a no seleccionada, el candidato recibe un correo que se lo informa. Al pasar a seleccionada, el reclutador escribe la dirección del encuentro, la fecha, la hora y un teléfono, y el candidato los recibe por correo. Antes de enviar se pide confirmación. Si el correo no se puede enviar, el estado no cambia y se puede reintentar. Los datos del encuentro no se guardan y las cuentas de demostración no reciben correos.
+- **Entrada:** vacante, postulación y nuevo estado; si es seleccionada, también los datos del encuentro.
 - **Salida:** resumen, habilidades detectadas, nivel de coincidencia, explicación y marca de revisión del perfil, o estado actualizado, con registro en auditoría.
 
 ### RF-16 — Eliminación de perfiles
@@ -188,7 +189,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 | JWT y Argon2 o bcrypt | Autenticación y hash de contraseñas | Sí |
 | Pydantic y Zod | Validación en backend y frontend | Sí |
 | Anthropic API (Claude) | Análisis de información profesional | Sí |
-| Brevo (API de correo transaccional) | Verificación de cuenta y recuperación de contraseña | Sí |
+| Brevo (API de correo transaccional) | Verificación de cuenta, recuperación de contraseña y aviso de la decisión sobre una postulación | Sí |
 | pytest, Vitest, React Testing Library y Playwright | Pruebas | Sí |
 
 ## 8. Arquitectura propuesta
@@ -393,6 +394,7 @@ Todos los errores de la API usan el formato único: código, mensaje legible e i
 | CP-14 | RF-17 | Reclutador consulta un perfil | Operación en auditoría |
 | CP-15 | RF-09 | Procesar hoja de vida con texto oculto o en blanco | Perfil marcado para revisión y texto oculto excluido del análisis |
 | CP-16 | RNF-01 | Crear una postulación con Claude simulado | Respuesta en menos de 2 segundos, sin esperar al análisis |
+| CP-17 | RF-15 | Seleccionar o no seleccionar a un candidato | Correo enviado con la decisión (y el encuentro si fue seleccionado); si el correo falla, el estado no cambia |
 
 ## 21. Instrucciones para la IA
 
@@ -440,3 +442,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.4 | 02-12-2026 | Interfaz en español e inglés (RNF-03) y vacantes adicionales de demostración, sin crear usuarios. Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.5 | 03-12-2026 | Vacantes y análisis en dos idiomas (RF-06, RF-07, RF-13), orden por perfil y búsqueda en vivo (RF-07), primer ingreso a la hoja de vida (RF-08), punto de novedades (RF-12), dashboard por grupos y lista general de postulaciones (RF-15) y animaciones (RNF-03). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.6 | 03-12-2026 | Los perfiles para revisar salen del dashboard al cambiar el estado de la postulación (RF-15). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
+| 1.7 | 03-12-2026 | Correo con la decisión del reclutador y los datos del encuentro (RF-15, CP-17, Constitución 1.3, política de datos 1.1). Aprobación pendiente: Product Owner, Líder técnico y Responsable de datos | Equipo PerfilRápido |

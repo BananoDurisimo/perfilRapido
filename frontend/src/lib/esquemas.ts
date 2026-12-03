@@ -94,6 +94,27 @@ export const esquemaUsuarioInterno = z.object({
   rol: z.enum(["administrador", "reclutador"], { error: "Seleccione un rol." }),
 });
 
+/** Datos del encuentro que recibe por correo el candidato seleccionado. */
+export const esquemaEncuentro = z
+  .object({
+    direccion: z
+      .string()
+      .trim()
+      .min(5, "Escriba la dirección del encuentro.")
+      .max(200, "Máximo 200 caracteres.")
+      .regex(/^[^\r\n<>]+$/, "La dirección no puede contener los signos < o >."),
+    fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elija la fecha."),
+    hora: z.string().regex(/^\d{2}:\d{2}/, "Elija la hora."),
+    telefono: z
+      .string()
+      .trim()
+      .regex(/^\+?[0-9][0-9 ()-]{6,19}$/, "Escriba un teléfono válido."),
+  })
+  .refine((e) => Date.parse(`${e.fecha}T${e.hora.slice(0, 5)}:00-05:00`) > Date.now(), {
+    message: "La fecha y la hora del encuentro deben ser futuras.",
+    path: ["fecha"],
+  });
+
 /** Errores de validación por campo, listos para mostrar junto a cada campo. */
 export function erroresPorCampo(error: z.ZodError): Record<string, string> {
   const errores: Record<string, string> = {};

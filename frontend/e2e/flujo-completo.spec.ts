@@ -9,7 +9,13 @@
 
 import { expect, test, type Browser } from "@playwright/test";
 
-import { correoUnico, crearPdf, enlaceDeVerificacion, iniciarSesion } from "./utilidades";
+import {
+  correosEnviados,
+  correoUnico,
+  crearPdf,
+  enlaceDeVerificacion,
+  iniciarSesion,
+} from "./utilidades";
 
 const ADMIN_CORREO = process.env.E2E_ADMIN_CORREO ?? "admin@ejemplo.test";
 const ADMIN_CONTRASENA = process.env.E2E_ADMIN_CONTRASENA ?? "clave-admin-e2e";
@@ -156,6 +162,26 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await expect(candidata.getByRole("row", { name: new RegExp(cargo) })).toContainText(
     "En revisión",
   );
+
+  // Al seleccionarla se piden los datos del encuentro y la candidata recibe el correo.
+  await reclutador.getByLabel("Estado de la postulación").selectOption("seleccionada");
+  await reclutador.getByRole("button", { name: "Guardar estado" }).click();
+  const dialogo = reclutador.getByRole("dialog", { name: "Seleccionar a Ana Prueba" });
+  await dialogo.getByLabel("Dirección del encuentro").fill("Calle 10 # 5-20, oficina 301");
+  await dialogo.getByLabel("Fecha").fill("2099-12-10");
+  await dialogo.getByLabel("Hora").fill("14:30");
+  await dialogo.getByLabel("Teléfono de contacto").fill("3001112233");
+  await dialogo.getByRole("button", { name: "Guardar y enviar correo" }).click();
+  await expect(reclutador.getByText("Enviamos el correo al candidato.")).toBeVisible();
+  expect(await correosEnviados("seleccionado", correoCandidato)).toEqual([
+    expect.objectContaining({
+      cargo,
+      direccion: "Calle 10 # 5-20, oficina 301",
+      fecha: "2099-12-10",
+      hora: "14:30",
+      telefono: "3001112233",
+    }),
+  ]);
 
   // 6. El administrador ve la consulta del perfil en la auditoría (CP-14).
   await admin.goto("/admin/auditoria");
