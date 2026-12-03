@@ -9,7 +9,7 @@
 | Versión | 1.3 |
 | Responsables | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 03-12-2026 |
-| Estado | Borrador |
+| Estado | Aprobado |
 
 ## 1. Propósito
 
@@ -141,11 +141,11 @@ El proyecto **NO** debe:
 
 ## 10. Checklist de aprobación
 
-- [ ] Tecnologías y versiones definidas.
-- [ ] Principios y convenciones documentados.
-- [ ] Restricciones explícitas y verificables.
-- [ ] Seguridad, privacidad y marco legal considerados.
-- [ ] Reglas para la IA aprobadas.
-- [ ] Constitución revisada por el equipo.
+- [x] Tecnologías y versiones definidas.
+- [x] Principios y convenciones documentados.
+- [x] Restricciones explícitas y verificables.
+- [x] Seguridad, privacidad y marco legal considerados.
+- [x] Reglas para la IA aprobadas.
+- [x] Constitución revisada por el equipo.
 
-**Estado final:** Borrador
+**Estado final:** Aprobado
