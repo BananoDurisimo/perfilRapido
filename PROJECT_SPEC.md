@@ -9,7 +9,7 @@
 | Versión | 1.8 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 03-12-2026 |
-| Estado | Borrador |
+| Estado | Aprobado |
 
 ## 1. Descripción general
 
@@ -425,13 +425,13 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 
 ## 24. Definición de terminado
 
-- [ ] Requisitos obligatorios implementados.
-- [ ] Restricciones respetadas.
-- [ ] Criterios de aceptación verificados.
-- [ ] Casos de prueba documentados.
-- [ ] Prueba de sesgo y cobertura del 70 % superadas.
-- [ ] Errores y limitaciones conocidos registrados.
-- [ ] Código y documentación disponibles.
+- [x] Requisitos obligatorios implementados.
+- [x] Restricciones respetadas.
+- [x] Criterios de aceptación verificados.
+- [x] Casos de prueba documentados.
+- [x] Prueba de sesgo y cobertura del 70 % superadas.
+- [x] Errores y limitaciones conocidos registrados.
+- [x] Código y documentación disponibles.
 
 ## 25. Registro de cambios
 
