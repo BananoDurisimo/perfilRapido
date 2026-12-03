@@ -78,6 +78,8 @@ describe("dashboard", () => {
             postulacion(1, { nivel_coincidencia: "alto", habilidades_detectadas: ["sql"] }),
             postulacion(2, { nivel_coincidencia: "medio" }),
             postulacion(3, { estado_analisis: "error" }),
+            postulacion(4, { requiere_revision: true }),
+            postulacion(5, { requiere_revision: true, estado: "en_revision" }),
           ]),
     );
 
@@ -106,6 +108,12 @@ describe("dashboard", () => {
 
     expect(enAnalisis.getByRole("link", { name: "Persona 3" })).toBeInTheDocument();
     expect(enAnalisis.getByRole("button", { name: "Reintentar análisis" })).toBeInTheDocument();
+
+    // Un perfil marcado sale del grupo cuando el reclutador cambia su estado.
+    fireEvent.click(enAnalisis.getByRole("button", { name: /Perfiles para revisar/ }));
+
+    expect(enAnalisis.getByRole("link", { name: "Persona 4" })).toBeInTheDocument();
+    expect(enAnalisis.queryByRole("link", { name: "Persona 5" })).not.toBeInTheDocument();
     expect(fetchSimulado.mock.calls[0][0]).toBe("/api/backend/reclutador/resumen");
   });
 });
