@@ -39,7 +39,9 @@ export const CATEGORIAS: Record<
   revisar: {
     titulo: "Perfiles para revisar",
     color: "bg-violet-500",
-    incluye: (p) => p.requiere_revision,
+    // Al cambiar el estado el perfil ya se revisó y sale del grupo; la marca se conserva
+    // en la lista y en el detalle.
+    incluye: (p) => p.requiere_revision && p.estado === "recibida",
   },
 };
 
