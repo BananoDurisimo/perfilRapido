@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DashboardReclutador } from "@/features/vacancies/components/DashboardReclutador";
 import { FormularioVacante } from "@/features/vacancies/components/FormularioVacante";
 import { VacantesReclutador } from "@/features/vacancies/components/VacantesReclutador";
-import type { Vacante } from "@/lib/esquemas";
+import type { PostulacionReclutador, Vacante } from "@/lib/esquemas";
 
 const BORRADOR: Vacante = {
   id: 3,
@@ -46,15 +46,39 @@ afterEach(() => {
 
 describe("dashboard", () => {
   it("muestra el resumen de vacantes, postulaciones y análisis", async () => {
-    fetchSimulado.mockReturnValue(
-      respuestaJson({
-        vacantes_por_estado: { publicada: 2, borrador: 1 },
-        postulaciones_por_estado: { recibida: 4, en_revision: 1 },
-        analisis_por_nivel: { alto: 2, medio: 1 },
-        analisis_pendientes: 1,
-        analisis_con_error: 1,
-        perfiles_en_revision: 1,
-      }),
+    const postulacion = (
+      id: number,
+      datos: Partial<PostulacionReclutador>,
+    ): PostulacionReclutador => ({
+      id,
+      vacante_id: 3,
+      candidato_id: id,
+      nombre_candidato: `Persona ${id}`,
+      cargo: "Analista de datos",
+      estado: "recibida",
+      fecha: "2026-11-01T12:00:00Z",
+      requiere_revision: false,
+      estado_analisis: "completado",
+      nivel_coincidencia: null,
+      habilidades_detectadas: [],
+      habilidades_detectadas_en: [],
+      ...datos,
+    });
+    fetchSimulado.mockImplementation((url: string) =>
+      url.endsWith("/resumen")
+        ? respuestaJson({
+            vacantes_por_estado: { publicada: 2, borrador: 1 },
+            postulaciones_por_estado: { recibida: 4, en_revision: 1 },
+            analisis_por_nivel: { alto: 2, medio: 1 },
+            analisis_pendientes: 1,
+            analisis_con_error: 1,
+            perfiles_en_revision: 1,
+          })
+        : respuestaJson([
+            postulacion(1, { nivel_coincidencia: "alto", habilidades_detectadas: ["sql"] }),
+            postulacion(2, { nivel_coincidencia: "medio" }),
+            postulacion(3, { estado_analisis: "error" }),
+          ]),
     );
 
     render(<DashboardReclutador />);
@@ -65,7 +89,23 @@ describe("dashboard", () => {
       .getByRole("heading", { name: "Postulaciones" })
       .closest("section")!;
     expect(within(postulaciones).getByText("5")).toBeInTheDocument();
-    expect(screen.getByText("Con error (reintentables)")).toBeInTheDocument();
+
+    // El análisis dice qué postulaciones hay en cada grupo.
+    const analisis = screen.getByRole("heading", { name: "Análisis" }).closest("section")!;
+    const enAnalisis = within(analisis);
+    expect(
+      await enAnalisis.findByRole("heading", { name: "Coincidencia alta" }),
+    ).toBeInTheDocument();
+    expect(enAnalisis.getByRole("link", { name: "Persona 1" })).toHaveAttribute(
+      "href",
+      "/reclutador/postulaciones/1",
+    );
+    expect(enAnalisis.queryByRole("link", { name: "Persona 3" })).not.toBeInTheDocument();
+
+    fireEvent.click(enAnalisis.getByRole("button", { name: /Con error/ }));
+
+    expect(enAnalisis.getByRole("link", { name: "Persona 3" })).toBeInTheDocument();
+    expect(enAnalisis.getByRole("button", { name: "Reintentar análisis" })).toBeInTheDocument();
     expect(fetchSimulado.mock.calls[0][0]).toBe("/api/backend/reclutador/resumen");
   });
 });

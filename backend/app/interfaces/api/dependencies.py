@@ -19,6 +19,7 @@ from app.application.users.recuperacion import ServicioRecuperacion
 from app.application.users.registro import ServicioRegistro
 from app.application.users.sesion import ServicioSesion
 from app.application.vacancies.gestion import ServicioVacantes
+from app.application.vacancies.traduccion import ServicioTraduccionVacantes
 from app.domain.analysis.ports import ProveedorIA
 from app.domain.users.ports import EnviadorCorreo, LimitadorIntentos
 from app.infrastructure.ai.claude import ClienteClaude, ProveedorNoConfigurado
@@ -164,7 +165,7 @@ def obtener_servicio_administracion(
 def obtener_servicio_vacantes(
     sesion: Annotated[Session, Depends(obtener_sesion)],
 ) -> ServicioVacantes:
-    return ServicioVacantes(RepositorioVacantesSQL(sesion))
+    return ServicioVacantes(RepositorioVacantesSQL(sesion), RepositorioCandidatosSQL(sesion))
 
 
 # --- Hoja de vida (T11) ---
@@ -230,6 +231,12 @@ def obtener_proveedor_ia() -> ProveedorIA:
 
 def crear_servicio_analisis(sesion: Session, proveedor: ProveedorIA) -> ServicioAnalisis:
     return ServicioAnalisis(RepositorioAnalisisSQL(sesion), proveedor, Anonimizador())
+
+
+def crear_servicio_traduccion(
+    sesion: Session, proveedor: ProveedorIA
+) -> ServicioTraduccionVacantes:
+    return ServicioTraduccionVacantes(RepositorioVacantesSQL(sesion), proveedor)
 
 
 def obtener_servicio_analisis(

@@ -4,16 +4,18 @@
  * Análisis de la postulación para el reclutador (T24: RF-14, RF-15).
  *
  * Es un apoyo: muestra nivel, resumen, habilidades detectadas y la explicación de los
- * criterios. Nunca toma la decisión. El nivel se muestra con texto, no solo con color.
+ * criterios, en el idioma de la interfaz. Nunca toma la decisión. El nivel se muestra con
+ * texto, no solo con color.
  */
 
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { IconoChispa } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Analisis } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export const ETIQUETAS_NIVEL = { alto: "Alta", medio: "Media", bajo: "Baja" } as const;
 const ESTILOS_NIVEL = {
@@ -49,6 +51,37 @@ export function PanelAnalisis({
   const t = useTexto();
   const [error, setError] = useState<string | null>(null);
   const [reintentando, setReintentando] = useState(false);
+  const idioma = useIdioma();
+  // Fecha del análisis cuya traducción falló: se muestra en español y no se insiste.
+  const [sinTraducir, setSinTraducir] = useState<string | null>(null);
+
+  const completado = analisis?.estado === "completado";
+  const ingles = idioma === "en" ? (analisis?.traduccion_en ?? null) : null;
+  const faltaTraducir = idioma === "en" && completado && !ingles;
+  const traduciendo = faltaTraducir && sinTraducir !== analisis.fecha_actualizacion;
+  const textos = ingles ?? analisis;
+
+  const recibir = useEffectEvent((traducido: Analisis) => onCambio(traducido));
+  const fallar = useEffectEvent(() => setSinTraducir(analisis?.fecha_actualizacion ?? null));
+
+  // Los análisis anteriores se guardaron solo en español: se traducen al verlos en inglés.
+  useEffect(() => {
+    if (!traduciendo) return;
+    const control = new AbortController();
+    api<Analisis>(`/reclutador/postulaciones/${postulacionId}/analisis/traduccion`, {
+      metodo: "POST",
+      señal: control.signal,
+    })
+      .then((traducido) => {
+        if (control.signal.aborted) return;
+        if (traducido.traduccion_en) recibir(traducido);
+        else fallar();
+      })
+      .catch(() => {
+        if (!control.signal.aborted) fallar();
+      });
+    return () => control.abort();
+  }, [traduciendo, postulacionId]);
 
   async function reintentar() {
     setReintentando(true);
@@ -92,15 +125,29 @@ export function PanelAnalisis({
         )}
         {analisis?.estado === "completado" && analisis.nivel_coincidencia && (
           <>
-            <div>
+            <div className="flex flex-wrap items-center gap-3">
               <NivelCoincidencia nivel={analisis.nivel_coincidencia} />
+              {traduciendo && (
+                <span
+                  role="status"
+                  className="inline-flex items-center gap-2 text-xs text-slate-500"
+                >
+                  <Spinner className="h-3.5 w-3.5" />
+                  {t("Traduciendo el análisis…")}
+                </span>
+              )}
             </div>
+            {faltaTraducir && !traduciendo && (
+              <Aviso tipo="info">
+                {t("No se pudo traducir el análisis. Se muestra en español.")}
+              </Aviso>
+            )}
             <div>
               <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
-                {t("Resumen")}
+                {t("Resumen de hoja de vida")}
               </h3>
               <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
-                {analisis.resumen}
+                {textos?.resumen}
               </p>
             </div>
             <div>
@@ -108,7 +155,7 @@ export function PanelAnalisis({
                 {t("Habilidades detectadas")}
               </h3>
               <ul className="mt-2 flex flex-wrap gap-1.5">
-                {analisis.habilidades_detectadas.map((h) => (
+                {textos?.habilidades_detectadas.map((h) => (
                   <li
                     key={h}
                     className="rounded-md bg-marca-50 px-2 py-0.5 text-xs font-medium text-enlace-fuerte"
@@ -123,7 +170,7 @@ export function PanelAnalisis({
                 {t("Explicación de los criterios")}
               </h3>
               <p className="mt-1 leading-relaxed whitespace-pre-line text-slate-800">
-                {analisis.explicacion}
+                {textos?.explicacion}
               </p>
             </div>
           </>
@@ -131,7 +178,7 @@ export function PanelAnalisis({
         {analisis?.reintentable && analisis.estado === "error" && (
           <Boton onClick={reintentar} disabled={reintentando} className="self-start">
             {reintentando && <Spinner />}
-            {reintentando ? t("Reintentando…") : t("Reintentar análisis")}
+            <TextoFijo>{reintentando ? "Reintentando…" : "Reintentar análisis"}</TextoFijo>
           </Boton>
         )}
       </div>

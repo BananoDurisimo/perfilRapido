@@ -90,7 +90,16 @@ def test_cp10_candidato_consulta_postulaciones_ajenas(cliente, crear_candidato, 
     ajena = cliente.get(f"/candidato/postulaciones/{postulacion_id}", headers=otra)
 
     assert propia.status_code == 200
-    assert set(propia.json()) == {"id", "vacante_id", "cargo", "estado", "fecha"}  # Sin análisis.
+    assert set(propia.json()) == {  # Sin análisis.
+        "id",
+        "vacante_id",
+        "cargo",
+        "cargo_traducido",
+        "estado",
+        "fecha",
+        "novedad",
+        "fecha_cambio_estado",
+    }
     assert ajena.status_code == 403
     assert cliente.get("/candidato/postulaciones", headers=otra).json() == []
 
@@ -175,3 +184,47 @@ def test_t16_analisis_guardado_con_claude_simulado(cliente, crear_candidato, vac
             {"p": postulacion_id},
         ).one()
     assert tuple(fila) == ("completado", "medio", ["sql"])
+
+
+def test_el_candidato_se_entera_de_los_cambios_de_estado(
+    cliente, crear_candidato, vacante, reclutador
+):
+    candidato, otro = crear_candidato(), crear_candidato()
+    postulacion_id = _postular(cliente, candidato, vacante).json()["id"]
+    novedades = "/candidato/postulaciones/novedades"
+    assert cliente.get(novedades, headers=candidato).json() == {"cantidad": 0}
+
+    cliente.put(
+        f"/reclutador/postulaciones/{postulacion_id}/estado",
+        headers=reclutador,
+        json={"estado": "en_revision"},
+    )
+
+    assert cliente.get(novedades, headers=candidato).json() == {"cantidad": 1}
+    fila = cliente.get("/candidato/postulaciones", headers=candidato).json()[0]
+    assert fila["novedad"] is True and fila["fecha_cambio_estado"]
+
+    vistas = {"ids": [postulacion_id]}
+    assert cliente.post(f"{novedades}/vistas", headers=otro, json=vistas).status_code == 204
+    assert cliente.get(novedades, headers=candidato).json() == {"cantidad": 1}
+    assert cliente.post(f"{novedades}/vistas", headers=candidato, json=vistas).status_code == 204
+    assert cliente.get(novedades, headers=candidato).json() == {"cantidad": 0}
+    assert cliente.get(novedades, headers=reclutador).status_code == 403
+
+
+def test_el_reclutador_lista_las_postulaciones_de_todas_sus_vacantes(
+    cliente, crear_candidato, vacante, reclutador, crear_cuenta, autenticar
+):
+    candidato = crear_candidato()
+    postulacion_id = _postular(cliente, candidato, vacante).json()["id"]
+    correo = _correo("reclutador")
+    crear_cuenta(correo, rol="reclutador")
+
+    propias = cliente.get("/reclutador/postulaciones", headers=reclutador)
+    ajenas = cliente.get("/reclutador/postulaciones", headers=autenticar(correo))
+
+    assert [(p["id"], p["cargo"]) for p in propias.json()] == [
+        (postulacion_id, "Analista de datos")
+    ]
+    assert ajenas.json() == []
+    assert cliente.get("/reclutador/postulaciones", headers=candidato).status_code == 403

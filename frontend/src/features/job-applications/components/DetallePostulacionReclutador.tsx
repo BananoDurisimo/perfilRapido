@@ -11,6 +11,7 @@
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, Spinner, Volver } from "@/components/ui";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { PanelAnalisis } from "@/features/analysis/components/PanelAnalisis";
@@ -20,7 +21,8 @@ import {
   type DetallePostulacion,
   type EstadoPostulacion,
 } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { cargoEnIdioma } from "@/lib/ofertas";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export const INTERVALO_CONSULTA_MS = 5000;
 const MAXIMO_CONSULTAS = 24; // Dos minutos.
@@ -41,6 +43,7 @@ function Dato({ titulo, valor }: { titulo: string; valor: string | null }) {
 
 export function DetallePostulacionReclutador() {
   const t = useTexto();
+  const idioma = useIdioma();
   const id = Number(useParams<{ id: string }>().id);
   const [detalle, setDetalle] = useState<DetallePostulacion | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -113,7 +116,7 @@ export function DetallePostulacionReclutador() {
             {detalle.nombre_candidato}
           </h1>
           <p className="text-sm text-slate-600">
-            {t("Postulación a {cargo}", { cargo: detalle.cargo })}
+            {t("Postulación a {cargo}", { cargo: cargoEnIdioma(detalle, idioma) })}
           </p>
         </div>
         <InsigniaPostulacion estado={detalle.estado} />
@@ -151,7 +154,7 @@ export function DetallePostulacionReclutador() {
         </div>
         <Boton type="submit" disabled={guardando} className="w-full sm:w-auto">
           {guardando && <Spinner />}
-          {guardando ? t("Guardando…") : t("Guardar estado")}
+          <TextoFijo>{guardando ? "Guardando…" : "Guardar estado"}</TextoFijo>
         </Boton>
         {mensajeEstado && (
           <div className="w-full">

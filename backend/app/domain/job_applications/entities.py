@@ -30,13 +30,19 @@ class Postulacion:
 
 @dataclass(frozen=True)
 class PostulacionDelCandidato:
-    """Lo que ve el candidato (RF-12): sin análisis ni nivel de coincidencia."""
+    """Lo que ve el candidato (RF-12): sin análisis ni nivel de coincidencia.
+
+    `novedad` indica que el reclutador cambió el estado y el candidato no lo ha visto.
+    """
 
     id: int
     vacante_id: int
     cargo: str
     estado: EstadoPostulacion
     fecha: datetime
+    novedad: bool = False
+    fecha_cambio_estado: datetime | None = None
+    cargo_traducido: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)
@@ -52,6 +58,10 @@ class PostulacionParaReclutador:
     requiere_revision: bool
     estado_analisis: EstadoAnalisis | None = None
     nivel_coincidencia: NivelCoincidencia | None = None
+    cargo: str = ""
+    cargo_traducido: dict[str, str] | None = None
+    habilidades_detectadas: list[str] = field(default_factory=list)
+    habilidades_detectadas_en: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -69,6 +79,7 @@ class DetallePostulacion:
     habilidades: list[str] = field(default_factory=list)
     requiere_revision: bool = False
     analisis: Analisis | None = None
+    cargo_traducido: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)

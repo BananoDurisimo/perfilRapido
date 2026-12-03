@@ -5,6 +5,7 @@
 import { useRef, useState, type ChangeEvent } from "react";
 
 import { IconoSubir } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
@@ -100,7 +101,7 @@ export function CargaHojaDeVida({ onCargada }: { onCargada: (perfil: Perfil) => 
           className="self-start"
         >
           {enviando && <Spinner />}
-          {enviando ? t("Procesando hoja de vida…") : t("Cargar hoja de vida")}
+          <TextoFijo>{enviando ? "Procesando hoja de vida…" : "Cargar hoja de vida"}</TextoFijo>
         </Boton>
       </div>
     </section>

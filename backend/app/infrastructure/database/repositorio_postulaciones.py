@@ -2,11 +2,10 @@
 
 from datetime import datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import Select, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.domain.analysis.entities import Analisis, ResultadoAnalisis
 from app.domain.job_applications.entities import (
     DetallePostulacion,
     EstadoPostulacion,
@@ -17,6 +16,8 @@ from app.domain.job_applications.entities import (
 )
 from app.domain.job_applications.errors import PostulacionDuplicada
 from app.infrastructure.database import models
+from app.infrastructure.database.repositorio_analisis import a_entidad as a_analisis
+from app.infrastructure.database.repositorio_vacantes import cargo_por_idioma
 
 
 def _a_entidad(fila: models.Postulacion) -> Postulacion:
@@ -49,49 +50,108 @@ class RepositorioPostulacionesSQL:
 
     def listar_del_candidato(self, candidato_id: int) -> list[PostulacionDelCandidato]:
         filas = self._sesion.execute(
-            select(models.Postulacion, models.Vacante.cargo)
+            select(models.Postulacion, models.Vacante.cargo, models.Vacante.traducciones)
             .join(models.Vacante, models.Vacante.id == models.Postulacion.vacante_id)
             .where(models.Postulacion.candidato_id == candidato_id)
             .order_by(models.Postulacion.fecha.desc(), models.Postulacion.id.desc())
         ).all()
         return [
-            PostulacionDelCandidato(p.id, p.vacante_id, cargo, p.estado, p.fecha)
-            for p, cargo in filas
+            PostulacionDelCandidato(
+                p.id,
+                p.vacante_id,
+                cargo,
+                p.estado,
+                p.fecha,
+                novedad=not p.cambio_visto,
+                fecha_cambio_estado=p.fecha_cambio_estado,
+                cargo_traducido=cargo_por_idioma(traducciones),
+            )
+            for p, cargo, traducciones in filas
         ]
+
+    def contar_novedades(self, candidato_id: int) -> int:
+        return (
+            self._sesion.scalar(
+                select(func.count())
+                .select_from(models.Postulacion)
+                .where(
+                    models.Postulacion.candidato_id == candidato_id,
+                    models.Postulacion.cambio_visto.is_(False),
+                )
+            )
+            or 0
+        )
+
+    def marcar_novedades_vistas(self, candidato_id: int, ids: list[int]) -> None:
+        self._sesion.execute(
+            update(models.Postulacion)
+            .where(
+                models.Postulacion.candidato_id == candidato_id,
+                models.Postulacion.id.in_(ids),
+            )
+            .values(cambio_visto=True)
+        )
 
     def listar_de_vacante(
         self, vacante_id: int, estado: EstadoPostulacion | None = None
     ) -> list[PostulacionParaReclutador]:
         consulta = (
-            select(
-                models.Postulacion,
-                models.Usuario.nombre,
-                models.Candidato.requiere_revision,
-                models.Analisis.estado,
-                models.Analisis.nivel_coincidencia,
-            )
-            .join(models.Candidato, models.Candidato.id == models.Postulacion.candidato_id)
-            .join(models.Usuario, models.Usuario.id == models.Candidato.usuario_id)
-            .outerjoin(models.Analisis, models.Analisis.postulacion_id == models.Postulacion.id)
+            self._consulta_para_reclutador()
             .where(models.Postulacion.vacante_id == vacante_id)
             .order_by(models.Postulacion.fecha.asc(), models.Postulacion.id.asc())
         )
         if estado is not None:
             consulta = consulta.where(models.Postulacion.estado == estado)
-        return [
-            PostulacionParaReclutador(
-                p.id,
-                p.vacante_id,
-                p.candidato_id,
-                nombre,
-                p.estado,
-                p.fecha,
-                revision,
-                estado_analisis,
-                nivel,
+        return self._filas_para_reclutador(consulta)
+
+    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+        return self._filas_para_reclutador(
+            self._consulta_para_reclutador()
+            .where(models.Vacante.reclutador_id == reclutador_id)
+            .order_by(models.Postulacion.fecha.desc(), models.Postulacion.id.desc())
+        )
+
+    @staticmethod
+    def _consulta_para_reclutador() -> Select:
+        return (
+            select(
+                models.Postulacion,
+                models.Usuario.nombre,
+                models.Candidato.requiere_revision,
+                models.Analisis,
+                models.Vacante.cargo,
+                models.Vacante.traducciones,
             )
-            for p, nombre, revision, estado_analisis, nivel in self._sesion.execute(consulta).all()
-        ]
+            .join(models.Candidato, models.Candidato.id == models.Postulacion.candidato_id)
+            .join(models.Usuario, models.Usuario.id == models.Candidato.usuario_id)
+            .join(models.Vacante, models.Vacante.id == models.Postulacion.vacante_id)
+            .outerjoin(models.Analisis, models.Analisis.postulacion_id == models.Postulacion.id)
+        )
+
+    def _filas_para_reclutador(self, consulta: Select) -> list[PostulacionParaReclutador]:
+        filas = self._sesion.execute(consulta.execution_options(populate_existing=True)).all()
+        lista = []
+        for p, nombre, revision, analisis, cargo, traducciones in filas:
+            resultado = a_analisis(analisis).resultado if analisis else None
+            ingles = resultado.traduccion_en if resultado else None
+            lista.append(
+                PostulacionParaReclutador(
+                    id=p.id,
+                    vacante_id=p.vacante_id,
+                    candidato_id=p.candidato_id,
+                    nombre_candidato=nombre,
+                    estado=p.estado,
+                    fecha=p.fecha,
+                    requiere_revision=revision,
+                    estado_analisis=analisis.estado if analisis else None,
+                    nivel_coincidencia=analisis.nivel_coincidencia if analisis else None,
+                    cargo=cargo,
+                    cargo_traducido=cargo_por_idioma(traducciones),
+                    habilidades_detectadas=resultado.habilidades_detectadas if resultado else [],
+                    habilidades_detectadas_en=ingles.habilidades_detectadas if ingles else [],
+                )
+            )
+        return lista
 
     def resumen_de_reclutador(self, reclutador_id: int) -> ResumenReclutador:
         de_sus_vacantes = select(models.Vacante.id).where(
@@ -148,7 +208,7 @@ class RepositorioPostulacionesSQL:
 
     def detalle(self, postulacion_id: int) -> DetallePostulacion | None:
         fila = self._sesion.execute(
-            select(models.Postulacion, models.Candidato, models.Usuario, models.Vacante.cargo)
+            select(models.Postulacion, models.Candidato, models.Usuario, models.Vacante)
             .join(models.Candidato, models.Candidato.id == models.Postulacion.candidato_id)
             .join(models.Usuario, models.Usuario.id == models.Candidato.usuario_id)
             .join(models.Vacante, models.Vacante.id == models.Postulacion.vacante_id)
@@ -156,7 +216,7 @@ class RepositorioPostulacionesSQL:
         ).one_or_none()
         if fila is None:
             return None
-        postulacion, candidato, usuario, cargo = fila
+        postulacion, candidato, usuario, vacante = fila
         self._sesion.refresh(postulacion)
         habilidades = self._sesion.scalars(
             select(models.Habilidad.nombre)
@@ -170,24 +230,10 @@ class RepositorioPostulacionesSQL:
         analisis = None
         if analisis_fila is not None:
             self._sesion.refresh(analisis_fila)
-            resultado = None
-            if analisis_fila.nivel_coincidencia is not None:
-                resultado = ResultadoAnalisis(
-                    resumen=analisis_fila.resumen or "",
-                    habilidades_detectadas=list(analisis_fila.habilidades_detectadas or []),
-                    nivel_coincidencia=analisis_fila.nivel_coincidencia,
-                    explicacion=analisis_fila.explicacion or "",
-                )
-            analisis = Analisis(
-                analisis_fila.id,
-                postulacion_id,
-                analisis_fila.estado,
-                analisis_fila.fecha_actualizacion,
-                resultado,
-            )
+            analisis = a_analisis(analisis_fila)
         return DetallePostulacion(
             postulacion=_a_entidad(postulacion),
-            cargo=cargo,
+            cargo=vacante.cargo,
             nombre_candidato=usuario.nombre,
             correo_candidato=usuario.correo,
             telefono=candidato.telefono,
@@ -197,13 +243,16 @@ class RepositorioPostulacionesSQL:
             habilidades=list(habilidades),
             requiere_revision=candidato.requiere_revision,
             analisis=analisis,
+            cargo_traducido=cargo_por_idioma(vacante.traducciones),
         )
 
-    def cambiar_estado(self, postulacion_id: int, estado: EstadoPostulacion) -> None:
+    def cambiar_estado(
+        self, postulacion_id: int, estado: EstadoPostulacion, momento: datetime
+    ) -> None:
         self._sesion.execute(
             update(models.Postulacion)
             .where(models.Postulacion.id == postulacion_id)
-            .values(estado=estado)
+            .values(estado=estado, cambio_visto=False, fecha_cambio_estado=momento)
         )
 
     def registrar_actividad(self, candidato_id: int, momento: datetime) -> None:

@@ -32,6 +32,7 @@ class RepositorioPostulacionesEnMemoria:
     vacantes: RepositorioVacantesEnMemoria
     postulaciones: dict[int, Postulacion] = field(default_factory=dict)
     actividad: dict[int, object] = field(default_factory=dict)
+    novedades: dict[int, object] = field(default_factory=dict)
 
     def crear(self, candidato_id, vacante_id):
         if any(
@@ -60,10 +61,26 @@ class RepositorioPostulacionesEnMemoria:
     def listar_de_vacante(self, vacante_id, estado=None):
         return [p for p in self.postulaciones.values() if p.vacante_id == vacante_id]
 
-    def cambiar_estado(self, postulacion_id, estado):
+    def listar_de_reclutador(self, reclutador_id):
+        return [
+            p
+            for p in self.postulaciones.values()
+            if self.vacantes.vacantes[p.vacante_id].reclutador_id == reclutador_id
+        ]
+
+    def cambiar_estado(self, postulacion_id, estado, momento):
         self.postulaciones[postulacion_id] = replace(
             self.postulaciones[postulacion_id], estado=estado
         )
+        self.novedades[postulacion_id] = momento
+
+    def contar_novedades(self, candidato_id):
+        return sum(1 for p in self.novedades if self.postulaciones[p].candidato_id == candidato_id)
+
+    def marcar_novedades_vistas(self, candidato_id, ids):
+        for p in ids:
+            if p in self.novedades and self.postulaciones[p].candidato_id == candidato_id:
+                del self.novedades[p]
 
     def registrar_actividad(self, candidato_id, momento):
         self.actividad[candidato_id] = momento
@@ -170,3 +187,39 @@ def test_otro_reclutador_no_gestiona_postulaciones_ajenas(servicio):
         servicio.cambiar_estado(99, postulacion.id, EstadoPostulacion.SELECCIONADA)
     with pytest.raises(VacanteNoEncontrada):
         servicio.listar_de_vacante(99, 1)
+
+
+def test_un_cambio_de_estado_es_novedad_hasta_que_el_candidato_lo_ve(servicio, postulaciones):
+    postulacion = servicio.postularse(CANDIDATO_A, 1)
+    assert servicio.contar_novedades(CANDIDATO_A) == 0
+
+    servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.EN_REVISION)
+
+    assert servicio.contar_novedades(CANDIDATO_A) == 1
+    assert servicio.contar_novedades(CANDIDATO_B) == 0
+    assert postulaciones.novedades[postulacion.id] == AHORA + timedelta(days=1)
+
+    servicio.marcar_novedades_vistas(CANDIDATO_B, [postulacion.id])  # Ajena: no la afecta.
+    assert servicio.contar_novedades(CANDIDATO_A) == 1
+    servicio.marcar_novedades_vistas(CANDIDATO_A, [postulacion.id])
+    assert servicio.contar_novedades(CANDIDATO_A) == 0
+
+
+def test_guardar_el_mismo_estado_no_es_una_novedad(servicio):
+    postulacion = servicio.postularse(CANDIDATO_A, 1)
+
+    servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.RECIBIDA)
+
+    assert servicio.contar_novedades(CANDIDATO_A) == 0
+
+
+def test_el_reclutador_lista_las_de_todas_sus_vacantes_y_queda_auditado(servicio, auditor):
+    postulacion = servicio.postularse(CANDIDATO_A, 1)
+
+    assert [p.id for p in servicio.listar_de_reclutador(RECLUTADOR)] == [postulacion.id]
+    assert auditor.registros[-1] == (
+        RECLUTADOR,
+        Operacion.CONSULTA,
+        f"reclutador_postulaciones:{RECLUTADOR}",
+    )
+    assert servicio.listar_de_reclutador(99) == []

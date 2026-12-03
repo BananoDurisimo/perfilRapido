@@ -7,12 +7,26 @@ from app.domain.analysis.entities import (
     DatosParaAnalisis,
     EstadoAnalisis,
     ResultadoAnalisis,
+    TraduccionAnalisis,
 )
+from app.domain.vacancies.entities import TextosVacante
 
 
 class ProveedorIA(Protocol):
     def analizar(self, mensaje: str) -> ResultadoAnalisis:
         """Envía el mensaje (perfil anonimizado y vacante) y devuelve el resultado validado.
+
+        El resultado viene en español con su versión en inglés.
+        Lanza ErrorProveedorIA o RespuestaIAInvalida.
+        """
+        ...
+
+    def traducir_vacante(self, textos: TextosVacante) -> dict[str, TextosVacante]:
+        """Ver TraductorVacantes: el mismo proveedor traduce las ofertas."""
+        ...
+
+    def traducir_analisis(self, resultado: ResultadoAnalisis) -> TraduccionAnalisis:
+        """Versión en inglés de un análisis que se guardó solo en español.
 
         Lanza ErrorProveedorIA o RespuestaIAInvalida.
         """
@@ -37,6 +51,8 @@ class RepositorioAnalisis(Protocol):
     def guardar_resultado(self, postulacion_id: int, resultado: ResultadoAnalisis) -> None:
         """Guarda el resultado y deja el análisis completado."""
         ...
+
+    def guardar_traduccion(self, postulacion_id: int, traduccion: TraduccionAnalisis) -> None: ...
 
     def pendientes_o_con_error(self) -> list[int]:
         """Ids de postulaciones cuyo análisis quedó pendiente o con error."""

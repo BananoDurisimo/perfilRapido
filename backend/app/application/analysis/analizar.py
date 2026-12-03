@@ -51,6 +51,22 @@ class ServicioAnalisis:
     def pendientes_o_con_error(self) -> list[int]:
         return self._repo.pendientes_o_con_error()
 
+    def traducir(self, postulacion_id: int) -> Analisis:
+        """Agrega la versión en inglés a un análisis completado que no la tiene (RNF-03)."""
+        analisis = self._repo.obtener(postulacion_id)
+        if analisis is None or analisis.resultado is None:
+            raise AnalisisNoEncontrado()
+        if analisis.resultado.traduccion_en is not None:
+            return analisis
+        self._repo.confirmar()  # La traducción tarda: no se deja abierta la transacción.
+        traduccion = self._proveedor.traducir_analisis(analisis.resultado)
+        # Un reintento pudo reemplazar el análisis mientras se traducía.
+        actual = self._repo.obtener(postulacion_id)
+        if actual is not None and actual.resultado == analisis.resultado:
+            self._repo.guardar_traduccion(postulacion_id, traduccion)
+            self._repo.confirmar()
+        return self._repo.obtener(postulacion_id)
+
     def analizar(self, postulacion_id: int) -> Analisis:
         datos = self._repo.datos_para_analisis(postulacion_id)
         if datos is None:

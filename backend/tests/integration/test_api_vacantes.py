@@ -3,10 +3,15 @@
 Criterio de finalización: los candidatos solo ven vacantes publicadas.
 """
 
+from urllib.parse import quote
 from uuid import uuid4
 
 import pytest
 
+from app.infrastructure.ai.simulado import ProveedorSimulado
+from app.interfaces.api.dependencies import obtener_proveedor_ia
+from app.main import app
+from tests.fixtures.documentos import crear_pdf
 from tests.integration.conftest import requiere_base
 
 pytestmark = requiere_base
@@ -111,6 +116,7 @@ def test_destacadas_es_publico_y_solo_muestra_publicadas_recientes(cliente, recl
         "tipo_contrato",
         "jornada",
         "modalidad",
+        "traducciones",
     }
     # El resto de las vacantes sigue exigiendo sesión.
     assert cliente.get("/vacantes").status_code == 401
@@ -181,3 +187,65 @@ def test_un_reclutador_no_ve_las_vacantes_de_otro(cliente, reclutador, crear_cue
         cliente.post(f"/reclutador/vacantes/{vacante['id']}/publicar", headers=otro).status_code
         == 404
     )
+
+
+@pytest.fixture
+def con_traductor():
+    app.dependency_overrides[obtener_proveedor_ia] = lambda: ProveedorSimulado()
+    yield
+    app.dependency_overrides.pop(obtener_proveedor_ia, None)
+
+
+def test_la_vacante_se_traduce_en_segundo_plano_y_al_editarla(
+    cliente, reclutador, candidato, con_traductor
+):
+    creada = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+    ruta = f"/reclutador/vacantes/{creada['id']}"
+    cliente.post(f"{ruta}/publicar", headers=reclutador)
+
+    vista = cliente.get(f"/vacantes/{creada['id']}", headers=candidato).json()
+    assert vista["cargo"] == "Analista de datos"
+    assert vista["traducciones"]["en"]["cargo"] == "[EN] Analista de datos"
+    assert vista["traducciones"]["es"]["requisitos"] == vista["requisitos"]
+
+    cliente.put(ruta, headers=reclutador, json=VACANTE | {"cargo": "Estadístico"})
+    editada = cliente.get(f"/vacantes/{creada['id']}", headers=candidato).json()
+    assert editada["traducciones"]["en"]["cargo"] == "[EN] Estadístico"
+
+
+def test_sin_traductor_la_vacante_funciona_con_sus_textos(cliente, reclutador):
+    creada = cliente.post("/reclutador/vacantes", headers=reclutador, json=VACANTE).json()
+
+    vista = cliente.get(f"/reclutador/vacantes/{creada['id']}", headers=reclutador).json()
+
+    assert vista["traducciones"] is None
+
+
+def test_con_hoja_de_vida_las_vacantes_afines_van_primero(cliente, reclutador, candidato):
+    ids = []
+    for cargo, habilidad in (("Apicultor", "Colmenas"), ("Astrónomo", "Telescopios")):
+        v = cliente.post(
+            "/reclutador/vacantes",
+            headers=reclutador,
+            json={
+                "cargo": cargo,
+                "descripcion": "Vacante ficticia de prueba.",
+                "requisitos": [{"habilidad": habilidad}],
+            },
+        ).json()
+        cliente.post(f"/reclutador/vacantes/{v['id']}/publicar", headers=reclutador)
+        ids.append(v["id"])
+    # Sin hoja de vida: la más reciente primero y ninguna recomendada.
+    antes = cliente.get("/vacantes", headers=candidato).json()
+    assert antes[0]["id"] == ids[1] and not any(v["recomendada"] for v in antes)
+
+    respuesta = cliente.put(
+        "/candidato/hoja-de-vida",
+        content=crear_pdf(["Experiencia", "Apicultor", "Habilidades", "Colmenas"]),
+        headers=candidato | {"X-Nombre-Archivo": quote("hoja.pdf")},
+    )
+    assert respuesta.status_code == 200, respuesta.text
+
+    despues = cliente.get("/vacantes", headers=candidato).json()
+    assert despues[0]["id"] == ids[0] and despues[0]["recomendada"] is True
+    assert {v["id"] for v in despues} == {v["id"] for v in antes}

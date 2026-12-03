@@ -4,7 +4,13 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from app.domain.vacancies.entities import Jornada, Modalidad, TipoContrato, Vacante
+from app.domain.vacancies.entities import (
+    Jornada,
+    Modalidad,
+    TextosVacante,
+    TipoContrato,
+    Vacante,
+)
 
 
 class RequisitoEntrada(BaseModel):
@@ -29,6 +35,36 @@ class RequisitoSalida(BaseModel):
     nivel: str | None
 
 
+class TextosSalida(BaseModel):
+    """Los textos de la oferta en un idioma."""
+
+    cargo: str
+    descripcion: str
+    formacion_requerida: str | None
+    experiencia_requerida: str | None
+    salario: str | None
+    requisitos: list[RequisitoSalida]
+
+    @classmethod
+    def desde(cls, textos: TextosVacante) -> "TextosSalida":
+        return cls(
+            cargo=textos.cargo,
+            descripcion=textos.descripcion,
+            formacion_requerida=textos.formacion_requerida,
+            experiencia_requerida=textos.experiencia_requerida,
+            salario=textos.salario,
+            requisitos=[
+                RequisitoSalida(habilidad=r.habilidad, nivel=r.nivel) for r in textos.requisitos
+            ],
+        )
+
+
+class TextosDestacada(BaseModel):
+    cargo: str
+    descripcion: str
+    salario: str | None
+
+
 class VacanteSalida(BaseModel):
     id: int
     cargo: str
@@ -42,9 +78,14 @@ class VacanteSalida(BaseModel):
     tipo_contrato: TipoContrato | None
     jornada: Jornada | None
     modalidad: Modalidad | None
+    # Textos en cada idioma; sin traducir se usan los originales de arriba.
+    traducciones: dict[str, TextosSalida] | None = None
+    # Solo en el listado del candidato: se parece a su perfil.
+    recomendada: bool = False
 
     @classmethod
-    def desde(cls, vacante: Vacante) -> "VacanteSalida":
+    def desde(cls, vacante: Vacante, recomendada: bool = False) -> "VacanteSalida":
+        traducciones = vacante.traducciones
         return cls(
             id=vacante.id,
             cargo=vacante.cargo,
@@ -60,6 +101,12 @@ class VacanteSalida(BaseModel):
             tipo_contrato=vacante.tipo_contrato,
             jornada=vacante.jornada,
             modalidad=vacante.modalidad,
+            traducciones=(
+                {idioma: TextosSalida.desde(t) for idioma, t in traducciones.items()}
+                if traducciones
+                else None
+            ),
+            recomendada=recomendada,
         )
 
 
@@ -73,9 +120,11 @@ class VacanteDestacada(BaseModel):
     tipo_contrato: TipoContrato | None
     jornada: Jornada | None
     modalidad: Modalidad | None
+    traducciones: dict[str, TextosDestacada] | None = None
 
     @classmethod
     def desde(cls, vacante: Vacante) -> "VacanteDestacada":
+        traducciones = vacante.traducciones
         return cls(
             id=vacante.id,
             cargo=vacante.cargo,
@@ -84,4 +133,14 @@ class VacanteDestacada(BaseModel):
             tipo_contrato=vacante.tipo_contrato,
             jornada=vacante.jornada,
             modalidad=vacante.modalidad,
+            traducciones=(
+                {
+                    idioma: TextosDestacada(
+                        cargo=t.cargo, descripcion=t.descripcion, salario=t.salario
+                    )
+                    for idioma, t in traducciones.items()
+                }
+                if traducciones
+                else None
+            ),
         )

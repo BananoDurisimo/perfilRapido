@@ -6,9 +6,9 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.4 |
+| Versión | 1.5 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
-| Fecha | 02-12-2026 |
+| Fecha | 03-12-2026 |
 | Estado | Borrador |
 
 ## 1. Descripción general
@@ -58,7 +58,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 ### No incluye
 
 - Carga de hojas de vida por parte del reclutador en nombre de un candidato.
-- Mensajería entre reclutador y candidato o notificaciones por cambios de estado.
+- Mensajería entre reclutador y candidato, o avisos por correo de los cambios de estado.
 - Gestión de entrevistas, contratación y nómina.
 - Selección o rechazo automático de candidatos.
 - Análisis basado en atributos protegidos.
@@ -100,17 +100,17 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 - **Descripción:** permitir al reclutador crear, modificar, publicar, cerrar y eliminar vacantes. Solo las publicadas son visibles para los candidatos.
 - **Entrada:** cargo, resumen de la oferta (salario, tipo de contrato, tiempo y modalidad, opcionales), descripción, formación, experiencia y habilidades requeridas, o acción sobre una vacante.
-- **Salida:** vacante registrada (en borrador) o actualizada.
+- **Salida:** vacante registrada (en borrador) o actualizada. Al publicarse o modificarse, sus textos se traducen en segundo plano (español e inglés).
 
 ### RF-07 — Consulta de vacantes publicadas
 
-- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La página de inicio muestra, sin sesión, un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro.
+- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La búsqueda filtra a medida que se escribe y los textos se muestran en el idioma de la interfaz. Si el candidato cargó su hoja de vida, primero van las vacantes que más se parecen a su perfil (habilidades, experiencia y formación, sin atributos protegidos ni IA); ninguna se oculta. La página de inicio muestra un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro o, con sesión de candidato, a la vacante.
 - **Entrada:** palabra clave opcional.
 - **Salida:** listado y detalle de vacantes publicadas.
 
 ### RF-08 — Carga de hojas de vida
 
-- **Descripción:** permitir al candidato cargar o reemplazar su hoja de vida en PDF o DOCX de máximo 5 MB.
+- **Descripción:** permitir al candidato cargar o reemplazar su hoja de vida en PDF o DOCX de máximo 5 MB. Mientras no la cargue, al iniciar sesión llega primero a la página para hacerlo.
 - **Entrada:** archivo de hoja de vida.
 - **Salida:** carga confirmada o mensaje con el error encontrado.
 
@@ -134,7 +134,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ### RF-12 — Estado de postulaciones
 
-- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia.
+- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. Cuando el reclutador cambia un estado, el menú muestra un punto y la postulación se resalta hasta que el candidato la ve.
 - **Entrada:** candidato autenticado.
 - **Salida:** listado con vacante, fecha y estado.
 
@@ -142,7 +142,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 - **Descripción:** al recibir una postulación, analizar el perfil con la API de Claude sin atributos protegidos ni datos de contacto.
 - **Entrada:** información profesional anonimizada.
-- **Salida:** resumen del perfil y habilidades detectadas.
+- **Salida:** resumen del perfil y habilidades detectadas, en español e inglés. Los análisis anteriores se traducen al consultarlos en inglés.
 
 ### RF-14 — Comparación y clasificación
 
@@ -152,7 +152,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ### RF-15 — Revisión de postulaciones
 
-- **Descripción:** permitir al reclutador listar y filtrar las postulaciones de sus vacantes, consultar su análisis y cambiar su estado manualmente.
+- **Descripción:** permitir al reclutador listar y filtrar las postulaciones de sus vacantes, consultar su análisis y cambiar su estado manualmente. El dashboard indica qué postulaciones hay en cada grupo (coincidencia alta, media o baja, pendientes, con error y perfiles para revisar), el detalle por vacante y las habilidades más frecuentes. Las listas se ordenan solo por fecha o nombre, nunca por nivel.
 - **Entrada:** vacante, postulación y nuevo estado.
 - **Salida:** resumen, habilidades detectadas, nivel de coincidencia, explicación y marca de revisión del perfil, o estado actualizado, con registro en auditoría.
 
@@ -172,7 +172,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 - **RNF-01 (Rendimiento):** el procesamiento y el análisis no bloquean el resto del sistema: la creación de una postulación responde en menos de 2 segundos sin esperar al análisis, que se ejecuta en segundo plano (medido en el entorno de pruebas con Claude simulado).
 - **RNF-02 (Seguridad):** JWT, control de acceso por rol y por propietario de los datos, contraseñas con hash (Argon2 o bcrypt), límite de intentos de inicio de sesión, registro y recuperación, validación de entradas, protección contra inyección SQL, XSS y CSRF, y HTTPS.
-- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos, adaptable a celulares con tema claro y oscuro, y en español o inglés.
+- **RNF-03 (Usabilidad):** interfaz sencilla y comprensible para reclutadores y candidatos, adaptable a celulares con tema claro y oscuro, y en español o inglés. Las animaciones son cortas, no cambian la posición de los controles y se desactivan si el sistema pide reducir el movimiento.
 - **RNF-04 (Mantenibilidad):** Clean Architecture en el backend y arquitectura feature-based en el frontend.
 - **RNF-05 (Compatibilidad):** navegadores modernos compatibles con Next.js 15+.
 - **RNF-06 (Privacidad):** cumplimiento de la Ley 1581 de 2012 de Colombia y sus decretos reglamentarios.
@@ -438,3 +438,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.2 | 01-12-2026 | Corrección de inconsistencias (Constitución 1.2): Brevo como servicio de correo, roles fijos, atributos protegidos no se guardan, `requiere_revision`, `habilidades_detectadas`, actividad única para el borrado, sin exportación, RNF-01 medible, CA-12 y CA-13, CP-15 y CP-16 | Equipo PerfilRápido. RNF-01 (2 segundos) validado por Mariana López (Product Owner) el 01-12-2026; el resto, pendiente de aprobación |
 | 1.3 | 02-12-2026 | Resumen de la oferta en la vacante (RF-06), lista y detalle de vacantes y carrusel público (RF-07), tema oscuro (RNF-03). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
 | 1.4 | 02-12-2026 | Interfaz en español e inglés (RNF-03) y vacantes adicionales de demostración, sin crear usuarios. Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
+| 1.5 | 03-12-2026 | Vacantes y análisis en dos idiomas (RF-06, RF-07, RF-13), orden por perfil y búsqueda en vivo (RF-07), primer ingreso a la hoja de vida (RF-08), punto de novedades (RF-12), dashboard por grupos y lista general de postulaciones (RF-15) y animaciones (RNF-03). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |

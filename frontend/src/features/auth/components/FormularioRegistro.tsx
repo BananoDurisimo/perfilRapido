@@ -10,6 +10,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRegistro } from "@/lib/esquemas";
@@ -145,7 +146,7 @@ export function FormularioRegistro() {
         </div>
         <Boton type="submit" disabled={enviando} className="w-full py-2.5">
           {enviando && <Spinner />}
-          {enviando ? t("Creando cuenta…") : t("Crear cuenta")}
+          <TextoFijo>{enviando ? "Creando cuenta…" : "Crear cuenta"}</TextoFijo>
         </Boton>
       </form>
       <p className="mt-4 text-sm">

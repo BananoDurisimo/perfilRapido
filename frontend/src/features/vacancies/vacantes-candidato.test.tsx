@@ -4,6 +4,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BotonPostulacion } from "@/features/job-applications/components/BotonPostulacion";
+import { MisPostulaciones } from "@/features/job-applications/components/MisPostulaciones";
+import { PuntoNovedades } from "@/features/job-applications/components/PuntoNovedades";
 import { BuscadorVacantes, PrimeraVacante } from "@/features/vacancies/components/BuscadorVacantes";
 import { CarruselVacantes } from "@/features/vacancies/components/CarruselVacantes";
 import { DetalleVacante } from "@/features/vacancies/components/DetalleVacante";
@@ -58,10 +60,10 @@ afterEach(() => {
 });
 
 describe("buscador de vacantes", () => {
-  it("lista las vacantes publicadas y busca por palabra clave", async () => {
-    fetchSimulado
-      .mockReturnValueOnce(respuestaJson([VACANTE]))
-      .mockReturnValueOnce(respuestaJson([]));
+  it("lista las vacantes publicadas y las filtra a medida que se escribe", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([VACANTE, { ...VACANTE, id: 8, cargo: "Diseñadora", requisitos: [] }]),
+    );
     render(<BuscadorVacantes />);
 
     expect(await screen.findByRole("link", { name: "Analista de datos" })).toHaveAttribute(
@@ -70,13 +72,100 @@ describe("buscador de vacantes", () => {
     );
     expect(fetchSimulado.mock.calls[0][0]).toBe("/api/backend/vacantes");
 
-    fireEvent.change(screen.getByLabelText("Buscar por palabra clave"), {
-      target: { value: "kotlin" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
+    const campo = screen.getByLabelText("Buscar por palabra clave");
 
+    // Sin tildes ni mayúsculas, y sin volver a consultar la API.
+    fireEvent.change(campo, { target: { value: "DISENADORA" } });
+    expect(await screen.findByText("1 vacante")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Analista de datos" })).not.toBeInTheDocument();
+
+    fireEvent.change(campo, { target: { value: "kotlin" } });
     expect(await screen.findByText(/No hay vacantes publicadas que coincidan/)).toBeInTheDocument();
-    expect(fetchSimulado.mock.calls[1][0]).toBe("/api/backend/vacantes?q=kotlin");
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+  });
+
+  it("marca las recomendadas y conserva el orden de la API", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([
+        { ...VACANTE, recomendada: true },
+        { ...VACANTE, id: 8, cargo: "Diseñadora" },
+      ]),
+    );
+    render(<BuscadorVacantes />);
+
+    const elementos = await screen.findAllByRole("listitem");
+    expect(elementos[0]).toHaveTextContent("Recomendada para su perfil");
+    expect(elementos[1]).not.toHaveTextContent("Recomendada para su perfil");
+    expect(screen.getByText(/Primero, las que más encajan con su perfil/)).toBeInTheDocument();
+  });
+
+  it("en inglés muestra los textos de la vacante en inglés y los busca en los dos idiomas", async () => {
+    const textos = {
+      cargo: "Data analyst",
+      descripcion: "Business data analysis.",
+      formacion_requerida: null,
+      experiencia_requerida: "2 years",
+      salario: "COP $3,500,000 per month",
+      requisitos: [{ habilidad: "sql", nivel: null }],
+    };
+    document.documentElement.lang = "en";
+    fetchSimulado.mockReturnValue(respuestaJson([{ ...VACANTE, traducciones: { en: textos } }]));
+    render(
+      <BuscadorVacantes>
+        <PrimeraVacante />
+      </BuscadorVacantes>,
+    );
+
+    const ficha = within(await screen.findByRole("article"));
+    expect(ficha.getByRole("heading", { name: "Data analyst" })).toBeInTheDocument();
+    expect(ficha.getByText("COP $3,500,000 per month")).toBeInTheDocument();
+    expect(ficha.getByText("Full time")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "analista" } });
+    expect(screen.getByRole("link", { name: "Data analyst" })).toBeInTheDocument();
+    document.documentElement.lang = "es";
+  });
+});
+
+describe("novedades de las postulaciones", () => {
+  const POSTULACION = {
+    id: 5,
+    vacante_id: 7,
+    cargo: "Analista de datos",
+    estado: "en_revision",
+    fecha: "2026-12-01T12:00:00Z",
+    novedad: true,
+    fecha_cambio_estado: "2026-12-02T12:00:00Z",
+  };
+
+  it("el menú muestra el punto y la lista resalta el cambio y lo marca como visto", async () => {
+    let vistas = false;
+    fetchSimulado.mockImplementation((url: string, init?: RequestInit) => {
+      if (url.endsWith("/vistas")) {
+        vistas = true;
+        expect(JSON.parse(String(init?.body))).toEqual({ ids: [5] });
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      if (url.endsWith("/novedades")) return respuestaJson({ cantidad: vistas ? 0 : 1 });
+      return respuestaJson([POSTULACION]);
+    });
+
+    const { unmount } = render(<PuntoNovedades ruta="/postulaciones" />);
+    expect(await screen.findByText("1 postulación cambió de estado")).toBeInTheDocument();
+    unmount();
+
+    render(
+      <>
+        <PuntoNovedades ruta="/postulaciones" />
+        <MisPostulaciones />
+      </>,
+    );
+    expect(await screen.findByText("Cambio reciente")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("1 postulación cambió de estado")).not.toBeInTheDocument(),
+    );
+    // Mientras se ve la página, el resaltado se conserva.
+    expect(screen.getByText("Cambio reciente")).toBeInTheDocument();
   });
 });
 

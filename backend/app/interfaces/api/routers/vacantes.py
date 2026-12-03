@@ -7,16 +7,19 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 
 from app.application.vacancies.gestion import ServicioVacantes
+from app.domain.analysis.ports import ProveedorIA
 from app.domain.users.entities import NombreRol, Usuario
 from app.domain.vacancies.entities import DatosVacante, EstadoVacante, Requisito
-from app.interfaces.api.dependencies import obtener_servicio_vacantes
+from app.interfaces.api.dependencies import obtener_proveedor_ia, obtener_servicio_vacantes
 from app.interfaces.api.schemas.vacantes import SolicitudVacante, VacanteDestacada, VacanteSalida
 from app.interfaces.api.seguridad import UsuarioActual, requerir_rol
+from app.interfaces.api.tareas import ejecutar_traduccion_vacante
 
 Servicio = Annotated[ServicioVacantes, Depends(obtener_servicio_vacantes)]
+Proveedor = Annotated[ProveedorIA, Depends(obtener_proveedor_ia)]
 Reclutador = Annotated[Usuario, Depends(requerir_rol(NombreRol.RECLUTADOR))]
 
 router_reclutador = APIRouter(prefix="/reclutador/vacantes", tags=["Vacantes (reclutador)"])
@@ -49,9 +52,15 @@ def listar_mis_vacantes(
 
 @router_reclutador.post("", status_code=status.HTTP_201_CREATED, response_model=VacanteSalida)
 def crear_vacante(
-    solicitud: SolicitudVacante, reclutador: Reclutador, servicio: Servicio
+    solicitud: SolicitudVacante,
+    reclutador: Reclutador,
+    servicio: Servicio,
+    proveedor: Proveedor,
+    tareas: BackgroundTasks,
 ) -> VacanteSalida:
-    return VacanteSalida.desde(servicio.crear(reclutador.id, _datos(solicitud)))
+    vacante = servicio.crear(reclutador.id, _datos(solicitud))
+    tareas.add_task(ejecutar_traduccion_vacante, vacante.id, proveedor)
+    return VacanteSalida.desde(vacante)
 
 
 @router_reclutador.get("/{vacante_id}", response_model=VacanteSalida)
@@ -61,14 +70,30 @@ def ver_mi_vacante(vacante_id: int, reclutador: Reclutador, servicio: Servicio) 
 
 @router_reclutador.put("/{vacante_id}", response_model=VacanteSalida)
 def modificar_vacante(
-    vacante_id: int, solicitud: SolicitudVacante, reclutador: Reclutador, servicio: Servicio
+    vacante_id: int,
+    solicitud: SolicitudVacante,
+    reclutador: Reclutador,
+    servicio: Servicio,
+    proveedor: Proveedor,
+    tareas: BackgroundTasks,
 ) -> VacanteSalida:
-    return VacanteSalida.desde(servicio.modificar(reclutador.id, vacante_id, _datos(solicitud)))
+    vacante = servicio.modificar(reclutador.id, vacante_id, _datos(solicitud))
+    tareas.add_task(ejecutar_traduccion_vacante, vacante.id, proveedor)
+    return VacanteSalida.desde(vacante)
 
 
 @router_reclutador.post("/{vacante_id}/publicar", response_model=VacanteSalida)
-def publicar_vacante(vacante_id: int, reclutador: Reclutador, servicio: Servicio) -> VacanteSalida:
-    return VacanteSalida.desde(servicio.publicar(reclutador.id, vacante_id))
+def publicar_vacante(
+    vacante_id: int,
+    reclutador: Reclutador,
+    servicio: Servicio,
+    proveedor: Proveedor,
+    tareas: BackgroundTasks,
+) -> VacanteSalida:
+    vacante = servicio.publicar(reclutador.id, vacante_id)
+    # No hace nada si ya está traducida; si antes falló, lo vuelve a intentar.
+    tareas.add_task(ejecutar_traduccion_vacante, vacante.id, proveedor)
+    return VacanteSalida.desde(vacante)
 
 
 @router_reclutador.post("/{vacante_id}/cerrar", response_model=VacanteSalida)
@@ -86,11 +111,14 @@ def eliminar_vacante(vacante_id: int, reclutador: Reclutador, servicio: Servicio
 
 @router_publico.get("", response_model=list[VacanteSalida])
 def buscar_vacantes(
-    _: UsuarioActual,
+    usuario: UsuarioActual,
     servicio: Servicio,
     q: Annotated[str | None, Query(max_length=100, description="Palabra clave")] = None,
 ) -> list[VacanteSalida]:
-    return [VacanteSalida.desde(v) for v in servicio.buscar_publicadas(q)]
+    return [
+        VacanteSalida.desde(v, recomendada)
+        for v, recomendada in servicio.buscar_para_usuario(usuario.id, q)
+    ]
 
 
 # Antes de "/{vacante_id}": si no, "destacadas" se leería como un id.

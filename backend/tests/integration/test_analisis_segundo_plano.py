@@ -10,7 +10,11 @@ import pytest
 import uvicorn
 from sqlalchemy import text
 
-from app.domain.analysis.entities import NivelCoincidencia, ResultadoAnalisis
+from app.domain.analysis.entities import (
+    NivelCoincidencia,
+    ResultadoAnalisis,
+    TraduccionAnalisis,
+)
 from app.domain.analysis.errors import ErrorProveedorIA
 from app.interfaces.api.dependencies import obtener_proveedor_ia
 from app.main import app
@@ -179,3 +183,24 @@ def test_resumen_del_reclutador(cliente, escenario, usar_claude):
     assert datos["analisis_por_nivel"] == {"alto": 1}
     assert datos["analisis_pendientes"] == 0
     assert cliente.get("/reclutador/resumen", headers=candidato).status_code == 403
+
+
+def test_un_analisis_anterior_se_traduce_cuando_se_pide(cliente, escenario, usar_claude):
+    reclutador, candidato, vacante = escenario
+    claude = usar_claude(ClaudeSimulado([RESULTADO]))
+    claude.traducir_analisis = lambda r: TraduccionAnalisis("Analyst.", ["sql"], "Meets SQL.")
+    postulacion_id = cliente.post(
+        "/candidato/postulaciones", headers=candidato, json={"vacante_id": vacante}
+    ).json()["id"]
+    ruta = f"/reclutador/postulaciones/{postulacion_id}"
+    antes = cliente.get(ruta, headers=reclutador).json()["analisis"]
+    assert antes["traduccion_en"] is None
+
+    traducido = cliente.post(f"{ruta}/analisis/traduccion", headers=reclutador)
+
+    assert traducido.status_code == 200
+    despues = cliente.get(ruta, headers=reclutador).json()["analisis"]
+    assert despues["traduccion_en"]["resumen"] == "Analyst."
+    assert despues["resumen"] == RESULTADO.resumen
+    assert despues["fecha_actualizacion"] == antes["fecha_actualizacion"]
+    assert cliente.post(f"{ruta}/analisis/traduccion", headers=candidato).status_code == 403

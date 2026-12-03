@@ -119,6 +119,19 @@ export type VacanteDestacada = ResumenOferta & {
   id: number;
   cargo: string;
   descripcion: string;
+  /** Textos en cada idioma; null si todavía no se han traducido. */
+  traducciones?: PorIdioma<{ cargo: string; descripcion: string; salario: string | null }> | null;
+};
+
+type PorIdioma<T> = Partial<Record<"es" | "en", T>>;
+
+type TextosVacante = {
+  cargo: string;
+  descripcion: string;
+  formacion_requerida: string | null;
+  experiencia_requerida: string | null;
+  salario: string | null;
+  requisitos: { habilidad: string; nivel: string | null }[];
 };
 
 export type Vacante = ResumenOferta & {
@@ -130,6 +143,9 @@ export type Vacante = ResumenOferta & {
   estado: "borrador" | "publicada" | "cerrada";
   fecha_creacion: string;
   requisitos: { habilidad: string; nivel: string | null }[];
+  traducciones?: PorIdioma<TextosVacante> | null;
+  /** Solo en el listado del candidato: se parece a su perfil. */
+  recomendada?: boolean;
 };
 
 export type Perfil = {
@@ -149,8 +165,12 @@ export type PostulacionCandidato = {
   id: number;
   vacante_id: number;
   cargo: string;
+  cargo_traducido?: PorIdioma<string> | null;
   estado: EstadoPostulacion;
   fecha: string;
+  /** El reclutador cambió el estado y el candidato todavía no lo ha visto. */
+  novedad?: boolean;
+  fecha_cambio_estado?: string | null;
 };
 
 export type PostulacionReclutador = {
@@ -163,6 +183,10 @@ export type PostulacionReclutador = {
   requiere_revision: boolean;
   estado_analisis: "pendiente" | "en_procesamiento" | "completado" | "error" | null;
   nivel_coincidencia: "alto" | "medio" | "bajo" | null;
+  cargo: string;
+  cargo_traducido?: PorIdioma<string> | null;
+  habilidades_detectadas: string[];
+  habilidades_detectadas_en: string[];
 };
 
 export type Analisis = {
@@ -172,6 +196,12 @@ export type Analisis = {
   habilidades_detectadas: string[];
   nivel_coincidencia: "alto" | "medio" | "bajo" | null;
   explicacion: string | null;
+  /** Versión en inglés; los análisis anteriores no la tienen hasta que se pide. */
+  traduccion_en?: {
+    resumen: string;
+    habilidades_detectadas: string[];
+    explicacion: string;
+  } | null;
   reintentable: boolean;
 };
 
@@ -179,6 +209,7 @@ export type DetallePostulacion = {
   id: number;
   vacante_id: number;
   cargo: string;
+  cargo_traducido?: PorIdioma<string> | null;
   estado: EstadoPostulacion;
   fecha: string;
   candidato_id: number;
