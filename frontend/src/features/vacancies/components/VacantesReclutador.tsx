@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { IconoFlecha, IconoMaletin, IconoMas } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import {
   Aviso,
   BarraFiltros,
@@ -19,7 +20,8 @@ import {
 import { AccionesVacante } from "@/features/vacancies/components/AccionesVacante";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_VACANTE, type Vacante } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { enIdioma } from "@/lib/ofertas";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 type Filtro = Vacante["estado"] | "todas";
 
@@ -27,6 +29,7 @@ export const TONO_ESTADO = { borrador: "gris", publicada: "verde", cerrada: "roj
 
 export function VacantesReclutador() {
   const t = useTexto();
+  const idioma = useIdioma();
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const [vacantes, setVacantes] = useState<Vacante[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +64,7 @@ export function VacantesReclutador() {
           className="mb-5 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-marca-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-marca-800 hover:shadow-md sm:mb-0 sm:min-h-10 sm:w-auto"
         >
           <IconoMas className="h-4 w-4" />
-          {t("Nueva vacante")}
+          <TextoFijo>Nueva vacante</TextoFijo>
         </Link>
       </div>
       <BarraFiltros>
@@ -96,7 +99,7 @@ export function VacantesReclutador() {
               <div className="flex min-w-0 flex-col items-start gap-1.5">
                 <h2 className="text-base font-semibold text-tinta">
                   <Link href={`/reclutador/vacantes/${vacante.id}`} className="hover:text-enlace">
-                    {vacante.cargo}
+                    {enIdioma(vacante, idioma).cargo}
                   </Link>
                 </h2>
                 <Insignia tono={TONO_ESTADO[vacante.estado]}>
@@ -106,7 +109,7 @@ export function VacantesReclutador() {
                   href={`/reclutador/vacantes/${vacante.id}/postulaciones`}
                   className="group mt-1 inline-flex items-center gap-1 text-sm font-medium text-enlace"
                 >
-                  {t("Ver postulaciones")}
+                  <TextoFijo>Ver postulaciones</TextoFijo>
                   <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </div>

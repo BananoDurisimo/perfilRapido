@@ -4,10 +4,14 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DetallePostulacionReclutador } from "@/features/job-applications/components/DetallePostulacionReclutador";
+import { PostulacionesReclutador } from "@/features/job-applications/components/PostulacionesReclutador";
 import { PostulacionesVacante } from "@/features/job-applications/components/PostulacionesVacante";
 import type { DetallePostulacion, PostulacionReclutador } from "@/lib/esquemas";
 
-vi.mock("next/navigation", () => ({ useParams: () => ({ id: "9" }) }));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({ id: "9" }),
+  useSearchParams: () => new URLSearchParams("analisis=alto"),
+}));
 
 const COMPLETADO = {
   estado: "completado" as const,
@@ -51,6 +55,9 @@ function fila(
     requiere_revision: false,
     estado_analisis: nivel ? "completado" : "error",
     nivel_coincidencia: nivel,
+    cargo: "Analista de datos",
+    habilidades_detectadas: [],
+    habilidades_detectadas_en: [],
   };
 }
 
@@ -75,7 +82,7 @@ afterEach(() => {
 });
 
 describe("postulaciones de una vacante", () => {
-  it("filtra por nivel de coincidencia y muestra el nivel con texto", async () => {
+  it("filtra por análisis y por nombre, y muestra el nivel con texto", async () => {
     fetchSimulado.mockImplementation((url: string) =>
       url.endsWith("/postulaciones")
         ? respuestaJson([fila(1, "alto"), fila(2, "bajo"), fila(3, null)])
@@ -84,17 +91,24 @@ describe("postulaciones de una vacante", () => {
     render(<PostulacionesVacante />);
 
     expect(await screen.findByText("Candidato 1")).toBeInTheDocument();
-    expect(screen.getByText("Coincidencia alta")).toBeInTheDocument();
+    expect(screen.getByText("Coincidencia alta", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Con error")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver revisión de Candidato 1" })).toHaveAttribute(
       "href",
       expect.stringMatching(/^\/reclutador\/postulaciones\/\d+$/),
     );
 
-    fireEvent.change(screen.getByLabelText("Nivel de coincidencia"), { target: { value: "bajo" } });
+    fireEvent.change(screen.getByLabelText("Análisis"), { target: { value: "bajo" } });
 
     expect(screen.queryByText("Candidato 1")).not.toBeInTheDocument();
     expect(screen.getByText("Candidato 2")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Análisis"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Buscar"), { target: { value: "candidato 3" } });
+
+    expect(await screen.findByText("1 postulación")).toBeInTheDocument();
+    expect(screen.getByText("Candidato 3")).toBeInTheDocument();
+    expect(screen.queryByText("Candidato 2")).not.toBeInTheDocument();
   });
 
   it("filtra por estado en la API", async () => {
@@ -112,7 +126,64 @@ describe("postulaciones de una vacante", () => {
   });
 });
 
+describe("postulaciones de todas las vacantes", () => {
+  it("aplica el filtro del enlace y cambia el estado desde la lista", async () => {
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson([fila(1, "alto"), fila(2, "bajo")]))
+      .mockReturnValueOnce(respuestaJson({ id: 1, estado: "seleccionada" }));
+    render(<PostulacionesReclutador />);
+
+    expect(await screen.findByText("Candidato 1")).toBeInTheDocument();
+    expect(screen.queryByText("Candidato 2")).not.toBeInTheDocument();
+
+    const selector = screen.getByLabelText("Cambiar el estado de Candidato 1");
+    fireEvent.change(selector, { target: { value: "seleccionada" } });
+
+    await waitFor(() => expect(selector).toHaveValue("seleccionada"));
+    const [url, init] = fetchSimulado.mock.calls[1];
+    expect(url).toBe("/api/backend/reclutador/postulaciones/1/estado");
+    expect(JSON.parse(init.body)).toEqual({ estado: "seleccionada" });
+  });
+});
+
 describe("revisión de una postulación", () => {
+  afterEach(() => {
+    document.documentElement.lang = "es";
+  });
+
+  it("en inglés muestra la versión en inglés del análisis", async () => {
+    document.documentElement.lang = "en";
+    fetchSimulado.mockReturnValueOnce(respuestaJson(DETALLE)).mockReturnValueOnce(
+      respuestaJson({
+        ...COMPLETADO,
+        traduccion_en: {
+          resumen: "Analyst with SQL experience.",
+          habilidades_detectadas: ["sql"],
+          explicacion: "Meets SQL and the required experience.",
+        },
+      }),
+    );
+    render(<DetallePostulacionReclutador />);
+
+    expect(await screen.findByText("Meets SQL and the required experience.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "CV Summary" })).toBeInTheDocument();
+    expect(fetchSimulado.mock.calls[1][0]).toBe(
+      "/api/backend/reclutador/postulaciones/9/analisis/traduccion",
+    );
+  });
+
+  it("si la traducción falla, lo avisa y conserva el análisis en español", async () => {
+    document.documentElement.lang = "en";
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson(DETALLE))
+      .mockReturnValueOnce(respuestaJson({ detail: "No disponible" }, 503));
+    render(<DetallePostulacionReclutador />);
+
+    expect(await screen.findByText(/could not be translated/)).toBeInTheDocument();
+    expect(screen.getByText("Cumple SQL y la experiencia requerida.")).toBeInTheDocument();
+    expect(fetchSimulado).toHaveBeenCalledTimes(2);
+  });
+
   it("muestra el análisis, la marca de revisión y el perfil", async () => {
     fetchSimulado.mockReturnValue(respuestaJson(DETALLE));
 

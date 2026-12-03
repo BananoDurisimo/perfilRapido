@@ -43,18 +43,18 @@ export const INGLES: Record<string, string> = {
   "Selección de personal más rápida, justa y explicada.":
     "Faster, fairer and explained recruitment.",
   "Postúlate a vacantes con tu hoja de vida. El reclutador revisa cada postulación con un análisis anonimizado y explicado; la decisión siempre es humana.":
-    "Apply to job openings with your résumé. The recruiter reviews each application with an anonymized, explained analysis; the decision is always human.",
+    "Apply to job openings with your CV. The recruiter reviews each application with an anonymized, explained analysis; the decision is always human.",
   "Crear cuenta de candidato": "Create candidate account",
   "Vacantes recientes": "Recent job openings",
   "Cree su cuenta gratis y postúlese con su hoja de vida.":
-    "Create your free account and apply with your résumé.",
+    "Create your free account and apply with your CV.",
   "Regístrese para postularse": "Sign up to apply",
   "Vacantes anteriores": "Previous job openings",
   "Vacantes siguientes": "Next job openings",
   "Cargando vacantes": "Loading job openings",
   "Cómo funciona": "How it works",
   "Paso {numero}": "Step {numero}",
-  "Cargue su hoja de vida": "Upload your résumé",
+  "Cargue su hoja de vida": "Upload your CV",
   "PDF o DOCX. Extraemos su perfil profesional y descartamos los datos sensibles.":
     "PDF or DOCX. We extract your professional profile and discard sensitive data.",
   "Postúlese a vacantes": "Apply to job openings",
@@ -65,7 +65,7 @@ export const INGLES: Record<string, string> = {
     "The recruiter sees an analysis with clear criteria and decides. The system never decides.",
   "Para candidatos": "For candidates",
   "Cree su cuenta, cargue su hoja de vida y postúlese a vacantes. Vea el estado de cada postulación en un solo lugar.":
-    "Create your account, upload your résumé and apply to job openings. See the status of every application in one place.",
+    "Create your account, upload your CV and apply to job openings. See the status of every application in one place.",
   "Para reclutadores": "For recruiters",
   "Publique vacantes y revise cada postulación con un análisis explicado. La decisión siempre es suya.":
     "Publish job openings and review each application with an explained analysis. The decision is always yours.",
@@ -79,7 +79,7 @@ export const INGLES: Record<string, string> = {
   "Decisión humana": "Human decision",
   "¿Listo para postularte?": "Ready to apply?",
   "Cree su cuenta gratis, cargue su hoja de vida y empiece a postularse hoy.":
-    "Create your free account, upload your résumé and start applying today.",
+    "Create your free account, upload your CV and start applying today.",
   "Crear mi cuenta": "Create my account",
   "© PerfilRápido. Apoyo a la selección con decisión humana.":
     "© PerfilRápido. Recruitment support with human decisions.",
@@ -88,7 +88,7 @@ export const INGLES: Record<string, string> = {
   // --- Acceso ---
   "Selección más rápida, justa y explicada.": "Faster, fairer and explained recruitment.",
   "Cargue su hoja de vida una vez y postúlese en segundos.":
-    "Upload your résumé once and apply in seconds.",
+    "Upload your CV once and apply in seconds.",
   "Análisis anonimizado: sin datos de contacto ni atributos protegidos.":
     "Anonymized analysis: no contact details or protected attributes.",
   "Cada decisión la toma una persona, nunca el sistema.":
@@ -162,10 +162,10 @@ export const INGLES: Record<string, string> = {
     "PerfilRápido processes your data to manage your account, analyze your professional profile against the job openings you apply to and let the recruiter review your application. The analysis is only a support: the decision is always made by a person.",
   "Datos que tratamos": "Data we process",
   "Nombre, correo, teléfono, contraseña (solo como hash), formación académica, experiencia laboral, certificaciones y habilidades. No pedimos ni guardamos origen étnico, color de piel, género, identidad u orientación sexual, edad, estado civil, embarazo, religión, opinión política, discapacidad, nacionalidad, fotografía ni dirección de residencia; si aparecen en su hoja de vida, se eliminan antes de guardar su perfil.":
-    "Name, email, phone, password (only as a hash), education, work experience, certifications and skills. We do not ask for or store ethnic origin, skin color, gender, sexual identity or orientation, age, marital status, pregnancy, religion, political opinion, disability, nationality, photograph or home address; if they appear in your résumé, they are removed before your profile is saved.",
-  "Hoja de vida y análisis con IA": "Résumé and AI analysis",
+    "Name, email, phone, password (only as a hash), education, work experience, certifications and skills. We do not ask for or store ethnic origin, skin color, gender, sexual identity or orientation, age, marital status, pregnancy, religion, political opinion, disability, nationality, photograph or home address; if they appear in your CV, they are removed before your profile is saved.",
+  "Hoja de vida y análisis con IA": "CV and AI analysis",
   "El archivo original de su hoja de vida se elimina apenas se extrae la información. Para el análisis se envía al proveedor de IA (Anthropic) solo su información profesional, sin sus datos de contacto, sin su nombre y sin atributos protegidos. El proveedor no usa esos datos para entrenar modelos.":
-    "The original résumé file is deleted as soon as its information is extracted. For the analysis, only your professional information is sent to the AI provider (Anthropic), without your contact details, your name or protected attributes. The provider does not use that data to train models.",
+    "The original CV file is deleted as soon as its information is extracted. For the analysis, only your professional information is sent to the AI provider (Anthropic), without your contact details, your name or protected attributes. The provider does not use that data to train models.",
   "Sus derechos": "Your rights",
   'Puede consultar, actualizar y rectificar sus datos desde "Mi perfil" y eliminar su cuenta en cualquier momento. Sus datos se eliminan también a los 12 meses de inactividad (sin iniciar sesión, editar su perfil ni postularse). Cada consulta, modificación y eliminación queda registrada en auditoría.':
     'You can view, update and correct your data from "My profile" and delete your account at any time. Your data is also deleted after 12 months of inactivity (without signing in, editing your profile or applying). Every view, change and deletion is recorded in the audit log.',
@@ -178,7 +178,7 @@ export const INGLES: Record<string, string> = {
   Vacante: "Job opening",
   "Vacantes publicadas": "Published job openings",
   "Explore las oportunidades disponibles y postúlese con su hoja de vida.":
-    "Explore the available opportunities and apply with your résumé.",
+    "Explore the available opportunities and apply with your CV.",
   "Buscar por palabra clave": "Search by keyword",
   "Cargo, habilidad o palabra clave": "Position, skill or keyword",
   Buscar: "Search",
@@ -217,7 +217,7 @@ export const INGLES: Record<string, string> = {
   "Enviando postulación…": "Sending application…",
   "Te postulaste a esta vacante. Puedes seguir su estado en":
     "You applied to this job opening. You can track its status in",
-  "Cargar mi hoja de vida": "Upload my résumé",
+  "Cargar mi hoja de vida": "Upload my CV",
   "Ver mis postulaciones": "View my applications",
 
   // --- Postulaciones y perfil (candidato) ---
@@ -232,22 +232,22 @@ export const INGLES: Record<string, string> = {
   "No seleccionada": "Not selected",
   "Mi perfil": "My profile",
   "Su hoja de vida y los datos profesionales que verá el reclutador.":
-    "Your résumé and the professional details the recruiter will see.",
+    "Your CV and the professional details the recruiter will see.",
   "Cargue su hoja de vida para poder postularse a vacantes.":
-    "Upload your résumé to apply to job openings.",
-  "Hoja de vida": "Résumé",
+    "Upload your CV to apply to job openings.",
+  "Hoja de vida": "CV",
   "PDF o DOCX de máximo 5 MB. Extraemos su información profesional y eliminamos el archivo; no guardamos datos como edad, estado civil, religión o dirección.":
     "PDF or DOCX, up to 5 MB. We extract your professional information and delete the file; we do not store data such as age, marital status, religion or address.",
   "Procesamos su hoja de vida. Revise sus datos abajo.":
-    "We processed your résumé. Check your details below.",
+    "We processed your CV. Check your details below.",
   "Seleccionar archivo": "Choose file",
-  "Cargar hoja de vida": "Upload résumé",
-  "Procesando hoja de vida…": "Processing résumé…",
+  "Cargar hoja de vida": "Upload CV",
+  "Procesando hoja de vida…": "Processing CV…",
   "Mis datos profesionales": "My professional details",
   "Revise y corrija la información que extrajimos de su hoja de vida.":
-    "Check and correct the information we extracted from your résumé.",
+    "Check and correct the information we extracted from your CV.",
   "Encontramos texto oculto o instrucciones en su hoja de vida. Lo excluimos del análisis y el reclutador revisará su perfil.":
-    "We found hidden text or instructions in your résumé. We excluded them from the analysis and the recruiter will review your profile.",
+    "We found hidden text or instructions in your CV. We excluded them from the analysis and the recruiter will review your profile.",
   Teléfono: "Phone",
   Formación: "Education",
   Experiencia: "Experience",
@@ -330,7 +330,7 @@ export const INGLES: Record<string, string> = {
   "Volver a las postulaciones": "Back to applications",
   "Postulación a {cargo}": "Application for {cargo}",
   "La hoja de vida tenía texto oculto o instrucciones para la IA. Se excluyeron del análisis; revise el perfil con atención.":
-    "The résumé had hidden text or instructions for the AI. They were excluded from the analysis; review the profile carefully.",
+    "The CV had hidden text or instructions for the AI. They were excluded from the analysis; review the profile carefully.",
   "Estado de la postulación": "Application status",
   "Guardar estado": "Save status",
   "Estado actualizado.": "Status updated.",
@@ -418,8 +418,8 @@ export const INGLES: Record<string, string> = {
   "Máximo 100 caracteres.": "Maximum 100 characters.",
   "Escriba el nombre.": "Enter the name.",
   "Seleccione un rol.": "Select a role.",
-  "Solo se admiten hojas de vida en PDF o DOCX.": "Only PDF or DOCX résumés are accepted.",
-  "La hoja de vida no puede superar 5 MB.": "The résumé cannot exceed 5 MB.",
+  "Solo se admiten hojas de vida en PDF o DOCX.": "Only PDF or DOCX CVs are accepted.",
+  "La hoja de vida no puede superar 5 MB.": "The CV cannot exceed 5 MB.",
   "El archivo está vacío.": "The file is empty.",
 
   // --- Mensajes de la API y de conexión ---
@@ -479,13 +479,13 @@ export const INGLES: Record<string, string> = {
   "Solo se reintenta un análisis pendiente o con error.":
     "Only a pending or failed analysis can be retried.",
   "No se pudo leer la hoja de vida. Verifique que el archivo no esté dañado ni protegido con contraseña.":
-    "The résumé could not be read. Check that the file is not damaged or password protected.",
+    "The CV could not be read. Check that the file is not damaged or password protected.",
   "La extensión del archivo no coincide con su contenido. Cargue el PDF o DOCX original.":
     "The file extension does not match its content. Upload the original PDF or DOCX.",
   "No se encontró el perfil del candidato.": "The candidate profile was not found.",
   "Ya te postulaste a esta vacante.": "You already applied to this job opening.",
   "Carga tu hoja de vida antes de postularte a una vacante.":
-    "Upload your résumé before applying to a job opening.",
+    "Upload your CV before applying to a job opening.",
   "La vacante no está publicada o ya se cerró.":
     "The job opening is not published or is already closed.",
   "La postulación no existe.": "The application does not exist.",
@@ -497,6 +497,58 @@ export const INGLES: Record<string, string> = {
   "Solo se cierra una vacante publicada.": "Only a published job opening can be closed.",
   "Solo se eliminan borradores. Una vacante publicada se cierra para conservar sus postulaciones.":
     "Only drafts can be deleted. A published job opening is closed to keep its applications.",
+  "Ir a mi panel": "My dashboard",
+  "Buscar vacantes": "Find jobs",
+  "Continúe donde lo dejó": "Pick up where you left off",
+  "Su sesión está abierta. Vuelva a su panel cuando quiera.":
+    "You are signed in. Go back to your dashboard whenever you like.",
+  "Cerrando sesión…": "Signing out…",
+  "Traduciendo el análisis…": "Translating the analysis…",
+  "No se pudo traducir el análisis. Se muestra en español.":
+    "The analysis could not be translated. It is shown in Spanish.",
+  "Resumen de hoja de vida": "CV Summary",
+  "Empecemos por su hoja de vida": "Let's start with your CV",
+  "Cargue su hoja de vida en PDF o DOCX.": "Upload your CV as a PDF or DOCX file.",
+  "Revise los datos que extraemos.": "Check the details we extract.",
+  "Vea primero las vacantes que más encajan con usted.":
+    "See the job openings that fit you best first.",
+  "Ordenamos las vacantes según su perfil: las que más encajan van primero.":
+    "We sorted the job openings by your profile: the best matches come first.",
+  "Ver vacantes para mi perfil": "See jobs for my profile",
+  "Candidato, vacante o habilidad": "Candidate, job opening or skill",
+  "Ordenar por": "Sort by",
+  "Más recientes": "Most recent",
+  "Más antiguas": "Oldest",
+  "Nombre del candidato": "Candidate name",
+  "1 postulación": "1 application",
+  "{cantidad} postulaciones": "{cantidad} applications",
+  "Cambio reciente": "Recently updated",
+  "Todas las postulaciones a sus vacantes. Cambie el estado desde la lista.":
+    "Every application to your job openings. Change the status right from the list.",
+  "Todavía no hay postulaciones a sus vacantes.":
+    "There are no applications to your job openings yet.",
+  "1 postulación cambió de estado": "1 application changed status",
+  "{cantidad} postulaciones cambiaron de estado": "{cantidad} applications changed status",
+  "Cambiar el estado de {nombre}": "Change the status of {nombre}",
+  "Postulaciones de todas sus vacantes": "Applications to all your job openings",
+  "Grupos de análisis": "Analysis groups",
+  "Ver todas ({cantidad})": "View all ({cantidad})",
+  "No hay postulaciones en este grupo.": "There are no applications in this group.",
+  "Por vacante": "By job opening",
+  "Alta: {alta} · Media: {media} · Baja: {baja} · Sin nivel: {sin}":
+    "High: {alta} · Medium: {media} · Low: {baja} · No level: {sin}",
+  "Habilidades más frecuentes": "Most common skills",
+  "{completados} de {total} análisis completados ({porcentaje} %)":
+    "{completados} of {total} analyses completed ({porcentaje}%)",
+  "1 vacante": "1 job opening",
+  "{cantidad} vacantes": "{cantidad} job openings",
+  "Primero, las que más encajan con su perfil": "Best matches for your profile first",
+  "Ver vacante": "View job opening",
+  "Las últimas ofertas publicadas.": "The latest published openings.",
+  "1 nueva esta semana": "1 new this week",
+  "{cantidad} nuevas esta semana": "{cantidad} new this week",
+  "Ver todas las postulaciones": "View all applications",
+  "Recomendada para su perfil": "Recommended for your profile",
 };
 
 /** Frases con una parte variable. */

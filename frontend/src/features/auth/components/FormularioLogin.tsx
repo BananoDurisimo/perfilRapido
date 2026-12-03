@@ -1,19 +1,32 @@
 "use client";
 
-/** Inicio de sesión (T20: RF-03). */
+/**
+ * Inicio de sesión (T20: RF-03). Un candidato que aún no carga su hoja de vida llega primero
+ * a su perfil, para cargarla.
+ */
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, Spinner, Titulo, Volver } from "@/components/ui";
 import { AccesoRapido } from "@/features/auth/components/AccesoRapido";
 import { ACCESO_DEMO_ACTIVO } from "@/features/auth/cuentasDemo";
-import { ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
-import { erroresPorCampo, esquemaLogin } from "@/lib/esquemas";
+import { api, ErrorApi, iniciarSesion, mensajeDeError } from "@/lib/api";
+import { erroresPorCampo, esquemaLogin, type Perfil } from "@/lib/esquemas";
 import { esRol, INICIO_POR_ROL, rolDeRuta, rutaInternaSegura } from "@/lib/rutas";
 import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 import { useTexto } from "@/lib/useTexto";
+
+/** Si no se puede saber, se asume que sí: no se desvía a nadie por un fallo. */
+async function faltaHojaDeVida(): Promise<boolean> {
+  try {
+    return !(await api<Perfil>("/candidato/perfil")).tiene_hoja_de_vida;
+  } catch {
+    return false;
+  }
+}
 
 export function FormularioLogin() {
   const t = useTexto();
@@ -55,7 +68,8 @@ export function FormularioLogin() {
           : esRol(rol)
             ? INICIO_POR_ROL[rol]
             : "/";
-      router.replace(destino);
+      const primerPaso = rol === "candidato" && (await faltaHojaDeVida());
+      router.replace(primerPaso ? "/perfil" : destino);
       router.refresh();
     } catch (e) {
       setError({ codigo: e instanceof ErrorApi ? e.codigo : "ERROR", mensaje: mensajeDeError(e) });
@@ -101,7 +115,7 @@ export function FormularioLogin() {
           className="w-full py-2.5"
         >
           {enviando && <Spinner />}
-          {enviando ? t("Ingresando…") : t("Ingresar")}
+          <TextoFijo>{enviando ? "Ingresando…" : "Ingresar"}</TextoFijo>
         </Boton>
       </form>
       <div className="mt-4 flex flex-col gap-2 text-sm">

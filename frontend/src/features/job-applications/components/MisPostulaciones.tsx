@@ -2,7 +2,8 @@
 
 /**
  * Mis postulaciones (T22: RF-12): vacante, fecha y estado. El candidato nunca ve el
- * análisis ni el nivel de coincidencia.
+ * análisis ni el nivel de coincidencia. Las que cambiaron de estado desde la última visita
+ * se resaltan y, al mostrarse, dejan de contar como novedad.
  */
 
 import Link from "next/link";
@@ -11,10 +12,15 @@ import { useEffect, useState } from "react";
 import { IconoLista } from "@/components/iconos";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { Aviso, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
+import { marcarNovedadesVistas, useNovedades } from "@/features/job-applications/novedades";
 import { api, mensajeDeError } from "@/lib/api";
 import type { PostulacionCandidato } from "@/lib/esquemas";
 import { formatearFecha } from "@/lib/idioma";
+import { cargoEnIdioma } from "@/lib/ofertas";
+import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
 import { useIdioma, useTexto } from "@/lib/useTexto";
+
+const NINGUNA: ReadonlySet<number> = new Set();
 
 export function MisPostulaciones() {
   const t = useTexto();
@@ -22,11 +28,28 @@ export function MisPostulaciones() {
   const [postulaciones, setPostulaciones] = useState<PostulacionCandidato[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // El resaltado dura mientras se ve la página: al salir de ella se reinicia.
+  const [resaltadas, setResaltadas] = useEstadoDeEnvio(NINGUNA);
+  const hayNovedades = useNovedades() > 0;
+
+  // Si llega una novedad con la página abierta, la lista se actualiza sola.
   useEffect(() => {
-    api<PostulacionCandidato[]>("/candidato/postulaciones")
-      .then(setPostulaciones)
-      .catch((e) => setError(mensajeDeError(e)));
-  }, []);
+    const control = new AbortController();
+    api<PostulacionCandidato[]>("/candidato/postulaciones", { señal: control.signal })
+      .then((datos) => {
+        setPostulaciones(datos);
+        setError(null);
+        const ids = datos.filter((p) => p.novedad).map((p) => p.id);
+        if (ids.length > 0) {
+          setResaltadas((actuales) => new Set([...actuales, ...ids]));
+          marcarNovedadesVistas(ids);
+        }
+      })
+      .catch((e) => {
+        if (!control.signal.aborted) setError(mensajeDeError(e));
+      });
+    return () => control.abort();
+  }, [hayNovedades, setResaltadas]);
 
   return (
     <>
@@ -65,20 +88,36 @@ export function MisPostulaciones() {
             </thead>
             <tbody role="rowgroup" className="divide-y divide-slate-100">
               {postulaciones.map((p) => (
-                <tr role="row" key={p.id} className="transition-colors hover:bg-slate-50">
-                  <td role="cell" data-titulo="Vacante" className="md:px-5 md:py-3.5">
+                <tr
+                  role="row"
+                  key={p.id}
+                  className={`transition-colors ${resaltadas.has(p.id) ? "bg-marca-50/60 hover:bg-marca-50" : "hover:bg-slate-50"}`}
+                >
+                  <td role="cell" data-titulo={t("Vacante")} className="md:px-5 md:py-3.5">
                     <Link
                       href={`/vacantes/${p.vacante_id}`}
                       className="font-medium text-tinta hover:text-enlace"
                     >
-                      {p.cargo}
+                      {cargoEnIdioma(p, idioma)}
                     </Link>
                   </td>
-                  <td role="cell" data-titulo="Fecha" className="md:px-5 md:py-3.5 text-slate-600">
+                  <td
+                    role="cell"
+                    data-titulo={t("Fecha")}
+                    className="md:px-5 md:py-3.5 text-slate-600"
+                  >
                     {formatearFecha(p.fecha, idioma)}
                   </td>
-                  <td role="cell" data-titulo="Estado" className="md:px-5 md:py-3.5">
-                    <InsigniaPostulacion estado={p.estado} />
+                  <td role="cell" data-titulo={t("Estado")} className="md:px-5 md:py-3.5">
+                    <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                      <InsigniaPostulacion estado={p.estado} />
+                      {resaltadas.has(p.id) && (
+                        <span className="inline-flex animate-aparecer items-center gap-1.5 text-xs font-semibold text-red-700">
+                          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-500" />
+                          {t("Cambio reciente")}
+                        </span>
+                      )}
+                    </span>
                   </td>
                 </tr>
               ))}

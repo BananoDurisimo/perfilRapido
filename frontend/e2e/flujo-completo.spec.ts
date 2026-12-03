@@ -75,8 +75,17 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await expect(candidata.getByRole("heading", { name: "Correo verificado" })).toBeVisible();
 
   // 4. Inicia sesión, carga su hoja de vida y se postula.
+  // Lo primero que ve es la página para cargarla.
   await iniciarSesion(candidata, correoCandidato, CONTRASENA);
-  await expect(candidata).toHaveURL(/\/vacantes$/);
+  await expect(candidata).toHaveURL(/\/perfil$/);
+  await expect(
+    candidata.getByRole("heading", { name: "Empecemos por su hoja de vida" }),
+  ).toBeVisible();
+
+  // Con la sesión abierta, la página de inicio no ofrece ingresar ni registrarse.
+  await candidata.goto("/");
+  await expect(candidata.getByRole("link", { name: "Ir a mi panel" })).toBeVisible();
+  await expect(candidata.getByRole("link", { name: "Iniciar sesión" })).toHaveCount(0);
   await candidata.goto("/perfil");
   await candidata.getByLabel("Seleccionar archivo").setInputFiles({
     name: "hoja-de-vida.pdf",
@@ -96,6 +105,11 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await expect(candidata.getByLabel("Experiencia")).not.toHaveValue(/casada/);
 
   await candidata.goto("/vacantes");
+  // La búsqueda filtra al escribir y la vacante que encaja con su perfil va marcada.
+  await candidata.getByLabel("Buscar por palabra clave").fill(cargo.toLowerCase());
+  await expect(candidata.getByRole("listitem").filter({ hasText: cargo })).toContainText(
+    "Recomendada para su perfil",
+  );
   await candidata.getByRole("link", { name: cargo }).click();
   // La lista ya muestra la primera vacante a la derecha: se espera a la elegida.
   await expect(candidata).toHaveURL(/\/vacantes\/\d+$/);
@@ -133,8 +147,12 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await reclutador.getByRole("button", { name: "Guardar estado" }).click();
   await expect(reclutador.getByText("Estado actualizado.")).toBeVisible();
 
-  // La candidata ve el nuevo estado.
+  // La candidata ve el aviso en el menú y el nuevo estado.
+  await candidata.goto("/vacantes");
+  await expect(candidata.getByText("1 postulación cambió de estado")).toBeAttached();
   await candidata.goto("/postulaciones");
+  await expect(candidata.getByText("Cambio reciente")).toBeVisible();
+  await expect(candidata.getByText("1 postulación cambió de estado")).toHaveCount(0);
   await expect(candidata.getByRole("row", { name: new RegExp(cargo) })).toContainText(
     "En revisión",
   );

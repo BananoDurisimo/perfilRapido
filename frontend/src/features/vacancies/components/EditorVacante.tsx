@@ -13,7 +13,8 @@ import { FormularioVacante } from "@/features/vacancies/components/FormularioVac
 import { TONO_ESTADO } from "@/features/vacancies/components/VacantesReclutador";
 import { api, mensajeDeError } from "@/lib/api";
 import { ETIQUETAS_ESTADO_VACANTE, type Vacante } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { enIdioma } from "@/lib/ofertas";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export function NuevaVacante() {
   const t = useTexto();
@@ -36,6 +37,7 @@ export function NuevaVacante() {
 
 export function EditorVacante() {
   const t = useTexto();
+  const idioma = useIdioma();
   const router = useRouter();
   const id = Number(useParams<{ id: string }>().id);
   const [vacante, setVacante] = useState<Vacante | null>(null);
@@ -56,7 +58,7 @@ export function EditorVacante() {
       {vacante && (
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <Titulo>{vacante.cargo}</Titulo>
+            <Titulo>{enIdioma(vacante, idioma).cargo}</Titulo>
             <Insignia tono={TONO_ESTADO[vacante.estado]}>
               {t("Estado")}: {t(ETIQUETAS_ESTADO_VACANTE[vacante.estado])}
             </Insignia>

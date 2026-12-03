@@ -5,9 +5,11 @@
 import type { ReactNode } from "react";
 
 import { BotonPostulacion } from "@/features/job-applications/components/BotonPostulacion";
+import { InsigniaRecomendada } from "@/features/vacancies/components/InsigniaRecomendada";
 import { ResumenOferta } from "@/features/vacancies/components/ResumenOferta";
 import type { Vacante } from "@/lib/esquemas";
 import { formatearFecha } from "@/lib/idioma";
+import { enIdioma } from "@/lib/ofertas";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -21,13 +23,19 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
 
 const TEXTO = "leading-relaxed whitespace-pre-line [overflow-wrap:anywhere] text-slate-700";
 
-export function FichaVacante({ vacante }: { vacante: Vacante }) {
+export function FichaVacante({ vacante: original }: { vacante: Vacante }) {
   const t = useTexto();
   const idioma = useIdioma();
+  const vacante = enIdioma(original, idioma);
   return (
-    <article className="entrada overflow-hidden rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
+    <article className="entrada-lateral overflow-hidden rounded-2xl border border-slate-200/80 bg-superficie shadow-[0_1px_2px_rgb(15_42_61/0.04)]">
       <header className="flex flex-col gap-4 border-b border-slate-200/70 bg-gradient-to-r from-marca-50/70 to-superficie px-4 py-5 sm:px-6">
         <div>
+          {vacante.recomendada && (
+            <p className="mb-2">
+              <InsigniaRecomendada />
+            </p>
+          )}
           <h2 className="text-xl font-semibold [overflow-wrap:anywhere] text-tinta sm:text-2xl">
             {vacante.cargo}
           </h2>

@@ -44,7 +44,10 @@ export function BarraFiltros({
   );
 }
 
-/** Lista desplegable de un filtro o formulario, con su etiqueta. */
+/**
+ * Lista desplegable de un filtro o formulario, con su etiqueta. El ancho mínimo evita que
+ * los filtros se muevan al cambiar de idioma.
+ */
 export function Seleccion({
   etiqueta,
   id,
@@ -57,7 +60,11 @@ export function Seleccion({
       <label htmlFor={id} className="text-sm font-medium text-slate-700">
         {etiqueta}
       </label>
-      <select id={id} className={`${ESTILO_FILTRO} ${completo ? "sm:w-full" : ""}`} {...props} />
+      <select
+        id={id}
+        className={`${ESTILO_FILTRO} cursor-pointer ${completo ? "sm:w-full" : "sm:min-w-52"}`}
+        {...props}
+      />
     </div>
   );
 }

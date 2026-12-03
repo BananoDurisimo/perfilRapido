@@ -159,9 +159,24 @@ describe("inicio de sesión", () => {
     });
   });
 
+  it("un candidato sin hoja de vida llega primero a su perfil", async () => {
+    navegacion.parametros = new URLSearchParams({ siguiente: "/postulaciones" });
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson({ rol: "candidato", nombre: "Ana" }))
+      .mockReturnValueOnce(respuestaJson({ tiene_hoja_de_vida: false }));
+    render(<FormularioLogin />);
+
+    ingresar();
+
+    await waitFor(() => expect(navegacion.replace).toHaveBeenCalledWith("/perfil"));
+    expect(fetchSimulado.mock.calls[1][0]).toBe("/api/backend/candidato/perfil");
+  });
+
   it("vuelve a la ruta pedida si es del mismo rol", async () => {
     navegacion.parametros = new URLSearchParams({ siguiente: "/postulaciones" });
-    fetchSimulado.mockReturnValue(respuestaJson({ rol: "candidato", nombre: "Ana" }));
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson({ rol: "candidato", nombre: "Ana" }))
+      .mockReturnValueOnce(respuestaJson({ tiene_hoja_de_vida: true }));
     render(<FormularioLogin />);
 
     ingresar();

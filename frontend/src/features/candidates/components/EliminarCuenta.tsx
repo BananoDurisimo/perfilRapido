@@ -8,6 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, cerrarSesion, mensajeDeError } from "@/lib/api";
 import { useEstadoDeEnvio } from "@/lib/useEstadoDeEnvio";
@@ -77,7 +78,7 @@ export function EliminarCuenta() {
         </div>
         <Boton type="submit" variante="peligro" disabled={enviando} className="self-start">
           {enviando && <Spinner />}
-          {enviando ? t("Eliminando…") : t("Eliminar mi cuenta")}
+          <TextoFijo>{enviando ? "Eliminando…" : "Eliminar mi cuenta"}</TextoFijo>
         </Boton>
       </form>
     </section>

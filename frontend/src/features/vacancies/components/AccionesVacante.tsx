@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
@@ -55,17 +56,17 @@ export function AccionesVacante({
         {vacante.estado !== "publicada" && (
           <Boton onClick={() => cambiarEstado("publicar")} disabled={ocupado}>
             {ocupado && <Spinner />}
-            {vacante.estado === "cerrada" ? t("Volver a publicar") : t("Publicar")}
+            <TextoFijo>{vacante.estado === "cerrada" ? "Volver a publicar" : "Publicar"}</TextoFijo>
           </Boton>
         )}
         {vacante.estado === "publicada" && (
           <Boton variante="secundario" onClick={() => cambiarEstado("cerrar")} disabled={ocupado}>
-            {t("Cerrar vacante")}
+            <TextoFijo>Cerrar vacante</TextoFijo>
           </Boton>
         )}
         {vacante.estado === "borrador" && (
           <Boton variante="peligro" onClick={eliminar} disabled={ocupado}>
-            {t("Eliminar borrador")}
+            <TextoFijo>Eliminar borrador</TextoFijo>
           </Boton>
         )}
       </div>

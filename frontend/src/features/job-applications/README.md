@@ -1,4 +1,4 @@
 # job-applications
 
-- Candidato: botón de postulación con sus errores (T21) y "Mis postulaciones" con vacante, fecha y estado, sin análisis (T22).
-- Reclutador (T24): postulaciones por vacante con filtros por estado y nivel, y revisión de cada postulación con perfil, análisis, reintento y cambio manual de estado.
+- Candidato: botón de postulación con sus errores (T21) y "Mis postulaciones" con vacante, fecha y estado, sin análisis (T22). Un punto en el menú avisa los cambios de estado.
+- Reclutador (T24): postulaciones de todas las vacantes o de una, con búsqueda, filtros, orden por fecha o nombre y cambio de estado desde la lista, y revisión de cada postulación con perfil, análisis, reintento y cambio manual de estado.
