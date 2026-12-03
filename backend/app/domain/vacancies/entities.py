@@ -64,6 +64,22 @@ class DatosVacante:
     modalidad: Modalidad | None = None
 
 
+# Idiomas de la interfaz (RNF-03).
+IDIOMAS = ("es", "en")
+
+
+@dataclass(frozen=True)
+class TextosVacante:
+    """Los textos de una oferta en un idioma."""
+
+    cargo: str
+    descripcion: str
+    formacion_requerida: str | None = None
+    experiencia_requerida: str | None = None
+    salario: str | None = None
+    requisitos: list[Requisito] = field(default_factory=list)
+
+
 @dataclass
 class Vacante:
     id: int
@@ -79,6 +95,19 @@ class Vacante:
     tipo_contrato: TipoContrato | None = None
     jornada: Jornada | None = None
     modalidad: Modalidad | None = None
+    traducciones: dict[str, TextosVacante] | None = None
+
+    @property
+    def textos(self) -> TextosVacante:
+        """Los textos tal como los escribió el reclutador."""
+        return TextosVacante(
+            cargo=self.cargo,
+            descripcion=self.descripcion,
+            formacion_requerida=self.formacion_requerida,
+            experiencia_requerida=self.experiencia_requerida,
+            salario=self.salario,
+            requisitos=list(self.requisitos),
+        )
 
     def puede_publicarse(self) -> bool:
         return self.estado in (EstadoVacante.BORRADOR, EstadoVacante.CERRADA)

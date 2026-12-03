@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, Spinner, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaRestablecer } from "@/lib/esquemas";
@@ -97,7 +98,7 @@ export function FormularioRestablecer() {
         />
         <Boton type="submit" disabled={enviando} className="w-full py-2.5">
           {enviando && <Spinner />}
-          {enviando ? t("Guardando…") : t("Guardar contraseña")}
+          <TextoFijo>{enviando ? "Guardando…" : "Guardar contraseña"}</TextoFijo>
         </Boton>
       </form>
     </>

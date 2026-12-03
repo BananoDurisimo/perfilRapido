@@ -9,6 +9,7 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { IconoMas } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import { AreaTexto, Aviso, Boton, Campo, Seleccion, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import {
@@ -220,7 +221,7 @@ export function FormularioVacante({
               aria-label={t("Quitar habilidad {numero}", { numero: indice + 1 })}
               onClick={() => setRequisitos((r) => r.filter((x) => x.clave !== requisito.clave))}
             >
-              {t("Quitar")}
+              <TextoFijo>Quitar</TextoFijo>
             </Boton>
           </div>
         ))}
@@ -236,17 +237,15 @@ export function FormularioVacante({
           }
         >
           <IconoMas className="h-4 w-4" />
-          {t("Agregar habilidad")}
+          <TextoFijo>Agregar habilidad</TextoFijo>
         </Boton>
       </fieldset>
 
       <Boton type="submit" disabled={enviando} className="self-start px-5 py-2.5">
         {enviando && <Spinner />}
-        {enviando
-          ? t("Guardando…")
-          : vacante
-            ? t("Guardar cambios")
-            : t("Crear vacante (borrador)")}
+        <TextoFijo>
+          {enviando ? "Guardando…" : vacante ? "Guardar cambios" : "Crear vacante (borrador)"}
+        </TextoFijo>
       </Boton>
     </form>
   );

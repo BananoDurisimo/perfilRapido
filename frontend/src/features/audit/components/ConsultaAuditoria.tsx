@@ -5,6 +5,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { IconoBuscar, IconoEscudo } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, EstadoVacio, Titulo } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { RegistroAuditoria } from "@/lib/esquemas";
@@ -131,7 +132,7 @@ export function ConsultaAuditoria() {
         </div>
         <Boton type="submit" className="col-span-full">
           <IconoBuscar className="h-4 w-4" />
-          {t("Filtrar")}
+          <TextoFijo>Filtrar</TextoFijo>
         </Boton>
       </form>
 
@@ -171,20 +172,20 @@ export function ConsultaAuditoria() {
                   <tr role="row" key={r.id} className="transition-colors hover:bg-slate-50">
                     <td
                       role="cell"
-                      data-titulo="Fecha"
+                      data-titulo={t("Fecha")}
                       className="md:px-4 md:py-3 whitespace-nowrap text-slate-600"
                     >
                       {formatearFecha(r.fecha, idioma, FORMATO_FECHA)}
                     </td>
-                    <td role="cell" data-titulo="Usuario" className="md:px-4 md:py-3">
+                    <td role="cell" data-titulo={t("Usuario")} className="md:px-4 md:py-3">
                       {r.usuario_id ?? t("Sistema o cuenta eliminada")}
                     </td>
-                    <td role="cell" data-titulo="Operación" className="md:px-4 md:py-3">
+                    <td role="cell" data-titulo={t("Operación")} className="md:px-4 md:py-3">
                       {t(ETIQUETAS_OPERACION[r.operacion] ?? r.operacion)}
                     </td>
                     <td
                       role="cell"
-                      data-titulo="Elemento"
+                      data-titulo={t("Elemento")}
                       className="md:px-4 md:py-3 font-mono text-xs"
                     >
                       {r.elemento_afectado}
@@ -203,7 +204,7 @@ export function ConsultaAuditoria() {
               disabled={pagina === 0}
               onClick={() => setPagina((p) => p - 1)}
             >
-              {t("Anterior")}
+              <TextoFijo>Anterior</TextoFijo>
             </Boton>
             <span>
               {t("Página {pagina} de {paginas} ({total} registros)", {
@@ -217,7 +218,7 @@ export function ConsultaAuditoria() {
               disabled={pagina + 1 >= paginas}
               onClick={() => setPagina((p) => p + 1)}
             >
-              {t("Siguiente")}
+              <TextoFijo>Siguiente</TextoFijo>
             </Boton>
           </nav>
         </>

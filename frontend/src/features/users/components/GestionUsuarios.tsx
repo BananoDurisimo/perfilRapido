@@ -12,6 +12,7 @@
 import { useEffect, useState } from "react";
 
 import { IconoUsuarios } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import {
   Aviso,
   BarraFiltros,
@@ -214,7 +215,7 @@ export function GestionUsuarios() {
                       variante="secundario"
                       onClick={() => setEditando(editando === usuario.id ? null : usuario.id)}
                     >
-                      {t("Editar")}
+                      <TextoFijo>Editar</TextoFijo>
                     </Boton>
                   )}
                   {usuario.estado === "inactivo" ? (
@@ -222,18 +223,18 @@ export function GestionUsuarios() {
                       variante="secundario"
                       onClick={() => cambiarEstado(usuario, "reactivar")}
                     >
-                      {t("Reactivar")}
+                      <TextoFijo>Reactivar</TextoFijo>
                     </Boton>
                   ) : (
                     <Boton
                       variante="secundario"
                       onClick={() => cambiarEstado(usuario, "desactivar")}
                     >
-                      {t("Desactivar")}
+                      <TextoFijo>Desactivar</TextoFijo>
                     </Boton>
                   )}
                   <Boton variante="peligro" onClick={() => eliminar(usuario)}>
-                    {t("Eliminar")}
+                    <TextoFijo>Eliminar</TextoFijo>
                   </Boton>
                 </div>
               </div>

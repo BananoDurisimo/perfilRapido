@@ -3,7 +3,8 @@
 /**
  * Carrusel de la página de inicio con las vacantes publicadas más recientes (RF-07).
  *
- * Es público: cada tarjeta lleva al registro. No avanza solo; se mueve con los botones,
+ * Es público: cada tarjeta lleva al registro o, si hay sesión de candidato, a la vacante.
+ * No avanza solo; se mueve con los botones,
  * con el dedo o con el teclado. Si no hay vacantes o la API no responde, no se muestra.
  */
 
@@ -11,10 +12,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { IconoFlecha, IconoFlechaIzquierda } from "@/components/iconos";
+import { TextoFijo } from "@/components/TextoFijo";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
 import { api } from "@/lib/api";
 import type { VacanteDestacada } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { enIdioma } from "@/lib/ofertas";
+import type { Rol } from "@/lib/rutas";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
 const MAXIMO = 5;
 const ANCHO_TARJETA = "w-[85%] shrink-0 snap-start sm:w-80";
@@ -23,19 +27,33 @@ const ESTILO_FLECHA =
   "bg-superficie text-slate-700 shadow-xs transition-colors hover:border-marca-300 " +
   "hover:bg-marca-50 hover:text-enlace disabled:pointer-events-none disabled:opacity-40";
 
-function TarjetaVacante({ vacante }: { vacante: VacanteDestacada }) {
+function TarjetaVacante({
+  vacante: original,
+  rol,
+}: {
+  vacante: VacanteDestacada;
+  rol: Rol | null;
+}) {
   const t = useTexto();
+  const vacante = enIdioma(original, useIdioma());
+  // El equipo de selección la ve, pero no se postula.
+  const destino =
+    rol === null ? "/registro" : rol === "candidato" ? `/vacantes/${vacante.id}` : null;
   const datos = datosDelResumen(vacante).filter((d) => d.valor);
   return (
-    <article className="group relative flex h-full flex-col rounded-2xl border border-slate-200/80 bg-superficie p-5 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:border-marca-300 hover:shadow-lg hover:shadow-marca-900/[0.06]">
+    <article className="group relative flex h-full flex-col rounded-2xl border border-slate-200/80 bg-superficie p-5 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-300 hover:shadow-lg hover:shadow-marca-900/[0.06]">
       <h3 className="text-lg font-semibold text-tinta">
         {/* El enlace cubre toda la tarjeta. */}
-        <Link
-          href="/registro"
-          className="rounded-sm group-hover:text-enlace after:absolute after:inset-0 after:rounded-2xl"
-        >
-          {vacante.cargo}
-        </Link>
+        {destino ? (
+          <Link
+            href={destino}
+            className="rounded-sm group-hover:text-enlace after:absolute after:inset-0 after:rounded-2xl"
+          >
+            {vacante.cargo}
+          </Link>
+        ) : (
+          vacante.cargo
+        )}
       </h3>
       <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-slate-600">
         {vacante.descripcion}
@@ -51,15 +69,17 @@ function TarjetaVacante({ vacante }: { vacante: VacanteDestacada }) {
           ))}
         </ul>
       )}
-      <p className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-enlace">
-        {t("Regístrese para postularse")}
-        <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-      </p>
+      {destino && (
+        <p className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-enlace">
+          <TextoFijo>{rol ? "Ver vacante" : "Regístrese para postularse"}</TextoFijo>
+          <IconoFlecha className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+        </p>
+      )}
     </article>
   );
 }
 
-export function CarruselVacantes() {
+export function CarruselVacantes({ rol = null }: { rol?: Rol | null }) {
   const t = useTexto();
   const lista = useRef<HTMLUListElement>(null);
   const [vacantes, setVacantes] = useState<VacanteDestacada[] | null>(null);
@@ -117,7 +137,7 @@ export function CarruselVacantes() {
     <section
       aria-labelledby="titulo-vacantes"
       aria-roledescription="carrusel"
-      className="mx-auto max-w-6xl px-4 pb-16"
+      className="revelar mx-auto max-w-6xl px-4 pb-16"
     >
       <div className="flex items-end justify-between gap-4">
         <div>
@@ -125,7 +145,9 @@ export function CarruselVacantes() {
             {t("Vacantes recientes")}
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            {t("Cree su cuenta gratis y postúlese con su hoja de vida.")}
+            {rol
+              ? t("Las últimas ofertas publicadas.")
+              : t("Cree su cuenta gratis y postúlese con su hoja de vida.")}
           </p>
         </div>
         {vacantes && (
@@ -177,7 +199,7 @@ export function CarruselVacantes() {
           >
             {vacantes.map((vacante) => (
               <li key={vacante.id} className={ANCHO_TARJETA}>
-                <TarjetaVacante vacante={vacante} />
+                <TarjetaVacante vacante={vacante} rol={rol} />
               </li>
             ))}
           </ul>

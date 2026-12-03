@@ -17,7 +17,7 @@ export function DetalleVacante() {
   const id = Number(useParams<{ id: string }>().id);
   const idValido = Number.isInteger(id) && id > 0;
   // Si ya está en la lista se muestra de inmediato mientras llega la versión actual.
-  const listada = useVacantesListadas()?.find((v) => v.id === id) ?? null;
+  const listada = useVacantesListadas()?.todas.find((v) => v.id === id) ?? null;
   const [resultado, setResultado] = useState<{
     id: number;
     vacante?: Vacante;
@@ -37,7 +37,9 @@ export function DetalleVacante() {
 
   // Una respuesta anterior puede ser de otra vacante: solo vale si es de esta.
   const propio = resultado?.id === id ? resultado : null;
-  const vacante = propio?.error ? null : (propio?.vacante ?? listada);
+  const actual = propio?.error ? null : (propio?.vacante ?? listada);
+  // La recomendación solo viene en el listado.
+  const vacante = actual && { ...actual, recomendada: listada?.recomendada };
 
   return (
     <div className="flex flex-col gap-3">
@@ -47,7 +49,7 @@ export function DetalleVacante() {
       {!idValido && <Aviso tipo="error">{t("La vacante no existe.")}</Aviso>}
       {propio?.error && <Aviso tipo="error">{propio.error}</Aviso>}
       {idValido && !propio?.error && !vacante && <Esqueleto filas={2} />}
-      {vacante && <FichaVacante vacante={vacante} />}
+      {vacante && <FichaVacante key={vacante.id} vacante={vacante} />}
     </div>
   );
 }

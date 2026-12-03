@@ -20,6 +20,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -166,6 +167,9 @@ class Vacante(Base):
         index=True,
     )
     fecha_creacion: Mapped[datetime] = _ahora()
+    # Textos de la oferta en español e inglés ({"es": {...}, "en": {...}}). Vacío si aún no
+    # se ha traducido: se muestran los originales.
+    traducciones: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
     requisitos: Mapped[list["RequisitoVacante"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin", order_by="RequisitoVacante.id"
@@ -203,6 +207,9 @@ class Postulacion(Base):
         server_default=EstadoPostulacion.RECIBIDA.value,
     )
     fecha: Mapped[datetime] = _ahora()
+    # Falso cuando el reclutador cambió el estado y el candidato no lo ha visto (RF-12).
+    cambio_visto: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    fecha_cambio_estado: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Analisis(Base):
@@ -218,6 +225,8 @@ class Analisis(Base):
     resumen: Mapped[str | None] = mapped_column(Text)
     habilidades_detectadas: Mapped[list[str] | None] = mapped_column(JSONB)
     explicacion: Mapped[str | None] = mapped_column(Text)
+    # Versión en inglés: {"resumen", "habilidades_detectadas", "explicacion"}.
+    traduccion_en: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     estado: Mapped[EstadoAnalisis] = mapped_column(
         _enum(EstadoAnalisis, "estado_analisis"),
         default=EstadoAnalisis.PENDIENTE,

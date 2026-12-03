@@ -4,6 +4,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { AreaTexto, Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Perfil } from "@/lib/esquemas";
@@ -110,7 +111,7 @@ export function EdicionPerfil({
         />
         <Boton type="submit" disabled={enviando} className="self-start">
           {enviando && <Spinner />}
-          {enviando ? t("Guardando…") : t("Guardar cambios")}
+          <TextoFijo>{enviando ? "Guardando…" : "Guardar cambios"}</TextoFijo>
         </Boton>
       </form>
     </section>

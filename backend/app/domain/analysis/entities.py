@@ -24,11 +24,21 @@ class NivelCoincidencia(enum.StrEnum):
 
 
 @dataclass(frozen=True)
+class TraduccionAnalisis:
+    """Los textos del análisis en inglés. El nivel es el mismo en los dos idiomas."""
+
+    resumen: str
+    habilidades_detectadas: list[str]
+    explicacion: str
+
+
+@dataclass(frozen=True)
 class ResultadoAnalisis:
     resumen: str
     habilidades_detectadas: list[str]
     nivel_coincidencia: NivelCoincidencia
     explicacion: str
+    traduccion_en: TraduccionAnalisis | None = None
 
 
 @dataclass(frozen=True)

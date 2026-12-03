@@ -316,7 +316,166 @@ input[type="file"] {
   }
 }
 
+/*
+ * Texto de tamaño fijo: el texto y su versión en el otro idioma (invisible) ocupan la misma
+ * celda, así que el ancho es siempre el de la más larga (ver TextoFijo.tsx).
+ */
+.texto-fijo {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.texto-fijo > span,
+.texto-fijo::after {
+  grid-area: 1 / 1;
+}
+
+.texto-fijo::after {
+  content: attr(data-alterno);
+  content: attr(data-alterno) / "";
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.texto-fijo-bloque {
+  display: grid;
+  justify-items: stretch;
+}
+
+.texto-fijo-inicio {
+  justify-items: start;
+}
+
+/* --- Animaciones de la interfaz --- */
+
+/* Entrada de cada página al cambiar de sección. */
+.pagina {
+  animation: pagina 0.38s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes pagina {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Con plantillas anidadas solo se anima la más interna. */
+.pagina:has(.pagina) {
+  animation: none;
+}
+
+/* Detalle que aparece desde el lado de la lista. */
+.entrada-lateral {
+  animation: entrada-lateral 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes entrada-lateral {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+/* Barras de los gráficos: crecen desde la izquierda. */
+.barra-crece {
+  transform-origin: left;
+  animation: barra-crece 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: var(--retraso, 0ms);
+}
+
+@keyframes barra-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Cortina del cierre de sesión. */
+.cortina {
+  animation: aparecer-suave 0.28s ease-out;
+}
+
+.cortina-marca {
+  animation: cortina-marca 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes cortina-marca {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.cortina-barra {
+  animation: cortina-barra 1.1s ease-in-out infinite;
+}
+
+@keyframes cortina-barra {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Secciones de la página de inicio: aparecen al llegar a ellas. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revelar {
+      animation: revelar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+/* Cambio de idioma o de tema: fundido de toda la pantalla (ver lib/transicion.ts). */
+::view-transition {
+  pointer-events: none;
+}
+
+html[data-transicion="idioma"]::view-transition-old(root) {
+  animation: idioma-sale 0.2s ease-in both;
+}
+
+html[data-transicion="idioma"]::view-transition-new(root) {
+  animation: idioma-entra 0.36s 0.16s ease-out both;
+}
+
+html[data-transicion="tema"]::view-transition-old(root),
+html[data-transicion="tema"]::view-transition-new(root) {
+  animation-duration: 0.4s;
+}
+
+@keyframes idioma-sale {
+  to {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
+@keyframes idioma-entra {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {

@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { traducir } from "@/lib/idioma";
 import { INGLES } from "@/lib/traducciones";
 
+const COMPONENTES_TEXTO = new Set(["T", "TextoFijo", "Columna"]);
 const SRC = path.resolve(__dirname, "..");
 // Nombres propios y símbolos: se ven igual en los dos idiomas.
 const SIN_TRADUCIR = new Set(["PerfilRápido"]);
@@ -71,11 +72,20 @@ function revisar(ruta: string) {
     if (ts.isJsxText(nodo)) {
       const texto = enUnaLinea(nodo.text);
       const padre = nodo.parent;
-      if (ts.isJsxElement(padre) && padre.openingElement.tagName.getText() === "T") {
+      if (ts.isJsxElement(padre) && COMPONENTES_TEXTO.has(padre.openingElement.tagName.getText())) {
         if (texto) claves.push(texto);
       } else if (tieneTexto(texto) && !SIN_TRADUCIR.has(texto)) {
         sueltos.push(`${path.relative(SRC, ruta)}: ${texto}`);
       }
+    }
+    // {condición ? "Una frase" : "Otra"} dentro de <T> o <TextoFijo>.
+    if (
+      ts.isJsxExpression(nodo) &&
+      ts.isJsxElement(nodo.parent) &&
+      COMPONENTES_TEXTO.has(nodo.parent.openingElement.tagName.getText()) &&
+      nodo.expression
+    ) {
+      literales(nodo.expression);
     }
     if (
       ts.isJsxAttribute(nodo) &&

@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Spinner } from "@/components/ui";
 import { api, ErrorApi, mensajeDeError } from "@/lib/api";
 import { useTexto } from "@/lib/useTexto";
@@ -71,7 +72,7 @@ export function BotonPostulacion({ vacanteId }: { vacanteId: number }) {
         className="self-start px-5 py-2.5"
       >
         {estado.tipo === "enviando" && <Spinner />}
-        {estado.tipo === "enviando" ? t("Enviando postulación…") : t("Postularme")}
+        <TextoFijo>{estado.tipo === "enviando" ? "Enviando postulación…" : "Postularme"}</TextoFijo>
       </Boton>
     </div>
   );

@@ -7,6 +7,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, ESTILO_FILTRO, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaUsuarioInterno, type UsuarioAdministrado } from "@/lib/esquemas";
@@ -104,11 +105,13 @@ export function FormularioUsuarioInterno({
       <div className="flex gap-2">
         <Boton type="submit" disabled={enviando}>
           {enviando && <Spinner />}
-          {enviando ? t("Guardando…") : usuario ? t("Guardar cambios") : t("Crear usuario")}
+          <TextoFijo>
+            {enviando ? "Guardando…" : usuario ? "Guardar cambios" : "Crear usuario"}
+          </TextoFijo>
         </Boton>
         {onCancelar && (
           <Boton type="button" variante="secundario" onClick={onCancelar}>
-            {t("Cancelar")}
+            <TextoFijo>Cancelar</TextoFijo>
           </Boton>
         )}
       </div>

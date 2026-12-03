@@ -2,7 +2,8 @@
 
 /**
  * Vacantes publicadas (T21: RF-07): lista con búsqueda a la izquierda y, a la derecha,
- * toda la información de la vacante elegida.
+ * toda la información de la vacante elegida. La lista llega ordenada por afinidad con el
+ * perfil y se filtra en el navegador a medida que se escribe.
  *
  * Va en el layout de /vacantes para que la lista, la búsqueda y la posición se conserven
  * al pasar de una vacante a otra. En pantallas pequeñas se ve una cosa a la vez: la lista
@@ -10,38 +11,43 @@
  */
 
 import Link from "next/link";
-import { useRouter, useSelectedLayoutSegment } from "next/navigation";
+import { useSelectedLayoutSegment } from "next/navigation";
 import {
   createContext,
   useContext,
+  useDeferredValue,
   useEffect,
+  useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from "react";
 
 import { IconoBuscar, IconoMaletin } from "@/components/iconos";
-import { Aviso, Boton, ESTILO_FILTRO, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
+import { Aviso, ESTILO_FILTRO, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
 import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
+import { InsigniaRecomendada } from "@/features/vacancies/components/InsigniaRecomendada";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
 import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
-import { useTexto } from "@/lib/useTexto";
+import { coincideBusqueda, enIdioma, textoBuscable } from "@/lib/ofertas";
+import { useIdioma, useTexto } from "@/lib/useTexto";
 
-const VacantesListadas = createContext<Vacante[] | null>(null);
+type Listado = { todas: Vacante[]; visibles: Vacante[] };
 
-/** Vacantes de la lista, o null mientras cargan. */
+const VacantesListadas = createContext<Listado | null>(null);
+
+/** Vacantes cargadas y las que coinciden con la búsqueda, o null mientras cargan. */
 export const useVacantesListadas = () => useContext(VacantesListadas);
 
 /** Detalle que se ve a la derecha en /vacantes, antes de elegir: la primera de la lista. */
 export function PrimeraVacante() {
-  const primera = useVacantesListadas()?.[0];
-  return primera ? <FichaVacante vacante={primera} /> : null;
+  const primera = useVacantesListadas()?.visibles[0];
+  return primera ? <FichaVacante key={primera.id} vacante={primera} /> : null;
 }
 
 function ElementoLista({
-  vacante,
+  vacante: original,
   elegida,
   retraso,
 }: {
@@ -50,6 +56,7 @@ function ElementoLista({
   retraso: number;
 }) {
   const t = useTexto();
+  const vacante = enIdioma(original, useIdioma());
   const marcada =
     elegida === "si"
       ? "border-marca-500 ring-1 ring-marca-500"
@@ -59,9 +66,14 @@ function ElementoLista({
         : "border-slate-200/80";
   return (
     <div
-      className={`entrada relative rounded-2xl border bg-superficie p-4 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-colors duration-200 hover:border-marca-300 ${marcada}`}
+      className={`entrada relative rounded-2xl border bg-superficie p-4 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-300 hover:shadow-md ${marcada}`}
       style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
     >
+      {vacante.recomendada && (
+        <p className="mb-1.5">
+          <InsigniaRecomendada />
+        </p>
+      )}
       <h2 className="text-base font-semibold [overflow-wrap:anywhere] text-tinta">
         {/* El enlace cubre toda la tarjeta. */}
         <Link
@@ -94,7 +106,6 @@ function ElementoLista({
 
 export function BuscadorVacantes({ children }: { children?: ReactNode }) {
   const t = useTexto();
-  const router = useRouter();
   const segmento = useSelectedLayoutSegment();
   const enDetalle = segmento !== null;
   const detalle = useRef<HTMLElement>(null);
@@ -104,8 +115,7 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
 
   useEffect(() => {
     const control = new AbortController();
-    const consulta = busqueda ? `?q=${encodeURIComponent(busqueda)}` : "";
-    api<Vacante[]>(`/vacantes${consulta}`, { señal: control.signal })
+    api<Vacante[]>("/vacantes", { señal: control.signal })
       .then((datos) => {
         setVacantes(datos);
         setError(null);
@@ -114,7 +124,7 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
         if (!control.signal.aborted) setError(mensajeDeError(e));
       });
     return () => control.abort();
-  }, [busqueda]);
+  }, []);
 
   // Cada vacante se lee desde el principio: la posición era la de la lista o la anterior.
   useEffect(() => {
@@ -125,43 +135,66 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
     }
   }, [segmento]);
 
-  function buscar(evento: FormEvent<HTMLFormElement>) {
-    evento.preventDefault();
-    const texto = String(new FormData(evento.currentTarget).get("q") ?? "").trim();
-    if (texto !== busqueda) {
-      setVacantes(null);
-      setBusqueda(texto);
-    }
-    // El detalle abierto puede no estar en los resultados: se muestra el primero.
-    if (enDetalle) router.push("/vacantes");
-  }
+  // La lista se filtra sin frenar la escritura, aunque haya muchas vacantes.
+  const buscado = useDeferredValue(busqueda).trim();
+  const indice = useMemo(
+    () => vacantes?.map((vacante) => ({ vacante, texto: textoBuscable(vacante) })),
+    [vacantes],
+  );
+  const listado = useMemo<Listado | null>(
+    () =>
+      vacantes && indice
+        ? {
+            todas: vacantes,
+            visibles: buscado
+              ? indice.filter((v) => coincideBusqueda(v.texto, buscado)).map((v) => v.vacante)
+              : vacantes,
+          }
+        : null,
+    [vacantes, indice, buscado],
+  );
+  const visibles = listado?.visibles;
+  const hayRecomendadas = visibles?.some((v) => v.recomendada) ?? false;
 
   return (
-    <VacantesListadas.Provider value={vacantes}>
+    <VacantesListadas.Provider value={listado}>
       <div className={enDetalle ? "hidden lg:block" : undefined}>
         <Titulo
           descripcion={t("Explore las oportunidades disponibles y postúlese con su hoja de vida.")}
         >
           {t("Vacantes publicadas")}
         </Titulo>
-        <form role="search" onSubmit={buscar} className="mb-6 flex flex-col gap-2 sm:flex-row">
+        <form
+          role="search"
+          onSubmit={(evento) => evento.preventDefault()}
+          className="mb-6 flex flex-col gap-2"
+        >
           <label htmlFor="q" className="sr-only">
             {t("Buscar por palabra clave")}
           </label>
-          <div className="relative min-w-0 flex-1">
-            <IconoBuscar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <div className="group relative">
+            <IconoBuscar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-enlace" />
             <input
               id="q"
               name="q"
               type="search"
               maxLength={100}
+              autoComplete="off"
+              value={busqueda}
+              onChange={(evento) => setBusqueda(evento.target.value)}
               placeholder={t("Cargo, habilidad o palabra clave")}
-              className={`${ESTILO_FILTRO} pl-10 sm:min-h-11 sm:w-full`}
+              className={`${ESTILO_FILTRO} pl-10 sm:min-h-12 sm:w-full`}
             />
           </div>
-          <Boton type="submit" className="sm:min-h-11">
-            {t("Buscar")}
-          </Boton>
+          <p aria-live="polite" className="min-h-5 text-sm text-slate-600">
+            {visibles &&
+              (visibles.length === 1
+                ? t("1 vacante")
+                : t("{cantidad} vacantes", { cantidad: visibles.length }))}
+            {hayRecomendadas && !buscado && (
+              <> · {t("Primero, las que más encajan con su perfil")}</>
+            )}
+          </p>
         </form>
       </div>
 
@@ -172,15 +205,17 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
         >
           {error && <Aviso tipo="error">{error}</Aviso>}
           {!error && vacantes === null && <Esqueleto filas={4} />}
-          {vacantes?.length === 0 && (
+          {visibles?.length === 0 && (
             <EstadoVacio icono={<IconoMaletin />}>
-              {busqueda
-                ? t("No hay vacantes publicadas que coincidan con “{busqueda}”.", { busqueda })
+              {buscado
+                ? t("No hay vacantes publicadas que coincidan con “{busqueda}”.", {
+                    busqueda: buscado,
+                  })
                 : t("Por ahora no hay vacantes publicadas.")}
             </EstadoVacio>
           )}
           <ul className="flex flex-col gap-3">
-            {vacantes?.map((vacante, i) => (
+            {visibles?.map((vacante, i) => (
               <li key={vacante.id}>
                 <ElementoLista
                   vacante={vacante}

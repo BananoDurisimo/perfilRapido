@@ -8,6 +8,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, Campo, Spinner } from "@/components/ui";
 import { api, mensajeDeError } from "@/lib/api";
 import { erroresPorCampo, esquemaCorreo } from "@/lib/esquemas";
@@ -60,7 +61,7 @@ export function FormularioCorreo({ ruta, textoBoton }: Props) {
       />
       <Boton type="submit" disabled={enviando} className="w-full py-2.5">
         {enviando && <Spinner />}
-        {enviando ? t("Enviando…") : t(textoBoton)}
+        <TextoFijo>{enviando ? "Enviando…" : textoBoton}</TextoFijo>
       </Boton>
     </form>
   );
