@@ -4,6 +4,18 @@ Aplicación web de Recursos Humanos tipo bolsa de empleo. Los candidatos se regi
 
 Cumple la Ley 1581 de 2012: autorización expresa al registrarse, no se guardan atributos protegidos (edad, género, estado civil, religión, origen étnico, dirección…), la hoja de vida original se elimina tras extraer la información, los datos de contacto no se envían a la IA, todo queda en auditoría y las cuentas inactivas por 12 meses se borran.
 
+## Aplicación en línea
+
+| Qué | Enlace |
+|---|---|
+| Aplicación | <https://perfilrapido-web.onrender.com> |
+| Iniciar sesión | <https://perfilrapido-web.onrender.com/login> |
+| Registro de candidatos | <https://perfilrapido-web.onrender.com/registro> |
+| Política de datos | <https://perfilrapido-web.onrender.com/politica-de-datos> |
+| Documentación de la API (OpenAPI) | <https://perfilrapido-api.onrender.com/docs> |
+
+En el plan gratuito de Render la primera visita puede tardar cerca de un minuto.
+
 ## Contenido
 
 1. [Funcionalidades](#funcionalidades)
@@ -59,7 +71,7 @@ docker run --name perfilrapido-db -e POSTGRES_USER=perfilrapido -e POSTGRES_PASS
 
 O con un PostgreSQL instalado, creando una base vacía llamada `perfilrapido`.
 
-### 2. Backend (API en http://localhost:8000)
+### 2. Backend
 
 ```bash
 cd backend
@@ -68,7 +80,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 ```
 
-Cree `backend/.env` a partir de `.env.example` (raíz del repositorio) con al menos:
+Cree `backend/.env` a partir de [`.env.example`](.env.example) (raíz del repositorio) con al menos:
 
 ```dotenv
 DATABASE_URL=postgresql://perfilrapido:perfilrapido@localhost:5432/perfilrapido
@@ -84,11 +96,11 @@ python -m app.interfaces.cli.crear_administrador --nombre "Su nombre" --correo a
 uvicorn app.main:app --reload
 ```
 
-La contraseña del administrador se pide por teclado. La documentación OpenAPI queda en **http://localhost:8000/docs**.
+La contraseña del administrador se pide por teclado. La API local queda en `http://localhost:8000` y su documentación en `http://localhost:8000/docs` (en línea: <https://perfilrapido-api.onrender.com/docs>).
 
 Sin `BREVO_API_KEY`, los enlaces de verificación y recuperación se escriben en el log de la API (copie el enlace en el navegador). Sin `ANTHROPIC_API_KEY`, los análisis quedan con error y se pueden reintentar cuando configure la clave; para probar sin Claude real use `PROVEEDOR_IA=simulado`.
 
-### 3. Frontend (http://localhost:3000)
+### 3. Frontend
 
 ```bash
 cd frontend
@@ -107,7 +119,7 @@ Y arranque:
 npm run dev
 ```
 
-Ingrese en http://localhost:3000/login con el administrador creado. Los candidatos se registran en `/registro`.
+La aplicación local queda en `http://localhost:3000`. Ingrese en `http://localhost:3000/login` con el administrador creado; los candidatos se registran en `/registro` (en línea: <https://perfilrapido-web.onrender.com>).
 
 ### Comandos útiles del backend
 
@@ -120,7 +132,7 @@ Ingrese en http://localhost:3000/login con el administrador creado. Los candidat
 
 ## Variables de entorno
 
-La plantilla completa está en `.env.example`. El backend lee `backend/.env` si existe (las variables del sistema tienen prioridad); el frontend lee `frontend/.env.local`.
+La plantilla completa está en [`.env.example`](.env.example). El backend lee `backend/.env` si existe (las variables del sistema tienen prioridad); el frontend lee `frontend/.env.local`.
 
 | Variable | Dónde | Obligatoria | Descripción |
 |---|---|---|---|
@@ -148,13 +160,13 @@ Nunca suba archivos `.env` al repositorio (ya están en `.gitignore`).
 | Frontend: componentes | `npm test` |
 | Extremo a extremo | `npm run test:e2e` — necesita PostgreSQL migrado, `DATABASE_URL`, un administrador (`E2E_ADMIN_CORREO`, `E2E_ADMIN_CONTRASENA`) y `npx playwright install chromium`. |
 
-La CI de GitHub Actions ejecuta todo en cada Pull Request (con PostgreSQL 16) y exige una cobertura mínima del 70 % en los casos de uso. La relación entre casos de prueba, criterios de aceptación y pruebas está en `docs/matriz-pruebas.md`.
+La [CI de GitHub Actions](https://github.com/BananoDurisimo/perfilRapido/actions) ejecuta todo en cada Pull Request (con PostgreSQL 16) y exige una cobertura mínima del 70 % en los casos de uso. La relación entre casos de prueba, criterios de aceptación y pruebas está en [`docs/matriz-pruebas.md`](docs/matriz-pruebas.md).
 
 ## Despliegue en Render
 
-1. En Render: **New → Blueprint** y conecte este repositorio. `render.yaml` crea la base de datos, la API y el frontend.
-2. Complete las variables que pide: `ANTHROPIC_API_KEY`, `BREVO_API_KEY`, `BREVO_REMITENTE`, `ADMIN_CORREO`, `ADMIN_CONTRASENA`, y las URL públicas de cada servicio: `FRONTEND_URL` en la API (por ejemplo `https://perfilrapido-web.onrender.com`) y `API_BASE_URL` en el frontend (por ejemplo `https://perfilrapido-api.onrender.com`). Render muestra la URL de cada servicio en su página; si cambia, actualice la variable y vuelva a desplegar.
-3. Al arrancar, la API aplica las migraciones y crea el administrador inicial. Ingrese con él en la URL del frontend.
+1. En [Render](https://dashboard.render.com/blueprints): **New → Blueprint** y conecte este repositorio. [`render.yaml`](render.yaml) crea la base de datos, la API y el frontend.
+2. Complete las variables que pide: `ANTHROPIC_API_KEY`, `BREVO_API_KEY`, `BREVO_REMITENTE`, `ADMIN_CORREO`, `ADMIN_CONTRASENA`, y las URL públicas de cada servicio: `FRONTEND_URL` en la API (`https://perfilrapido-web.onrender.com`) y `API_BASE_URL` en el frontend (`https://perfilrapido-api.onrender.com`, sin barra final). Render muestra la URL de cada servicio en su página; si cambia, actualice la variable y vuelva a desplegar.
+3. Al arrancar, la API aplica las migraciones y crea el administrador inicial. Ingrese con él en <https://perfilrapido-web.onrender.com/login>.
 4. Para el borrado diario por inactividad, agregue en GitHub el secreto `DATABASE_URL` (Settings → Secrets and variables → Actions) con la URL **externa** de la base de Render.
 
 ## Limitaciones y errores conocidos
@@ -162,15 +174,15 @@ La CI de GitHub Actions ejecuta todo en cada Pull Request (con PostgreSQL 16) y 
 - **Plan gratuito de Render:** la base de datos vence a los 30 días y los servicios se suspenden sin uso (la primera petición tarda). Para la entrega final se recomienda un plan de pago.
 - **Límite de intentos en memoria:** sirve con una instancia de la API; con varias, cada una cuenta por separado.
 - **Análisis en segundo plano:** si el servidor se reinicia durante un análisis, queda pendiente; se reintenta desde el detalle de la postulación o con `reintentar_analisis`.
-- **Anonimizador por reglas:** no detecta el género implícito en la forma de una palabra ("ingeniera"/"ingeniero") ni atributos escritos de formas no previstas. Las reglas y su conjunto de pruebas se amplían en `backend/app/infrastructure/anonymization/` y `backend/tests/fixtures/hojas_de_vida.py`.
+- **Anonimizador por reglas:** no detecta el género implícito en la forma de una palabra ("ingeniera"/"ingeniero") ni atributos escritos de formas no previstas. Las reglas y su conjunto de pruebas se amplían en [`backend/app/infrastructure/anonymization/`](backend/app/infrastructure/anonymization/) y [`backend/tests/fixtures/hojas_de_vida.py`](backend/tests/fixtures/hojas_de_vida.py).
 - **Extracción de hojas de vida:** las hojas de vida escaneadas (imagen sin texto) o con diseños muy irregulares no se estructuran bien; el candidato puede corregir sus datos en "Mi perfil".
-- **Política de datos:** `/politica-de-datos` resume la Constitución; el texto legal definitivo debe aprobarlo el Responsable de datos.
-- Los defectos encontrados durante el desarrollo y su corrección están en `TASKS.md` sección 9.
+- **Política de datos:** [`/politica-de-datos`](https://perfilrapido-web.onrender.com/politica-de-datos) resume la [Constitución](CONSTITUTION.md); el texto legal definitivo debe aprobarlo el Responsable de datos.
+- Los defectos encontrados durante el desarrollo y su corrección están en [`TASKS.md`](TASKS.md) sección 9.
 
 ## Documentos del proyecto
 
-- `CONSTITUTION.md`: reglas y restricciones no negociables.
-- `PROJECT_SPEC.md`: qué se construye y cómo se verifica.
-- `PLAN.md`: arquitectura, módulos, decisiones técnicas.
-- `TASKS.md`: tareas, estado y evidencias.
-- `docs/matriz-pruebas.md`: casos de prueba y criterios de aceptación con sus pruebas.
+- [`CONSTITUTION.md`](CONSTITUTION.md): reglas y restricciones no negociables.
+- [`PROJECT_SPEC.md`](PROJECT_SPEC.md): qué se construye y cómo se verifica.
+- [`PLAN.md`](PLAN.md): arquitectura, módulos, decisiones técnicas.
+- [`TASKS.md`](TASKS.md): tareas, estado y evidencias.
+- [`docs/matriz-pruebas.md`](docs/matriz-pruebas.md): casos de prueba y criterios de aceptación con sus pruebas.

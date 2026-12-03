@@ -189,12 +189,14 @@ class RepositorioPostulacionesSQL:
                 pendientes += 1
             elif estado == "error":
                 errores += 1
+        # Al cambiar el estado de la postulación el perfil ya se revisó.
         en_revision = self._sesion.scalar(
             select(func.count(func.distinct(models.Candidato.id)))
             .join(models.Postulacion, models.Postulacion.candidato_id == models.Candidato.id)
             .where(
                 models.Postulacion.vacante_id.in_(de_sus_vacantes),
                 models.Candidato.requiere_revision.is_(True),
+                models.Postulacion.estado == EstadoPostulacion.RECIBIDA,
             )
         )
         return ResumenReclutador(

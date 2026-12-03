@@ -185,6 +185,39 @@ def test_resumen_del_reclutador(cliente, escenario, usar_claude):
     assert cliente.get("/reclutador/resumen", headers=candidato).status_code == 403
 
 
+def test_un_perfil_para_revisar_sale_del_resumen_al_cambiar_su_estado(
+    cliente, escenario, usar_claude, base_migrada
+):
+    reclutador, candidato, vacante = escenario
+    usar_claude(ClaudeSimulado([RESULTADO]))
+    postulacion_id = cliente.post(
+        "/candidato/postulaciones", headers=candidato, json={"vacante_id": vacante}
+    ).json()["id"]
+    with base_migrada.begin() as conexion:
+        conexion.execute(
+            text(
+                "UPDATE candidato SET requiere_revision = true WHERE id = "
+                "(SELECT candidato_id FROM postulacion WHERE id = :p)"
+            ),
+            {"p": postulacion_id},
+        )
+    resumen = cliente.get("/reclutador/resumen", headers=reclutador).json()
+    assert resumen["perfiles_en_revision"] == 1
+
+    cambio = cliente.put(
+        f"/reclutador/postulaciones/{postulacion_id}/estado",
+        headers=reclutador,
+        json={"estado": "en_revision"},
+    )
+
+    assert cambio.status_code == 200
+    resumen = cliente.get("/reclutador/resumen", headers=reclutador).json()
+    assert resumen["perfiles_en_revision"] == 0
+    # La marca se conserva en el detalle.
+    detalle = cliente.get(f"/reclutador/postulaciones/{postulacion_id}", headers=reclutador)
+    assert detalle.json()["requiere_revision"] is True
+
+
 def test_un_analisis_anterior_se_traduce_cuando_se_pide(cliente, escenario, usar_claude):
     reclutador, candidato, vacante = escenario
     claude = usar_claude(ClaudeSimulado([RESULTADO]))
