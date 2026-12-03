@@ -574,6 +574,29 @@ export const INGLES: Record<string, string> = {
     "To select the candidate, enter the address, date, time and a phone number.",
   "No se pudo enviar el correo al candidato, así que el estado no cambió. Intente de nuevo en unos minutos.":
     "The email to the candidate could not be sent, so the status did not change. Try again in a few minutes.",
+  "Escuchar toda la vacante": "Listen to the full job opening",
+  "Pausar lectura": "Pause reading",
+  "Continuar lectura": "Resume reading",
+  "Volver a escuchar": "Listen again",
+  "Desde el inicio": "From the start",
+  "Detener lectura": "Stop reading",
+  "Lectura en voz alta": "Read aloud",
+  "Lectura en pausa.": "Reading paused.",
+  "Terminó la lectura. Puede postularse con el botón «Postularme».":
+    "Reading finished. You can apply with the “Apply” button.",
+  "Su navegador no admite la lectura en voz alta.": "Your browser does not support reading aloud.",
+  "Su dispositivo no tiene una voz en español instalada. Agréguela en la configuración o pruebe con otro navegador.":
+    "Your device does not have a Spanish voice installed. Add one in settings or try another browser.",
+  "Su dispositivo no tiene una voz en inglés instalada. Agréguela en la configuración o pruebe con otro navegador.":
+    "Your device does not have an English voice installed. Add one in settings or try another browser.",
+  "No se pudo reproducir la lectura. Intente de nuevo.":
+    "The reading could not be played. Try again.",
+  "Cómo postularse": "How to apply",
+  "Debe tener su hoja de vida cargada en su perfil, en PDF o DOCX de máximo 5 MB.":
+    "You must have your CV uploaded to your profile, as a PDF or DOCX of up to 5 MB.",
+  "Para postularse, use el botón «Postularme» de esta vacante.":
+    "To apply, use this job opening's “Apply” button.",
+  "Solo puede postularse una vez a cada vacante.": "You can only apply once to each job opening.",
 };
 
 /** Frases con una parte variable. */
