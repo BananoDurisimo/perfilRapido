@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 
 # Versión vigente de la política de tratamiento de datos (Ley 1581 de 2012).
 # Si la política cambia, se sube la versión y los candidatos la aceptan de nuevo.
-VERSION_POLITICA_DATOS = "1.0"
+VERSION_POLITICA_DATOS = "1.1"
 
 # Vigencia del enlace de verificación de correo.
 VIGENCIA_VERIFICACION = timedelta(hours=24)

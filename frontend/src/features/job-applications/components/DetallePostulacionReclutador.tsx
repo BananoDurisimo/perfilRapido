@@ -15,6 +15,12 @@ import { TextoFijo } from "@/components/TextoFijo";
 import { Aviso, Boton, ESTILO_FILTRO, Esqueleto, Spinner, Volver } from "@/components/ui";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { PanelAnalisis } from "@/features/analysis/components/PanelAnalisis";
+import {
+  AVISO_DECISION,
+  DialogoDecision,
+  esDecision,
+  type Decision,
+} from "@/features/job-applications/components/DialogoDecision";
 import { api, mensajeDeError } from "@/lib/api";
 import {
   ETIQUETAS_ESTADO_POSTULACION,
@@ -53,6 +59,9 @@ export function DetallePostulacionReclutador() {
   } | null>(null);
   const [guardando, setGuardando] = useState(false);
   const [consultas, setConsultas] = useState(0);
+  const [decision, setDecision] = useState<Decision | null>(null);
+  // Al cancelar una decisión el selector vuelve al estado guardado.
+  const [cancelaciones, setCancelaciones] = useState(0);
 
   const cargar = useCallback(
     () =>
@@ -83,8 +92,12 @@ export function DetallePostulacionReclutador() {
   async function cambiarEstado(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     const estado = new FormData(evento.currentTarget).get("estado") as EstadoPostulacion;
-    setGuardando(true);
     setMensajeEstado(null);
+    if (esDecision(estado) && estado !== detalle?.estado) {
+      setDecision(estado);
+      return;
+    }
+    setGuardando(true);
     try {
       await api(`/reclutador/postulaciones/${id}/estado`, { metodo: "PUT", cuerpo: { estado } });
       setDetalle((actual) => (actual ? { ...actual, estado } : actual));
@@ -142,7 +155,7 @@ export function DetallePostulacionReclutador() {
             id="estado"
             name="estado"
             defaultValue={detalle.estado}
-            key={detalle.estado}
+            key={`${detalle.estado}-${cancelaciones}`}
             className={ESTILO_FILTRO}
           >
             {Object.entries(ETIQUETAS_ESTADO_POSTULACION).map(([valor, texto]) => (
@@ -162,6 +175,23 @@ export function DetallePostulacionReclutador() {
           </div>
         )}
       </form>
+
+      {decision && (
+        <DialogoDecision
+          postulacionId={detalle.id}
+          nombre={detalle.nombre_candidato}
+          decision={decision}
+          onCerrar={() => {
+            setDecision(null);
+            setCancelaciones((n) => n + 1);
+          }}
+          onGuardado={() => {
+            setDecision(null);
+            setDetalle({ ...detalle, estado: decision });
+            setMensajeEstado({ tipo: "exito", texto: AVISO_DECISION });
+          }}
+        />
+      )}
 
       <div className="grid gap-5 lg:grid-cols-2">
         <PanelAnalisis

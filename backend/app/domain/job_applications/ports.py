@@ -5,12 +5,26 @@ from typing import Protocol
 
 from app.domain.job_applications.entities import (
     DetallePostulacion,
+    Encuentro,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
     PostulacionParaReclutador,
     ResumenReclutador,
 )
+
+
+class NotificadorDecision(Protocol):
+    """Correos de la decisión del reclutador. Lanza ErrorServicioCorreo si falla el servicio.
+
+    Solo recibe nombre, correo, cargo y datos del encuentro (Constitución 6).
+    """
+
+    def enviar_no_seleccionado(self, nombre: str, correo: str, cargo: str, enlace: str) -> None: ...
+
+    def enviar_seleccionado(
+        self, nombre: str, correo: str, cargo: str, encuentro: Encuentro, enlace: str
+    ) -> None: ...
 
 
 class RepositorioPostulaciones(Protocol):

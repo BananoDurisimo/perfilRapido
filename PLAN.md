@@ -33,7 +33,7 @@ Construir PerfilRápido como una aplicación web de dos partes: un frontend en N
 | PostgreSQL | Base de datos | 16+ |
 | SQLAlchemy y Alembic | ORM y migraciones | SQLAlchemy 2 |
 | Anthropic API (Claude) | Análisis de perfiles | `claude-haiku-5-5` (configurable) |
-| Brevo | Correos de verificación y recuperación de contraseña | API transaccional |
+| Brevo | Correos de verificación, recuperación de contraseña y decisión sobre una postulación | API transaccional |
 | pytest, Vitest, React Testing Library y Playwright | Pruebas | pytest 8+, Vitest 5, React Testing Library 16+ (Playwright en T26) |
 | ESLint, Prettier y Ruff | Estilo de código en la integración continua | ESLint 9, Prettier 3, Ruff 0.8+ |
 

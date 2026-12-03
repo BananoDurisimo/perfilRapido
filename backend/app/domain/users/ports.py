@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
+from app.domain.job_applications.ports import NotificadorDecision
 from app.domain.users.entities import EstadoUsuario, NombreRol, TipoToken, TokenCuenta, Usuario
 
 
@@ -98,7 +99,7 @@ class GeneradorTokens(Protocol):
         ...
 
 
-class EnviadorCorreo(Protocol):
+class EnviadorCorreo(NotificadorDecision, Protocol):
     def enviar_verificacion(self, nombre: str, correo: str, enlace: str) -> None:
         """Envía el enlace de verificación. Solo recibe nombre y correo (Constitución 6).
 

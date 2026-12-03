@@ -7,7 +7,7 @@ sistema no toma decisiones automáticas (Constitución 5.3).
 
 import enum
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime, time
 
 from app.domain.analysis.entities import Analisis, EstadoAnalisis, NivelCoincidencia
 
@@ -17,6 +17,16 @@ class EstadoPostulacion(enum.StrEnum):
     EN_REVISION = "en_revision"
     SELECCIONADA = "seleccionada"
     NO_SELECCIONADA = "no_seleccionada"
+
+
+@dataclass(frozen=True)
+class Encuentro:
+    """Lo que recibe por correo el candidato seleccionado. No se guarda en la base."""
+
+    direccion: str
+    fecha: date
+    hora: time
+    telefono: str
 
 
 @dataclass(frozen=True)
