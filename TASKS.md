@@ -52,14 +52,14 @@ Lee CONSTITUTION.md, PROJECT_SPEC.md, PLAN.md y TASKS.md. Desarrolla únicamente
 - **Archivos afectados:** `PLAN.md`, `PROJECT_SPEC.md`, `CONSTITUTION.md`
 - **Dependencias:** Ninguna
 - **Responsable:** Vicente Rios (aprueba Mariana López)
-- **Estado:** En revisión (decisiones técnicas aprobadas; falta la aprobación de los documentos por el Product Owner y el Responsable de datos)
+- **Estado:** Completada
 
 **Actividades:**
 
 - [x] Aprobar las dependencias propuestas (pdfplumber, python-docx, argon2-cffi, PyJWT, anthropic, httpx; `filetype` en lugar de python-magic; SQLAlchemy, Alembic y psycopg). Líder técnico, 01-12-2026.
 - [x] Definir el modelo de Claude (`claude-opus-5-5`), el proveedor de despliegue (Render) y el mecanismo de la tarea programada de borrado (flujo programado de GitHub Actions). Líder técnico, 01-12-2026.
 - [x] Registrar la URL del repositorio: https://github.com/BananoDurisimo/perfilRapido (01-12-2026).
-- [ ] Aprobar (Líder técnico: aprobado el 01-12-2026; pendiente Product Owner y Responsable de datos) `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.2 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
+- [x] Aprobar `CONSTITUTION.md` 1.2, `PROJECT_SPEC.md` 1.2 y `PLAN.md` 1.2 (Brevo, roles fijos, atributos protegidos no guardados, `requiere_revision` y borrado por actividad). Líder técnico, 01-12-2026; Product Owner, 03-12-2026; Responsable de datos (`CONSTITUTION.md` y `PLAN.md`), 03-12-2026. El RNF-01 de 2 segundos ya lo validó Mariana López (Product Owner) el 01-12-2026.
 
 **Criterio de finalización:** `PLAN.md` sin decisiones pendientes y documentos actualizados con su versión.
 
@@ -774,7 +774,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 | Tarea | Responsable | Estado | Evidencia |
 |---|---|---|---|
-| T01 | Vicente Rios | En revisión | [PR #3](https://github.com/BananoDurisimo/perfilRapido/pull/3); falta la aprobación de los documentos por el PO y el Responsable de datos |
+| T01 | Vicente Rios | Completada | [PR #3](https://github.com/BananoDurisimo/perfilRapido/pull/3); documentos aprobados el 03-12-2026 |
 | T02 | Vicente Rios | Completada | [PR #1](https://github.com/BananoDurisimo/perfilRapido/pull/1) |
 | T03 | Vicente Rios | Completada | [PR #2](https://github.com/BananoDurisimo/perfilRapido/pull/2) |
 | T04 | Vicente Rios | Completada | [PR #4](https://github.com/BananoDurisimo/perfilRapido/pull/4) |
@@ -807,7 +807,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 
 ## 11. Checklist final
 
-- [x] Tareas obligatorias terminadas y comprobadas (T02 a T29; T01 y T30 dependen del equipo).
+- [x] Tareas obligatorias terminadas y comprobadas (T01 a T29; T30 depende del equipo).
 - [x] Requisitos implementados (RF-01 a RF-17, RNF-01 a RNF-07).
 - [x] Restricciones respetadas (Constitución 5: sin atributos protegidos, sin obedecer el contenido de los archivos, sin decisiones automáticas).
 - [x] Pruebas documentadas (`docs/matriz-pruebas.md`).
@@ -817,7 +817,7 @@ Cada respuesta lleva la cabecera `X-Traza-Id`. El middleware de traza responde l
 ## 12. Cierre
 
 - **Estado del proyecto:** listo para la entrega (T30). Todo está en `develop`.
-- **Tareas completadas:** 28 de 30 (T02 a T29). T01 en revisión (aprobación de documentos por el Product Owner y el Responsable de datos) y T30 pendiente (tarea de equipo).
+- **Tareas completadas:** 29 de 30 (T01 a T29). T30 pendiente (tarea de equipo).
 - **Pruebas ejecutadas en la CI:** backend unitarias e integración con PostgreSQL, prueba de sesgo, frontend (Vitest) y extremo a extremo (Playwright). Cobertura de los casos de uso: 98 % en la CI con unitarias e integración (mínimo exigido 70 %).
 - **Errores pendientes:** 0 (sección 9).
 - **Observaciones:** para T30 falta abrir el Pull Request de `develop` a `main` con 2 aprobaciones, preparar la demostración y desplegar en Render con las claves reales de Anthropic y Brevo (ver `README.md`).

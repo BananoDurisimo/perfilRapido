@@ -135,8 +135,8 @@ El proyecto **NO** debe:
 
 | Fecha | Regla modificada | Justificación | Aprobó |
 |---|---|---|---|
-| 30-11-2026 | 1 (usuarios y registro), 3, 5.1 y 6 (autorización, retención y acceso) | Registro de candidatos con flujo tipo bolsa de empleo (Computrabajo) | Pendiente: Product Owner y Líder técnico |
-| 01-12-2026 | 1 (administrador), 3.1, 5.1 (guardado y prueba de sesgo) y 6 (correo, inactividad y auditoría) | Corregir inconsistencias con `PROJECT_SPEC.md` y `PLAN.md` | Pendiente: Product Owner, Líder técnico y Responsable de datos |
+| 30-11-2026 | 1 (usuarios y registro), 3, 5.1 y 6 (autorización, retención y acceso) | Registro de candidatos con flujo tipo bolsa de empleo (Computrabajo) | Aprobado por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 |
+| 01-12-2026 | 1 (administrador), 3.1, 5.1 (guardado y prueba de sesgo) y 6 (correo, inactividad y auditoría) | Corregir inconsistencias con `PROJECT_SPEC.md` y `PLAN.md` | Aprobado por Mariana López (Product Owner), Vicente Rios (Líder técnico) y Felipe Echeverri (Responsable de datos) el 03-12-2026 |
 | 03-12-2026 | 1 (fuera de alcance) y 6 (servicio de correo) | Avisar por correo la decisión del reclutador, con los datos del encuentro si el candidato es seleccionado | Aprobado por Mariana López (Product Owner), Vicente Rios (Líder técnico) y Felipe Echeverri (Responsable de datos) el 03-12-2026 |
 
 ## 10. Checklist de aprobación
