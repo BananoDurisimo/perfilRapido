@@ -4,13 +4,17 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Depends, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.application.analysis.analizar import ServicioAnalisis
 from app.application.job_applications.postulaciones import ServicioPostulaciones
 from app.domain.analysis.entities import Analisis
 from app.domain.analysis.ports import ProveedorIA
-from app.domain.job_applications.entities import EstadoPostulacion
+from app.domain.job_applications.entities import (
+    EstadoPostulacion,
+    PostulacionDelCandidato,
+    PostulacionParaReclutador,
+)
 from app.domain.users.entities import NombreRol, Usuario
 from app.interfaces.api.dependencies import (
     obtener_proveedor_ia,
@@ -40,8 +44,33 @@ class PostulacionCandidatoSalida(BaseModel):
     id: int
     vacante_id: int
     cargo: str
+    cargo_traducido: dict[str, str] | None
     estado: str
     fecha: datetime
+    # El reclutador cambió el estado y el candidato todavía no lo ha visto.
+    novedad: bool
+    fecha_cambio_estado: datetime | None
+
+    @classmethod
+    def desde(cls, p: PostulacionDelCandidato) -> "PostulacionCandidatoSalida":
+        return cls(
+            id=p.id,
+            vacante_id=p.vacante_id,
+            cargo=p.cargo,
+            cargo_traducido=p.cargo_traducido,
+            estado=p.estado.value,
+            fecha=p.fecha,
+            novedad=p.novedad,
+            fecha_cambio_estado=p.fecha_cambio_estado,
+        )
+
+
+class NovedadesSalida(BaseModel):
+    cantidad: int
+
+
+class SolicitudNovedadesVistas(BaseModel):
+    ids: list[int] = Field(max_length=500)
 
 
 class PostulacionCreada(BaseModel):
@@ -61,6 +90,34 @@ class PostulacionReclutadorSalida(BaseModel):
     requiere_revision: bool
     estado_analisis: str | None
     nivel_coincidencia: str | None
+    cargo: str
+    cargo_traducido: dict[str, str] | None
+    habilidades_detectadas: list[str]
+    habilidades_detectadas_en: list[str]
+
+    @classmethod
+    def desde(cls, p: PostulacionParaReclutador) -> "PostulacionReclutadorSalida":
+        return cls(
+            id=p.id,
+            vacante_id=p.vacante_id,
+            candidato_id=p.candidato_id,
+            nombre_candidato=p.nombre_candidato,
+            estado=p.estado.value,
+            fecha=p.fecha,
+            requiere_revision=p.requiere_revision,
+            estado_analisis=p.estado_analisis.value if p.estado_analisis else None,
+            nivel_coincidencia=p.nivel_coincidencia.value if p.nivel_coincidencia else None,
+            cargo=p.cargo,
+            cargo_traducido=p.cargo_traducido,
+            habilidades_detectadas=p.habilidades_detectadas,
+            habilidades_detectadas_en=p.habilidades_detectadas_en,
+        )
+
+
+class TraduccionAnalisisSalida(BaseModel):
+    resumen: str
+    habilidades_detectadas: list[str]
+    explicacion: str
 
 
 class AnalisisSalida(BaseModel):
@@ -70,11 +127,14 @@ class AnalisisSalida(BaseModel):
     habilidades_detectadas: list[str] = []
     nivel_coincidencia: str | None = None
     explicacion: str | None = None
+    # Versión en inglés. Los análisis anteriores no la tienen hasta que se pide.
+    traduccion_en: TraduccionAnalisisSalida | None = None
     reintentable: bool
 
     @classmethod
     def desde(cls, analisis: Analisis) -> "AnalisisSalida":
         r = analisis.resultado
+        en = r.traduccion_en if r else None
         return cls(
             estado=analisis.estado.value,
             fecha_actualizacion=analisis.fecha_actualizacion,
@@ -82,6 +142,15 @@ class AnalisisSalida(BaseModel):
             habilidades_detectadas=r.habilidades_detectadas if r else [],
             nivel_coincidencia=r.nivel_coincidencia.value if r else None,
             explicacion=r.explicacion if r else None,
+            traduccion_en=(
+                TraduccionAnalisisSalida(
+                    resumen=en.resumen,
+                    habilidades_detectadas=en.habilidades_detectadas,
+                    explicacion=en.explicacion,
+                )
+                if en
+                else None
+            ),
             reintentable=analisis.reintentable,
         )
 
@@ -90,6 +159,7 @@ class DetallePostulacionSalida(BaseModel):
     id: int
     vacante_id: int
     cargo: str
+    cargo_traducido: dict[str, str] | None
     estado: str
     fecha: datetime
     candidato_id: int
@@ -130,20 +200,29 @@ def postularse(
 @router_candidato.get("", response_model=list[PostulacionCandidatoSalida])
 def mis_postulaciones(candidato: Candidato, servicio: Servicio) -> list[PostulacionCandidatoSalida]:
     return [
-        PostulacionCandidatoSalida(
-            id=p.id, vacante_id=p.vacante_id, cargo=p.cargo, estado=p.estado.value, fecha=p.fecha
-        )
-        for p in servicio.listar_del_candidato(candidato.id)
+        PostulacionCandidatoSalida.desde(p) for p in servicio.listar_del_candidato(candidato.id)
     ]
+
+
+# Antes de "/{postulacion_id}": si no, "novedades" se leería como un id.
+@router_candidato.get("/novedades", response_model=NovedadesSalida)
+def contar_novedades(candidato: Candidato, servicio: Servicio) -> NovedadesSalida:
+    return NovedadesSalida(cantidad=servicio.contar_novedades(candidato.id))
+
+
+@router_candidato.post("/novedades/vistas", status_code=status.HTTP_204_NO_CONTENT)
+def marcar_novedades_vistas(
+    solicitud: SolicitudNovedadesVistas, candidato: Candidato, servicio: Servicio
+) -> None:
+    servicio.marcar_novedades_vistas(candidato.id, solicitud.ids)
 
 
 @router_candidato.get("/{postulacion_id}", response_model=PostulacionCandidatoSalida)
 def ver_mi_postulacion(
     postulacion_id: int, candidato: Candidato, servicio: Servicio
 ) -> PostulacionCandidatoSalida:
-    p = servicio.obtener_del_candidato(candidato.id, postulacion_id)
-    return PostulacionCandidatoSalida(
-        id=p.id, vacante_id=p.vacante_id, cargo=p.cargo, estado=p.estado.value, fecha=p.fecha
+    return PostulacionCandidatoSalida.desde(
+        servicio.obtener_del_candidato(candidato.id, postulacion_id)
     )
 
 
@@ -160,18 +239,18 @@ def postulaciones_de_vacante(
     estado: EstadoPostulacion | None = None,
 ) -> list[PostulacionReclutadorSalida]:
     return [
-        PostulacionReclutadorSalida(
-            id=p.id,
-            vacante_id=p.vacante_id,
-            candidato_id=p.candidato_id,
-            nombre_candidato=p.nombre_candidato,
-            estado=p.estado.value,
-            fecha=p.fecha,
-            requiere_revision=p.requiere_revision,
-            estado_analisis=p.estado_analisis.value if p.estado_analisis else None,
-            nivel_coincidencia=p.nivel_coincidencia.value if p.nivel_coincidencia else None,
-        )
+        PostulacionReclutadorSalida.desde(p)
         for p in servicio.listar_de_vacante(reclutador.id, vacante_id, estado)
+    ]
+
+
+@router_reclutador.get("/postulaciones", response_model=list[PostulacionReclutadorSalida])
+def postulaciones_del_reclutador(
+    reclutador: Reclutador, servicio: Servicio
+) -> list[PostulacionReclutadorSalida]:
+    """Las de todas sus vacantes (dashboard y página de postulaciones)."""
+    return [
+        PostulacionReclutadorSalida.desde(p) for p in servicio.listar_de_reclutador(reclutador.id)
     ]
 
 
@@ -195,6 +274,7 @@ def detalle_postulacion(
         id=d.postulacion.id,
         vacante_id=d.postulacion.vacante_id,
         cargo=d.cargo,
+        cargo_traducido=d.cargo_traducido,
         estado=d.postulacion.estado.value,
         fecha=d.postulacion.fecha,
         candidato_id=d.postulacion.candidato_id,
@@ -227,6 +307,20 @@ def reintentar_analisis(
     pendiente = analisis.marcar_para_reintento(postulacion_id)
     tareas.add_task(ejecutar_analisis, postulacion_id, proveedor)
     return AnalisisSalida.desde(pendiente)
+
+
+@router_reclutador.post(
+    "/postulaciones/{postulacion_id}/analisis/traduccion", response_model=AnalisisSalida
+)
+def traducir_analisis(
+    postulacion_id: int,
+    reclutador: Reclutador,
+    servicio: Servicio,
+    analisis: ServicioDeAnalisis,
+) -> AnalisisSalida:
+    """Versión en inglés de un análisis guardado solo en español (RNF-03)."""
+    servicio.obtener_para_reclutador(reclutador.id, postulacion_id)
+    return AnalisisSalida.desde(analisis.traducir(postulacion_id))
 
 
 class ResumenSalida(BaseModel):

@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from app.domain.vacancies.entities import DatosVacante, EstadoVacante, Vacante
+from app.domain.vacancies.entities import DatosVacante, EstadoVacante, TextosVacante, Vacante
 
 
 class RepositorioVacantes(Protocol):
@@ -11,7 +11,8 @@ class RepositorioVacantes(Protocol):
     def obtener(self, vacante_id: int) -> Vacante | None: ...
 
     def actualizar(self, vacante_id: int, datos: DatosVacante) -> None:
-        """Reemplaza los datos y los requisitos."""
+        """Reemplaza los datos y los requisitos. Si cambia algún texto, descarta las
+        traducciones, que ya no corresponden."""
         ...
 
     def cambiar_estado(self, vacante_id: int, estado: EstadoVacante) -> None: ...
@@ -30,4 +31,21 @@ class RepositorioVacantes(Protocol):
         reciente a la más antigua."""
         ...
 
+    def guardar_traducciones(
+        self, vacante_id: int, traducciones: dict[str, TextosVacante]
+    ) -> None: ...
+
+    def publicadas_sin_traducir(self, limite: int) -> list[int]:
+        """Ids de vacantes publicadas sin traducciones, de la más reciente a la más antigua."""
+        ...
+
     def confirmar(self) -> None: ...
+
+
+class TraductorVacantes(Protocol):
+    def traducir_vacante(self, textos: TextosVacante) -> dict[str, TextosVacante]:
+        """Devuelve los textos en español e inglés, sea cual sea el idioma original.
+
+        Lanza ErrorProveedorIA o RespuestaIAInvalida.
+        """
+        ...

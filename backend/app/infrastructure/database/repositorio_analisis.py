@@ -9,19 +9,38 @@ from app.domain.analysis.entities import (
     DatosParaAnalisis,
     EstadoAnalisis,
     ResultadoAnalisis,
+    TraduccionAnalisis,
     VacanteParaAnalisis,
 )
 from app.infrastructure.database import models
 
 
-def _a_entidad(fila: models.Analisis) -> Analisis:
+def _traduccion_a_json(traduccion: TraduccionAnalisis | None) -> dict | None:
+    if traduccion is None:
+        return None
+    return {
+        "resumen": traduccion.resumen,
+        "habilidades_detectadas": traduccion.habilidades_detectadas,
+        "explicacion": traduccion.explicacion,
+    }
+
+
+def a_entidad(fila: models.Analisis) -> Analisis:
     resultado = None
     if fila.estado == EstadoAnalisis.COMPLETADO and fila.nivel_coincidencia is not None:
+        en = fila.traduccion_en
         resultado = ResultadoAnalisis(
             resumen=fila.resumen or "",
             habilidades_detectadas=list(fila.habilidades_detectadas or []),
             nivel_coincidencia=fila.nivel_coincidencia,
             explicacion=fila.explicacion or "",
+            traduccion_en=(
+                TraduccionAnalisis(
+                    en["resumen"], list(en["habilidades_detectadas"]), en["explicacion"]
+                )
+                if en
+                else None
+            ),
         )
     return Analisis(fila.id, fila.postulacion_id, fila.estado, fila.fecha_actualizacion, resultado)
 
@@ -48,13 +67,13 @@ class RepositorioAnalisisSQL:
                 fila = self._fila(postulacion_id)
             else:
                 self._sesion.refresh(fila)
-        return _a_entidad(fila)
+        return a_entidad(fila)
 
     def obtener(self, postulacion_id: int) -> Analisis | None:
         fila = self._fila(postulacion_id)
         if fila is not None:
             self._sesion.refresh(fila)
-        return _a_entidad(fila) if fila else None
+        return a_entidad(fila) if fila else None
 
     def datos_para_analisis(self, postulacion_id: int) -> DatosParaAnalisis | None:
         fila = self._sesion.execute(
@@ -105,6 +124,18 @@ class RepositorioAnalisisSQL:
                 habilidades_detectadas=resultado.habilidades_detectadas,
                 nivel_coincidencia=resultado.nivel_coincidencia,
                 explicacion=resultado.explicacion,
+                traduccion_en=_traduccion_a_json(resultado.traduccion_en),
+            )
+        )
+
+    def guardar_traduccion(self, postulacion_id: int, traduccion: TraduccionAnalisis) -> None:
+        self._sesion.execute(
+            update(models.Analisis)
+            .where(models.Analisis.postulacion_id == postulacion_id)
+            # Traducir no cambia el análisis: se conserva su fecha.
+            .values(
+                traduccion_en=_traduccion_a_json(traduccion),
+                fecha_actualizacion=models.Analisis.fecha_actualizacion,
             )
         )
 

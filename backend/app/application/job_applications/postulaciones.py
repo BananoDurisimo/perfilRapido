@@ -2,7 +2,8 @@
 
 - Postularse: hoja de vida procesada, vacante publicada y una sola postulación por
   vacante (CP-09). Actualiza la actividad del candidato.
-- El candidato ve sus postulaciones sin análisis y solo las suyas (CP-10).
+- El candidato ve sus postulaciones sin análisis y solo las suyas (CP-10), con aviso de
+  las que cambiaron de estado y todavía no ha visto.
 - El reclutador lista las postulaciones de sus vacantes y cambia el estado (CP-12:
   el candidato no puede).
 - Cada creación, consulta del reclutador y cambio de estado queda en auditoría.
@@ -74,6 +75,17 @@ class ServicioPostulaciones:
         perfil = self._candidatos.obtener_perfil(usuario_id)
         return self._postulaciones.listar_del_candidato(perfil.candidato_id) if perfil else []
 
+    def contar_novedades(self, usuario_id: int) -> int:
+        perfil = self._candidatos.obtener_perfil(usuario_id)
+        return self._postulaciones.contar_novedades(perfil.candidato_id) if perfil else 0
+
+    def marcar_novedades_vistas(self, usuario_id: int, ids: list[int]) -> None:
+        """Se marcan solo las que se mostraron: un cambio posterior vuelve a avisar."""
+        perfil = self._candidatos.obtener_perfil(usuario_id)
+        if perfil is not None and ids:
+            self._postulaciones.marcar_novedades_vistas(perfil.candidato_id, ids)
+            self._postulaciones.confirmar()
+
     def obtener_del_candidato(
         self, usuario_id: int, postulacion_id: int
     ) -> PostulacionDelCandidato:
@@ -101,11 +113,24 @@ class ServicioPostulaciones:
         self._postulaciones.confirmar()
         return postulaciones
 
+    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+        """Postulaciones de todas sus vacantes. La consulta queda auditada."""
+        postulaciones = self._postulaciones.listar_de_reclutador(reclutador_id)
+        self._auditor.registrar(
+            reclutador_id,
+            Operacion.CONSULTA,
+            elemento("reclutador_postulaciones", reclutador_id),
+        )
+        self._postulaciones.confirmar()
+        return postulaciones
+
     def cambiar_estado(
         self, reclutador_id: int, postulacion_id: int, estado: EstadoPostulacion
     ) -> Postulacion:
         postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
-        self._postulaciones.cambiar_estado(postulacion.id, estado)
+        if estado == postulacion.estado:
+            return postulacion  # Guardar el mismo estado no es una novedad para el candidato.
+        self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora())
         self._auditor.registrar(
             reclutador_id, Operacion.MODIFICACION, elemento("postulacion", postulacion.id)
         )

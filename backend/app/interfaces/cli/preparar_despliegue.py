@@ -10,6 +10,7 @@
    (ver datos_demo.py).
 4. Si existen los reclutadores de demostración, crea las vacantes adicionales que les falten
    (ver vacantes_demo.py). No crea usuarios.
+5. Traduce al inglés las vacantes que no tengan traducción (ver traducciones_demo.py).
 
 Pensado para el comando de inicio en Render, cuyo plan gratuito no ofrece consola:
 
@@ -29,6 +30,10 @@ from app.infrastructure.database.repositorio_usuarios import RepositorioUsuarios
 from app.infrastructure.database.session import obtener_sesion
 from app.infrastructure.security.contrasenas import HasherArgon2
 from app.interfaces.cli.datos_demo import cargar_si_esta_configurado
+from app.interfaces.cli.traducciones_demo import (
+    traducir_vacantes_demo,
+    traducir_vacantes_pendientes,
+)
 from app.interfaces.cli.vacantes_demo import cargar_vacantes_demo
 
 PYPROJECT = Path(__file__).resolve().parents[3] / "pyproject.toml"
@@ -91,9 +96,10 @@ def main() -> None:
     mensaje_demo = cargar_si_esta_configurado()
     if mensaje_demo:
         print(mensaje_demo)
-    mensaje_vacantes = cargar_vacantes_demo()
-    if mensaje_vacantes:
-        print(mensaje_vacantes)
+    for paso in (cargar_vacantes_demo, traducir_vacantes_demo, traducir_vacantes_pendientes):
+        mensaje = paso()
+        if mensaje:
+            print(mensaje)
 
 
 if __name__ == "__main__":

@@ -2,12 +2,15 @@
 
 - El reclutador gestiona sus propias vacantes: crear (borrador), modificar, publicar,
   cerrar y eliminar (solo borradores).
-- El candidato lista y busca las publicadas y ve su detalle.
+- El candidato lista y busca las publicadas y ve su detalle. Si ya cargó su hoja de
+  vida, las ofertas más afines a su perfil van primero.
 - La página de inicio muestra, sin sesión, las publicadas más recientes.
 """
 
 import logging
 
+from app.domain.candidates.ports import RepositorioCandidatos
+from app.domain.vacancies.afinidad import ordenar_por_perfil
 from app.domain.vacancies.entities import (
     MAXIMO_DESTACADAS,
     DatosVacante,
@@ -39,8 +42,11 @@ def _limpiar(datos: DatosVacante) -> DatosVacante:
 
 
 class ServicioVacantes:
-    def __init__(self, repositorio: RepositorioVacantes) -> None:
+    def __init__(
+        self, repositorio: RepositorioVacantes, candidatos: RepositorioCandidatos | None = None
+    ) -> None:
         self._repo = repositorio
+        self._candidatos = candidatos
 
     # --- Reclutador ---
     def crear(self, reclutador_id: int, datos: DatosVacante) -> Vacante:
@@ -95,6 +101,14 @@ class ServicioVacantes:
     def buscar_publicadas(self, palabra_clave: str | None = None) -> list[Vacante]:
         palabra = palabra_clave.strip() if palabra_clave else None
         return self._repo.buscar_publicadas(palabra or None)
+
+    def buscar_para_usuario(
+        self, usuario_id: int, palabra_clave: str | None = None
+    ) -> list[tuple[Vacante, bool]]:
+        """Publicadas con la marca de recomendada; las más afines al perfil van primero."""
+        perfil = self._candidatos.obtener_perfil(usuario_id) if self._candidatos else None
+        datos = perfil.datos if perfil is not None and perfil.tiene_hoja_de_vida else None
+        return ordenar_por_perfil(self.buscar_publicadas(palabra_clave), datos)
 
     def obtener_publicada(self, vacante_id: int) -> Vacante:
         vacante = self._repo.obtener(vacante_id)

@@ -3,8 +3,41 @@
 from sqlalchemy import delete, or_, select, update
 from sqlalchemy.orm import Session
 
-from app.domain.vacancies.entities import DatosVacante, EstadoVacante, Requisito, Vacante
+from app.domain.vacancies.entities import (
+    DatosVacante,
+    EstadoVacante,
+    Requisito,
+    TextosVacante,
+    Vacante,
+)
 from app.infrastructure.database import models
+
+
+def _textos_a_json(textos: TextosVacante) -> dict:
+    return {
+        "cargo": textos.cargo,
+        "descripcion": textos.descripcion,
+        "formacion_requerida": textos.formacion_requerida,
+        "experiencia_requerida": textos.experiencia_requerida,
+        "salario": textos.salario,
+        "requisitos": [{"habilidad": r.habilidad, "nivel": r.nivel} for r in textos.requisitos],
+    }
+
+
+def _textos_desde_json(datos: dict) -> TextosVacante:
+    return TextosVacante(
+        cargo=datos["cargo"],
+        descripcion=datos["descripcion"],
+        formacion_requerida=datos.get("formacion_requerida"),
+        experiencia_requerida=datos.get("experiencia_requerida"),
+        salario=datos.get("salario"),
+        requisitos=[Requisito(r["habilidad"], r.get("nivel")) for r in datos.get("requisitos", [])],
+    )
+
+
+def cargo_por_idioma(traducciones: dict | None) -> dict[str, str] | None:
+    """El cargo en cada idioma, a partir de la columna traducciones."""
+    return {i: t["cargo"] for i, t in traducciones.items()} if traducciones else None
 
 
 def _a_entidad(fila: models.Vacante) -> Vacante:
@@ -22,6 +55,11 @@ def _a_entidad(fila: models.Vacante) -> Vacante:
         tipo_contrato=fila.tipo_contrato,
         jornada=fila.jornada,
         modalidad=fila.modalidad,
+        traducciones=(
+            {idioma: _textos_desde_json(t) for idioma, t in fila.traducciones.items()}
+            if fila.traducciones
+            else None
+        ),
     )
 
 
@@ -47,9 +85,12 @@ class RepositorioVacantesSQL:
 
     def actualizar(self, vacante_id: int, datos: DatosVacante) -> None:
         fila = self._sesion.get(models.Vacante, vacante_id)
+        anteriores = _a_entidad(fila).textos
         fila.requisitos.clear()
         self._sesion.flush()
         self._asignar(fila, datos)
+        if _a_entidad(fila).textos != anteriores:
+            fila.traducciones = None
         self._sesion.flush()
 
     def cambiar_estado(self, vacante_id: int, estado: EstadoVacante) -> None:
@@ -99,6 +140,26 @@ class RepositorioVacantesSQL:
         if limite is not None:
             consulta = consulta.limit(limite)
         return [_a_entidad(f) for f in self._sesion.scalars(consulta)]
+
+    def guardar_traducciones(self, vacante_id: int, traducciones: dict[str, TextosVacante]) -> None:
+        self._sesion.execute(
+            update(models.Vacante)
+            .where(models.Vacante.id == vacante_id)
+            .values(traducciones={i: _textos_a_json(t) for i, t in traducciones.items()})
+        )
+
+    def publicadas_sin_traducir(self, limite: int) -> list[int]:
+        return list(
+            self._sesion.scalars(
+                select(models.Vacante.id)
+                .where(
+                    models.Vacante.estado == EstadoVacante.PUBLICADA,
+                    models.Vacante.traducciones.is_(None),
+                )
+                .order_by(models.Vacante.fecha_creacion.desc(), models.Vacante.id.desc())
+                .limit(limite)
+            )
+        )
 
     def confirmar(self) -> None:
         self._sesion.commit()
