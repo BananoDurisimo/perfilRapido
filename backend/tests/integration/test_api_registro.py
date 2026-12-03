@@ -82,7 +82,7 @@ def test_cp01_registro_valido(cliente, correo):
         "WHERE u.correo = :correo",
         correo="cp01@ejemplo.test",
     )
-    assert (estado, verificado, version) == ("pendiente_verificacion", False, "1.0")
+    assert (estado, verificado, version) == ("pendiente_verificacion", False, "1.1")
 
 
 def test_cp02_sin_aceptar_la_politica_no_se_crea_la_cuenta(cliente, correo):

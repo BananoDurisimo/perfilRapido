@@ -130,19 +130,47 @@ describe("postulaciones de todas las vacantes", () => {
   it("aplica el filtro del enlace y cambia el estado desde la lista", async () => {
     fetchSimulado
       .mockReturnValueOnce(respuestaJson([fila(1, "alto"), fila(2, "bajo")]))
-      .mockReturnValueOnce(respuestaJson({ id: 1, estado: "seleccionada" }));
+      .mockReturnValueOnce(respuestaJson({ id: 1, estado: "en_revision" }));
     render(<PostulacionesReclutador />);
 
     expect(await screen.findByText("Candidato 1")).toBeInTheDocument();
     expect(screen.queryByText("Candidato 2")).not.toBeInTheDocument();
 
     const selector = screen.getByLabelText("Cambiar el estado de Candidato 1");
-    fireEvent.change(selector, { target: { value: "seleccionada" } });
+    fireEvent.change(selector, { target: { value: "en_revision" } });
 
-    await waitFor(() => expect(selector).toHaveValue("seleccionada"));
+    await waitFor(() => expect(selector).toHaveValue("en_revision"));
     const [url, init] = fetchSimulado.mock.calls[1];
     expect(url).toBe("/api/backend/reclutador/postulaciones/1/estado");
-    expect(JSON.parse(init.body)).toEqual({ estado: "seleccionada" });
+    expect(JSON.parse(init.body)).toEqual({ estado: "en_revision" });
+  });
+
+  it("al no seleccionar confirma antes de enviar el correo y, si falla, deja reintentar", async () => {
+    fetchSimulado
+      .mockReturnValueOnce(respuestaJson([fila(1, "alto")]))
+      .mockReturnValueOnce(
+        respuestaJson({ error: { codigo: "X", mensaje: "No se pudo enviar el correo." } }, 503),
+      )
+      .mockReturnValueOnce(respuestaJson({ id: 1, estado: "no_seleccionada" }));
+    render(<PostulacionesReclutador />);
+    const selector = await screen.findByLabelText("Cambiar el estado de Candidato 1");
+
+    fireEvent.change(selector, { target: { value: "no_seleccionada" } });
+    expect(screen.getByRole("dialog", { name: "No seleccionar a Candidato 1" })).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(selector).toHaveValue("recibida");
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+
+    fireEvent.change(selector, { target: { value: "no_seleccionada" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar y enviar correo" }));
+    expect(await screen.findByText("No se pudo enviar el correo.")).toBeInTheDocument();
+    expect(selector).toHaveValue("recibida");
+
+    fireEvent.click(screen.getByRole("button", { name: "Guardar y enviar correo" }));
+    expect(await screen.findByText(/Enviamos el correo al candidato/)).toBeInTheDocument();
+    expect(selector).toHaveValue("no_seleccionada");
+    expect(JSON.parse(fetchSimulado.mock.calls[2][1].body)).toEqual({ estado: "no_seleccionada" });
   });
 });
 
@@ -209,10 +237,39 @@ describe("revisión de una postulación", () => {
     expect(fetchSimulado).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Guardar estado" }));
 
-    expect(await screen.findByText("Estado actualizado.")).toBeInTheDocument();
+    // Seleccionar exige los datos del encuentro, que van en el correo.
+    const enviar = screen.getByRole("button", { name: "Guardar y enviar correo" });
+    fireEvent.click(enviar);
+    expect(screen.getByText("Escriba la dirección del encuentro.")).toBeInTheDocument();
+    expect(screen.getByText("Elija la fecha.")).toBeInTheDocument();
+    expect(screen.getByText("Elija la hora.")).toBeInTheDocument();
+    expect(screen.getByText("Escriba un teléfono válido.")).toBeInTheDocument();
+
+    const escribir = (campo: string, valor: string) =>
+      fireEvent.change(screen.getByLabelText(campo), { target: { value: valor } });
+    escribir("Dirección del encuentro", "Calle 10 # 5-20");
+    escribir("Fecha", "2020-01-01");
+    escribir("Hora", "14:30");
+    escribir("Teléfono de contacto", "3001112233");
+    fireEvent.click(enviar);
+    expect(screen.getByText(/deben ser futuras/)).toBeInTheDocument();
+    expect(fetchSimulado).toHaveBeenCalledTimes(1);
+
+    escribir("Fecha", "2099-12-10");
+    fireEvent.click(enviar);
+
+    expect(await screen.findByText(/Enviamos el correo al candidato/)).toBeInTheDocument();
     const [url, init] = fetchSimulado.mock.calls[1];
     expect(url).toBe("/api/backend/reclutador/postulaciones/9/estado");
-    expect(JSON.parse(init.body)).toEqual({ estado: "seleccionada" });
+    expect(JSON.parse(init.body)).toEqual({
+      estado: "seleccionada",
+      encuentro: {
+        direccion: "Calle 10 # 5-20",
+        fecha: "2099-12-10",
+        hora: "14:30",
+        telefono: "3001112233",
+      },
+    });
   });
 
   it("permite reintentar un análisis con error", async () => {

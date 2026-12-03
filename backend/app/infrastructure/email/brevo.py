@@ -1,7 +1,7 @@
 """Envío de correos transaccionales con Brevo (T06).
 
-Constitución 6: Brevo recibe solo el nombre y el correo del destinatario, nunca
-datos de la hoja de vida.
+Constitución 6: Brevo recibe solo el nombre y el correo del destinatario y, en los correos
+de la decisión, el cargo y los datos del encuentro. Nunca datos de la hoja de vida.
 """
 
 import logging
@@ -9,10 +9,20 @@ import re
 
 import httpx
 
+from app.domain.job_applications.entities import Encuentro
 from app.domain.users.errors import ErrorServicioCorreo
-from app.infrastructure.email.plantillas import Correo, correo_recuperacion, correo_verificacion
+from app.infrastructure.email.plantillas import (
+    Correo,
+    correo_no_seleccionado,
+    correo_recuperacion,
+    correo_seleccionado,
+    correo_verificacion,
+)
 
 URL_BREVO = "https://api.brevo.com/v3/smtp/email"
+
+# Las cuentas de demostración no tienen buzón: un rebote afecta la reputación del remitente.
+DOMINIO_DEMO = "@demo.perfilrapido.test"
 
 logger = logging.getLogger("perfilrapido.correo")
 
@@ -65,7 +75,18 @@ class EnviadorBrevo:
     def enviar_recuperacion(self, nombre: str, correo: str, enlace: str) -> None:
         self._enviar(nombre, correo, correo_recuperacion(nombre, enlace))
 
+    def enviar_no_seleccionado(self, nombre: str, correo: str, cargo: str, enlace: str) -> None:
+        self._enviar(nombre, correo, correo_no_seleccionado(nombre, cargo, enlace))
+
+    def enviar_seleccionado(
+        self, nombre: str, correo: str, cargo: str, encuentro: Encuentro, enlace: str
+    ) -> None:
+        self._enviar(nombre, correo, correo_seleccionado(nombre, cargo, encuentro, enlace))
+
     def _enviar(self, nombre: str, correo: str, mensaje: Correo) -> None:
+        if correo.endswith(DOMINIO_DEMO):
+            logger.info("Correo omitido: la cuenta de demostración no tiene buzón.")
+            return
         try:
             respuesta = self._cliente.post(
                 URL_BREVO,

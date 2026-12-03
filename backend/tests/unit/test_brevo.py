@@ -81,3 +81,46 @@ def test_las_plantillas_escapan_el_enlace_y_traen_boton_y_vigencia():
     assert 'href="https://x.test/r?token=a&amp;b=&quot;c&quot;"' in correo.html
     assert "Restablecer mi contraseña" in correo.html
     assert "1 hora" in correo.html and "1 hora" in correo.texto
+
+
+def test_correo_de_seleccionado_con_los_datos_del_encuentro():
+    from datetime import date, time
+
+    from app.domain.job_applications.entities import Encuentro
+    from app.infrastructure.email.plantillas import correo_seleccionado
+
+    encuentro = Encuentro("Calle 10 # 5-20 <b>", date(2026, 12, 10), time(14, 5), "3001112233")
+    correo = correo_seleccionado("Ana", "Analista", encuentro, "https://x.test/postulaciones")
+
+    assert "Dirección: Calle 10 # 5-20 <b>\n" in correo.texto
+    assert "Fecha: jueves 10 de diciembre de 2026\n" in correo.texto
+    assert "Hora: 2:05 p. m. (hora de Colombia)\n" in correo.texto
+    assert "Teléfono: 3001112233\n" in correo.texto
+    assert "Analista" in correo.html and "https://x.test/postulaciones" in correo.html
+    # La dirección la escribe el reclutador: no puede inyectar HTML.
+    assert "Calle 10 # 5-20 &lt;b&gt;" in correo.html
+
+
+def test_correo_de_no_seleccionado_avisa_que_decidio_una_persona():
+    from app.infrastructure.email.plantillas import correo_no_seleccionado
+
+    correo = correo_no_seleccionado("Ana", "Analista", "https://x.test/postulaciones")
+
+    assert "no continuar con tu perfil" in correo.texto
+    assert "La decisión la tomó una persona." in correo.html
+    assert "Dirección" not in correo.html
+
+
+def test_las_cuentas_de_demostracion_no_reciben_correos():
+    peticiones = []
+
+    def manejador(peticion):
+        peticiones.append(peticion)
+        return httpx.Response(201)
+
+    enviador = _enviador(manejador)
+    enviador.enviar_no_seleccionado("Ana", "ana@demo.perfilrapido.test", "Analista", "https://x")
+    assert peticiones == []
+
+    enviador.enviar_no_seleccionado("Ana", "ana@ejemplo.test", "Analista", "https://x.test")
+    assert len(peticiones) == 1

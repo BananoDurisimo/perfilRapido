@@ -12,7 +12,7 @@
 | Frontend: componentes | `npm test` (Vitest + React Testing Library, en `frontend/`) | Trabajo **Frontend** |
 | Extremo a extremo | `npm run test:e2e` (Playwright, en `frontend/`) | Trabajo **E2E (Playwright)**, con el reporte HTML como artefacto |
 
-## 2. Casos de prueba (CP-01 a CP-16)
+## 2. Casos de prueba (CP-01 a CP-18)
 
 | CP | Requisito | Escenario | Resultado esperado | Pruebas | Resultado |
 |---|---|---|---|---|---|
@@ -32,6 +32,8 @@
 | CP-14 | RF-17 | Reclutador consulta un perfil | Operación en auditoría | `test_auditoria.py::test_cp14_*`, E2E paso 6 | Aprobado |
 | CP-15 | RF-09 | Texto oculto o en blanco | Marcado para revisión y excluido | `test_extraccion.py::test_cp15_*` (PDF: blanco, diminuto, fuera de página; DOCX: oculto, blanco, diminuto), `test_api_candidatos.py::test_cp08_y_cp15_*` | Aprobado |
 | CP-16 | RNF-01 | Postulación con Claude simulado | < 2 s, sin esperar el análisis | `test_analisis_segundo_plano.py::test_cp16_*` (servidor Uvicorn real y Claude simulado que tarda 3 s) | Aprobado |
+| CP-17 | RF-15 | Seleccionar o no seleccionar a un candidato | Correo con la decisión; si falla, el estado no cambia | `test_postulaciones.py::test_al_seleccionar_*`, `::test_al_no_seleccionar_*`, `::test_si_falla_el_correo_*`, `test_api_postulaciones.py::test_la_decision_del_reclutador_se_avisa_por_correo`, `test_brevo.py`, `postulaciones-reclutador.test.tsx`, E2E paso 5 | Aprobado |
+| CP-18 | RF-07 | Escuchar una vacante | Se lee solo esa vacante, sin datos vacíos, con voz local y controles accesibles | `escuchar-vacante.test.tsx` | Aprobado |
 
 ## 3. Criterios de aceptación (CA-01 a CA-13)
 

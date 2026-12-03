@@ -156,7 +156,7 @@ export const INGLES: Record<string, string> = {
 
   // --- Política de datos ---
   "Política de tratamiento de datos personales": "Personal data processing policy",
-  "Versión 1.0 · Ley 1581 de 2012": "Version 1.0 · Law 1581 of 2012 (Colombia)",
+  "Versión 1.1 · Ley 1581 de 2012": "Version 1.1 · Law 1581 of 2012 (Colombia)",
   Finalidad: "Purpose",
   "PerfilRápido trata sus datos para gestionar su cuenta, analizar su perfil profesional frente a las vacantes a las que se postula y permitir que el reclutador revise su postulación. El análisis es solo un apoyo: la decisión siempre la toma una persona.":
     "PerfilRápido processes your data to manage your account, analyze your professional profile against the job openings you apply to and let the recruiter review your application. The analysis is only a support: the decision is always made by a person.",
@@ -170,8 +170,8 @@ export const INGLES: Record<string, string> = {
   'Puede consultar, actualizar y rectificar sus datos desde "Mi perfil" y eliminar su cuenta en cualquier momento. Sus datos se eliminan también a los 12 meses de inactividad (sin iniciar sesión, editar su perfil ni postularse). Cada consulta, modificación y eliminación queda registrada en auditoría.':
     'You can view, update and correct your data from "My profile" and delete your account at any time. Your data is also deleted after 12 months of inactivity (without signing in, editing your profile or applying). Every view, change and deletion is recorded in the audit log.',
   Seguridad: "Security",
-  "Usamos conexión cifrada (HTTPS), contraseñas con hash, acceso por rol y cifrado de la base de datos. Los correos de verificación y recuperación se envían con Brevo, que solo recibe su nombre y su correo.":
-    "We use an encrypted connection (HTTPS), hashed passwords, role-based access and database encryption. Verification and recovery emails are sent with Brevo, which only receives your name and email.",
+  "Usamos conexión cifrada (HTTPS), contraseñas con hash, acceso por rol y cifrado de la base de datos. Los correos de verificación, de recuperación y de resultado de sus postulaciones se envían con Brevo, que recibe su nombre, su correo y, en el resultado, el cargo y los datos del encuentro. Nunca recibe su hoja de vida.":
+    "We use an encrypted connection (HTTPS), hashed passwords, role-based access and database encryption. Verification, recovery and application result emails are sent with Brevo, which receives your name, your email and, for results, the job title and the meeting details. It never receives your CV.",
 
   // --- Vacantes (candidato) ---
   Vacantes: "Job openings",
@@ -549,6 +549,54 @@ export const INGLES: Record<string, string> = {
   "{cantidad} nuevas esta semana": "{cantidad} new this week",
   "Ver todas las postulaciones": "View all applications",
   "Recomendada para su perfil": "Recommended for your profile",
+  "Estado actualizado. Enviamos el correo al candidato.":
+    "Status updated. We sent the email to the candidate.",
+  "Seleccionar a {nombre}": "Select {nombre}",
+  "No seleccionar a {nombre}": "Do not select {nombre}",
+  "Le enviaremos un correo con estos datos para el encuentro.":
+    "We will send them an email with these meeting details.",
+  "Le enviaremos un correo para informarle que no continúa en el proceso.":
+    "We will send them an email to say they are not moving forward in the process.",
+  "Dirección del encuentro": "Meeting address",
+  Hora: "Time",
+  "Teléfono de contacto": "Contact phone",
+  "Guardar y enviar correo": "Save and send email",
+  "Escriba la dirección del encuentro.": "Enter the meeting address.",
+  "La dirección no puede contener los signos < o >.":
+    "The address cannot contain the < or > signs.",
+  "Máximo 200 caracteres.": "Maximum 200 characters.",
+  "Elija la fecha.": "Choose the date.",
+  "Elija la hora.": "Choose the time.",
+  "Escriba un teléfono válido.": "Enter a valid phone number.",
+  "La fecha y la hora del encuentro deben ser futuras.":
+    "The meeting date and time must be in the future.",
+  "Para seleccionar al candidato, indique la dirección, la fecha, la hora y un teléfono.":
+    "To select the candidate, enter the address, date, time and a phone number.",
+  "No se pudo enviar el correo al candidato, así que el estado no cambió. Intente de nuevo en unos minutos.":
+    "The email to the candidate could not be sent, so the status did not change. Try again in a few minutes.",
+  "Escuchar toda la vacante": "Listen to the full job opening",
+  "Pausar lectura": "Pause reading",
+  "Continuar lectura": "Resume reading",
+  "Volver a escuchar": "Listen again",
+  "Desde el inicio": "From the start",
+  "Detener lectura": "Stop reading",
+  "Lectura en voz alta": "Read aloud",
+  "Lectura en pausa.": "Reading paused.",
+  "Terminó la lectura. Puede postularse con el botón «Postularme».":
+    "Reading finished. You can apply with the “Apply” button.",
+  "Su navegador no admite la lectura en voz alta.": "Your browser does not support reading aloud.",
+  "Su dispositivo no tiene una voz en español instalada. Agréguela en la configuración o pruebe con otro navegador.":
+    "Your device does not have a Spanish voice installed. Add one in settings or try another browser.",
+  "Su dispositivo no tiene una voz en inglés instalada. Agréguela en la configuración o pruebe con otro navegador.":
+    "Your device does not have an English voice installed. Add one in settings or try another browser.",
+  "No se pudo reproducir la lectura. Intente de nuevo.":
+    "The reading could not be played. Try again.",
+  "Cómo postularse": "How to apply",
+  "Debe tener su hoja de vida cargada en su perfil, en PDF o DOCX de máximo 5 MB.":
+    "You must have your CV uploaded to your profile, as a PDF or DOCX of up to 5 MB.",
+  "Para postularse, use el botón «Postularme» de esta vacante.":
+    "To apply, use this job opening's “Apply” button.",
+  "Solo puede postularse una vez a cada vacante.": "You can only apply once to each job opening.",
 };
 
 /** Frases con una parte variable. */

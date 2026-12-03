@@ -9,7 +9,9 @@ from sqlalchemy.orm import Session
 
 from app.domain.analysis.entities import EstadoAnalisis, NivelCoincidencia, ResultadoAnalisis
 from app.domain.analysis.errors import RespuestaIAInvalida
-from app.interfaces.api.dependencies import crear_servicio_analisis
+from app.interfaces.api.dependencies import crear_servicio_analisis, obtener_enviador_correo
+from app.main import app
+from tests.dobles import CorreoEnMemoria
 from tests.fixtures.documentos import crear_pdf
 from tests.integration.conftest import requiere_base
 
@@ -228,3 +230,51 @@ def test_el_reclutador_lista_las_postulaciones_de_todas_sus_vacantes(
     ]
     assert ajenas.json() == []
     assert cliente.get("/reclutador/postulaciones", headers=candidato).status_code == 403
+
+
+def test_la_decision_del_reclutador_se_avisa_por_correo(
+    cliente, crear_candidato, vacante, reclutador
+):
+    correo = CorreoEnMemoria()
+    app.dependency_overrides[obtener_enviador_correo] = lambda: correo
+    try:
+        postulacion_id = _postular(cliente, crear_candidato(), vacante).json()["id"]
+        ruta = f"/reclutador/postulaciones/{postulacion_id}/estado"
+        encuentro = {
+            "direccion": "Calle 10 # 5-20",
+            "fecha": "2099-12-10",
+            "hora": "14:30",
+            "telefono": "300 111 2233",
+        }
+
+        def cambiar(**cuerpo):
+            return cliente.put(ruta, headers=reclutador, json=cuerpo)
+
+        sin_datos = cambiar(estado="seleccionada")
+        assert sin_datos.status_code == 400
+        assert sin_datos.json()["error"]["codigo"] == "ENCUENTRO_REQUERIDO"
+        for malo in ({"direccion": "Calle\n10"}, {"telefono": "abc"}, {"fecha": "mañana"}):
+            invalida = cambiar(estado="seleccionada", encuentro={**encuentro, **malo})
+            assert invalida.status_code in (400, 422)
+        pasado = cambiar(estado="seleccionada", encuentro={**encuentro, "fecha": "2020-01-01"})
+        assert pasado.json()["error"]["codigo"] == "ENCUENTRO_EN_EL_PASADO"
+        assert correo.enviados == []
+
+        assert cambiar(estado="seleccionada", encuentro=encuentro).json()["estado"] == (
+            "seleccionada"
+        )
+        assert correo.enviados[-1][2] == "Analista de datos"
+        assert correo.enviados[-1][3].direccion == "Calle 10 # 5-20"
+
+        correo.falla = True
+        fallo = cambiar(estado="no_seleccionada")
+        assert fallo.status_code == 503
+        assert fallo.json()["error"]["codigo"] == "CORREO_DE_ESTADO_NO_ENVIADO"
+        detalle = cliente.get(f"/reclutador/postulaciones/{postulacion_id}", headers=reclutador)
+        assert detalle.json()["estado"] == "seleccionada"
+
+        correo.falla = False
+        assert cambiar(estado="no_seleccionada").status_code == 200
+        assert len(correo.enviados) == 2
+    finally:
+        app.dependency_overrides.pop(obtener_enviador_correo, None)

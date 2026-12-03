@@ -32,20 +32,26 @@ export function crearPdf(lineas: string[]): Buffer {
   return Buffer.from(salida, "latin1");
 }
 
+type CorreoSimulado = { tipo: string; correo: string; enlace: string };
+
+/** Correos de un tipo que la API simulada envió a un destinatario. */
+export async function correosEnviados(tipo: string, correo: string): Promise<CorreoSimulado[]> {
+  const archivo = process.env.E2E_ARCHIVO_CORREOS!;
+  const contenido = await readFile(archivo, "utf-8").catch(() => "");
+  return contenido
+    .split("\n")
+    .filter(Boolean)
+    .map((linea) => JSON.parse(linea) as CorreoSimulado)
+    .filter((c) => c.tipo === tipo && c.correo === correo);
+}
+
 /** Espera el último enlace de verificación enviado (por la API simulada) a un correo. */
 export async function enlaceDeVerificacion(correo: string): Promise<string> {
-  const archivo = process.env.E2E_ARCHIVO_CORREOS!;
   let enlace: string | undefined;
   await expect
     .poll(
       async () => {
-        const contenido = await readFile(archivo, "utf-8").catch(() => "");
-        enlace = contenido
-          .split("\n")
-          .filter(Boolean)
-          .map((linea) => JSON.parse(linea) as { tipo: string; correo: string; enlace: string })
-          .filter((c) => c.tipo === "verificacion" && c.correo === correo)
-          .at(-1)?.enlace;
+        enlace = (await correosEnviados("verificacion", correo)).at(-1)?.enlace;
         return enlace;
       },
       { message: `No llegó el correo de verificación a ${correo}`, timeout: 15_000 },
