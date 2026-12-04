@@ -555,8 +555,9 @@ export const INGLES: Record<string, string> = {
   "Relacionadas con mi hoja de vida ({cantidad})": "Related to my résumé ({cantidad})",
   "Todas ({cantidad})": "All ({cantidad})",
   "Buscar en todas las vacantes": "Search all job openings",
-  "Detalle o citación": "Details or appointment",
-  "Detalle o citación de {cargo}": "Details or appointment for {cargo}",
+  Citación: "Appointment",
+  "Citación de {cargo}": "Appointment for {cargo}",
+  Lugar: "Place",
   "¡Felicitaciones! Tu postulación fue seleccionada":
     "Congratulations! Your application was selected",
   "El equipo de selección revisó tu postulación a {cargo} y decidió seleccionarte. Te esperamos en este encuentro:":

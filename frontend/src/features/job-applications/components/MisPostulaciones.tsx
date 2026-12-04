@@ -4,7 +4,7 @@
  * Mis postulaciones (T22: RF-12): vacante, fecha y estado. El candidato nunca ve el
  * análisis ni el nivel de coincidencia. Las que cambiaron de estado desde la última visita
  * se resaltan y, al mostrarse, dejan de contar como novedad. Las seleccionadas tienen el
- * botón «Detalle o citación» con la misma información del correo.
+ * botón «Citación» con la fecha, la hora, el lugar y el teléfono de contacto.
  */
 
 import Link from "next/link";
@@ -119,12 +119,12 @@ export function MisPostulaciones() {
                           type="button"
                           variante="secundario"
                           onClick={() => setCitacionAbierta(p)}
-                          aria-label={t("Detalle o citación de {cargo}", {
+                          aria-label={t("Citación de {cargo}", {
                             cargo: cargoEnIdioma(p, idioma),
                           })}
                           className="max-md:w-full"
                         >
-                          {t("Detalle o citación")}
+                          {t("Citación")}
                         </Boton>
                       )}
                       {resaltadas.has(p.id) && (
