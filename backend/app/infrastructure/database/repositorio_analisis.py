@@ -1,10 +1,13 @@
 """Repositorio de análisis con SQLAlchemy (T16)."""
 
-from sqlalchemy import select, update
+from datetime import UTC, datetime
+
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.domain.analysis.entities import (
+    PLAZO_PROCESAMIENTO,
     Analisis,
     DatosParaAnalisis,
     EstadoAnalisis,
@@ -23,6 +26,17 @@ def _traduccion_a_json(traduccion: TraduccionAnalisis | None) -> dict | None:
         "habilidades_detectadas": traduccion.habilidades_detectadas,
         "explicacion": traduccion.explicacion,
     }
+
+
+def _es_reintentable():
+    """La misma regla que Analisis.reintentable, como condición SQL."""
+    return or_(
+        models.Analisis.estado.in_([EstadoAnalisis.PENDIENTE, EstadoAnalisis.ERROR]),
+        and_(
+            models.Analisis.estado == EstadoAnalisis.EN_PROCESAMIENTO,
+            models.Analisis.fecha_actualizacion < datetime.now(UTC) - PLAZO_PROCESAMIENTO,
+        ),
+    )
 
 
 def a_entidad(fila: models.Analisis) -> Analisis:
@@ -114,6 +128,14 @@ class RepositorioAnalisisSQL:
             .values(estado=estado)
         )
 
+    def tomar(self, postulacion_id: int) -> bool:
+        resultado = self._sesion.execute(
+            update(models.Analisis)
+            .where(models.Analisis.postulacion_id == postulacion_id, _es_reintentable())
+            .values(estado=EstadoAnalisis.EN_PROCESAMIENTO)
+        )
+        return resultado.rowcount == 1
+
     def guardar_resultado(self, postulacion_id: int, resultado: ResultadoAnalisis) -> None:
         self._sesion.execute(
             update(models.Analisis)
@@ -143,7 +165,7 @@ class RepositorioAnalisisSQL:
         return list(
             self._sesion.scalars(
                 select(models.Analisis.postulacion_id)
-                .where(models.Analisis.estado.in_([EstadoAnalisis.PENDIENTE, EstadoAnalisis.ERROR]))
+                .where(_es_reintentable())
                 .order_by(models.Analisis.id)
             )
         )

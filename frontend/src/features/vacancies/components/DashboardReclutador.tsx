@@ -3,14 +3,13 @@
 /** Dashboard del reclutador: resumen de vacantes, postulaciones y análisis (T23). */
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { Contador } from "@/components/Contador";
 import { IconoFlecha, IconoMaletin, IconoUsuarios } from "@/components/iconos";
 import { InsigniaPostulacion } from "@/components/insignias";
 import { Aviso, Esqueleto, Titulo } from "@/components/ui";
 import { AnalisisDashboard } from "@/features/vacancies/components/AnalisisDashboard";
-import { api, mensajeDeError } from "@/lib/api";
 import {
   ETIQUETAS_ESTADO_POSTULACION,
   type EstadoPostulacion,
@@ -18,6 +17,7 @@ import {
 } from "@/lib/esquemas";
 import { formatearFecha } from "@/lib/idioma";
 import { cargoEnIdioma } from "@/lib/ofertas";
+import { useConsulta } from "@/lib/useConsulta";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export type Resumen = {
@@ -195,21 +195,12 @@ function PostulacionesRecientes({ postulaciones }: { postulaciones: PostulacionR
 
 export function DashboardReclutador() {
   const t = useTexto();
-  const [resumen, setResumen] = useState<Resumen | null>(null);
-  const [postulaciones, setPostulaciones] = useState<PostulacionReclutador[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const control = new AbortController();
-    const fallar = (e: unknown) => {
-      if (!control.signal.aborted) setError(mensajeDeError(e));
-    };
-    api<Resumen>("/reclutador/resumen", { señal: control.signal }).then(setResumen).catch(fallar);
-    api<PostulacionReclutador[]>("/reclutador/postulaciones", { señal: control.signal })
-      .then(setPostulaciones)
-      .catch(fallar);
-    return () => control.abort();
-  }, []);
+  const consultaResumen = useConsulta<Resumen>("/reclutador/resumen");
+  const consultaPostulaciones = useConsulta<PostulacionReclutador[]>("/reclutador/postulaciones");
+  const resumen = consultaResumen.datos;
+  const postulaciones = consultaPostulaciones.datos;
+  const setPostulaciones = consultaPostulaciones.setDatos;
+  const error = consultaResumen.error ?? consultaPostulaciones.error;
 
   const totalVacantes = resumen ? sumar(resumen.vacantes_por_estado) : 0;
   const totalPostulaciones = resumen ? sumar(resumen.postulaciones_por_estado) : 0;

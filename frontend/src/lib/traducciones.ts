@@ -219,6 +219,7 @@ export const INGLES: Record<string, string> = {
     "You applied to this job opening. You can track its status in",
   "Cargar mi hoja de vida": "Upload my CV",
   "Ver mis postulaciones": "View my applications",
+  "Ninguna relevante para esta vacante.": "None relevant to this job opening.",
 
   // --- Postulaciones y perfil (candidato) ---
   "Mis postulaciones": "My applications",

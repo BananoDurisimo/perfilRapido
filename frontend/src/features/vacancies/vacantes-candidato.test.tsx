@@ -261,20 +261,43 @@ describe("postulación", () => {
     return respuestaJson({ error: { codigo, mensaje } }, estado);
   }
 
+  /** La consulta de sus postulaciones devuelve `previas`; la postulación, `respuesta`. */
+  function simularApi(respuesta: () => Promise<Response>, previas: unknown[] = []) {
+    fetchSimulado.mockImplementation((_url: string, init?: RequestInit) =>
+      init?.method === "POST" ? respuesta() : respuestaJson(previas),
+    );
+  }
+
+  function llamadaPost() {
+    return fetchSimulado.mock.calls.find(([, init]) => init?.method === "POST");
+  }
+
+  it("si ya se postuló, muestra el estado en lugar del botón", async () => {
+    simularApi(
+      () => respuestaJson({}),
+      [{ id: 3, vacante_id: 7, cargo: "Analista", estado: "seleccionada", fecha: "2026-12-01" }],
+    );
+    render(<BotonPostulacion vacanteId={7} />);
+
+    expect(await screen.findByText("Ya te postulaste a esta vacante.")).toBeInTheDocument();
+    expect(screen.getByText("Seleccionada")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Postularme" })).not.toBeInTheDocument();
+  });
+
   it("envía la postulación y confirma", async () => {
-    fetchSimulado.mockReturnValue(respuestaJson({ id: 1, estado: "recibida" }, 201));
+    simularApi(() => respuestaJson({ id: 1, estado: "recibida" }, 201));
     render(<BotonPostulacion vacanteId={7} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Postularme" }));
 
     expect(await screen.findByText(/Te postulaste a esta vacante/)).toBeInTheDocument();
-    const [url, init] = fetchSimulado.mock.calls[0];
+    const [url, init] = llamadaPost()!;
     expect(url).toBe("/api/backend/candidato/postulaciones");
     expect(JSON.parse(init.body)).toEqual({ vacante_id: 7 });
   });
 
   it("muestra la postulación duplicada (CP-09)", async () => {
-    fetchSimulado.mockReturnValue(error("POSTULACION_DUPLICADA", "Ya te postulaste.", 409));
+    simularApi(() => error("POSTULACION_DUPLICADA", "Ya te postulaste.", 409));
     render(<BotonPostulacion vacanteId={7} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Postularme" }));
@@ -284,7 +307,7 @@ describe("postulación", () => {
   });
 
   it("sin hoja de vida lleva a cargarla", async () => {
-    fetchSimulado.mockReturnValue(error("SIN_HOJA_DE_VIDA", "Carga tu hoja de vida.", 400));
+    simularApi(() => error("SIN_HOJA_DE_VIDA", "Carga tu hoja de vida.", 400));
     render(<BotonPostulacion vacanteId={7} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Postularme" }));
@@ -298,7 +321,7 @@ describe("postulación", () => {
   });
 
   it("informa si la vacante ya no está disponible", async () => {
-    fetchSimulado.mockReturnValue(error("VACANTE_NO_PUBLICADA", "La vacante se cerró.", 409));
+    simularApi(() => error("VACANTE_NO_PUBLICADA", "La vacante se cerró.", 409));
     render(<BotonPostulacion vacanteId={7} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Postularme" }));

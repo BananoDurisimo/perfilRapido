@@ -51,7 +51,7 @@ class RepositorioPostulacionesEnMemoria:
         self.postulaciones[p.id] = p
         return p
 
-    def obtener(self, postulacion_id):
+    def obtener(self, postulacion_id, bloquear=False):
         return self.postulaciones.get(postulacion_id)
 
     def listar_del_candidato(self, candidato_id):
@@ -63,10 +63,10 @@ class RepositorioPostulacionesEnMemoria:
             if p.candidato_id == candidato_id
         ]
 
-    def listar_de_vacante(self, vacante_id, estado=None):
+    def listar_de_vacante(self, vacante_id, estado=None, limite=500, desplazamiento=0):
         return [p for p in self.postulaciones.values() if p.vacante_id == vacante_id]
 
-    def listar_de_reclutador(self, reclutador_id):
+    def listar_de_reclutador(self, reclutador_id, limite=500, desplazamiento=0):
         return [
             p
             for p in self.postulaciones.values()

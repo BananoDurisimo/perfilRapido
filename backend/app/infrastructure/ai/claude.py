@@ -16,6 +16,8 @@
 
 import json
 import logging
+import re
+from dataclasses import replace
 from typing import Any, Literal
 
 import anthropic
@@ -207,6 +209,9 @@ class RespuestaTraduccionVacante(BaseModel):
     en: TextosTraducidos
 
 
+_LETRA = re.compile(r"[^\W\d_]")
+
+
 def _limpiar_habilidades(habilidades: list[str]) -> list[str]:
     return list(dict.fromkeys(h.strip() for h in habilidades if h.strip()))[:40]
 
@@ -311,7 +316,13 @@ class ClienteClaude:
             "low",
         )
         datos = _leer_json(respuesta, RespuestaTraduccionVacante)
-        return {"es": datos.es.a_textos(textos), "en": datos.en.a_textos(textos)}
+        es = datos.es.a_textos(textos)
+        if textos.salario and not _LETRA.search(textos.salario):
+            # Un salario escrito solo con cifras ("4800000", "$3.500.000") se deja en español
+            # como lo escribió el reclutador: la IA lo pasaba al formato en inglés
+            # ("COP $4,800,000 per month") también en la versión en español.
+            es = replace(es, salario=textos.salario)
+        return {"es": es, "en": datos.en.a_textos(textos)}
 
     def _enviar(self, sistema: str, mensaje: str, esquema: dict, esfuerzo: str) -> Any:
         try:

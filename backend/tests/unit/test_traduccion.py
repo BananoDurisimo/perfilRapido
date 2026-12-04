@@ -239,3 +239,13 @@ def test_no_se_traduce_un_analisis_sin_resultado():
 
     with pytest.raises(AnalisisNoEncontrado):
         ServicioAnalisis(repo, ProveedorTraductor(), Anonimizador()).traducir(1)
+
+
+def test_un_salario_solo_con_cifras_no_cambia_en_espanol():
+    # La IA devolvía "COP $3,000,000" también en la versión en español.
+    sdk = SdkSimulado(_respuesta(_json_vacante()))
+
+    traducciones = ClienteClaude("clave", cliente=sdk).traducir_vacante(TEXTOS)
+
+    assert traducciones["es"].salario == "$3.000.000"
+    assert traducciones["en"].salario == "COP $3,000,000"

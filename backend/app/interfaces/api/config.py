@@ -25,6 +25,8 @@ class Configuracion:
     # Solo pruebas de extremo a extremo (T26): IA y correo simulados.
     proveedor_ia: str = "claude"
     correo_simulado_archivo: str = ""
+    # Clave compartida con Next.js: solo con ella se acepta la IP del navegador que envía.
+    clave_proxy: str = ""
 
 
 def leer_configuracion() -> Configuracion:
@@ -38,6 +40,7 @@ def leer_configuracion() -> Configuracion:
         modelo_claude=os.environ.get("MODELO_CLAUDE", "").strip() or "claude-haiku-5-5",
         proveedor_ia=os.environ.get("PROVEEDOR_IA", "claude").strip().lower(),
         correo_simulado_archivo=os.environ.get("CORREO_SIMULADO_ARCHIVO", "").strip(),
+        clave_proxy=os.environ.get("CLAVE_PROXY", "").strip(),
     )
 
 
