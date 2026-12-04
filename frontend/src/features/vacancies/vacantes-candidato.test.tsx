@@ -233,7 +233,7 @@ describe("citación del candidato seleccionado", () => {
     );
     render(<MisPostulaciones />);
 
-    const botones = await screen.findAllByRole("button", { name: /Detalle o citación/ });
+    const botones = await screen.findAllByRole("button", { name: /^Citación/ });
     expect(botones).toHaveLength(1); // Solo en la seleccionada.
     fireEvent.click(botones[0]);
 
@@ -241,6 +241,13 @@ describe("citación del candidato seleccionado", () => {
       name: "¡Felicitaciones! Tu postulación fue seleccionada",
     });
     const ver = within(dialogo);
+    // Los mismos datos que el reclutador escribe al seleccionar.
+    expect(ver.getAllByRole("term").map((d) => d.textContent)).toEqual([
+      "Fecha",
+      "Hora",
+      "Lugar",
+      "Teléfono de contacto",
+    ]);
     expect(ver.getByText(/revisó tu postulación a Analista de datos/)).toBeInTheDocument();
     expect(ver.getByText("Calle 10 # 5-20, oficina 301")).toBeInTheDocument();
     expect(ver.getByText("jueves 10 de diciembre de 2026")).toBeInTheDocument();
@@ -258,7 +265,7 @@ describe("citación del candidato seleccionado", () => {
     fetchSimulado.mockReturnValue(respuestaJson([{ ...SELECCIONADA, citacion: null }]));
     render(<MisPostulaciones />);
 
-    fireEvent.click(await screen.findByRole("button", { name: /Detalle o citación/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Citación/ }));
 
     expect(await screen.findByText(/se enviaron a su correo/)).toBeInTheDocument();
   });
