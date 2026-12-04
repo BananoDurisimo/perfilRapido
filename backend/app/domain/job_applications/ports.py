@@ -54,9 +54,16 @@ class RepositorioPostulaciones(Protocol):
         ...
 
     def cambiar_estado(
-        self, postulacion_id: int, estado: EstadoPostulacion, momento: datetime
+        self,
+        postulacion_id: int,
+        estado: EstadoPostulacion,
+        momento: datetime,
+        citacion: Encuentro | None = None,
     ) -> None:
-        """Cambia el estado y lo deja como novedad sin ver para el candidato."""
+        """Cambia el estado y lo deja como novedad sin ver para el candidato.
+
+        Guarda la citación del candidato seleccionado; en los demás estados la borra.
+        """
         ...
 
     def contar_novedades(self, candidato_id: int) -> int: ...

@@ -182,6 +182,16 @@ export type Perfil = {
 
 export type EstadoPostulacion = "recibida" | "en_revision" | "seleccionada" | "no_seleccionada";
 
+/** Citación del candidato seleccionado: la misma que recibió por correo. */
+export type Citacion = {
+  direccion: string;
+  /** AAAA-MM-DD, hora de Colombia. */
+  fecha: string;
+  /** HH:MM:SS, hora de Colombia. */
+  hora: string;
+  telefono: string;
+};
+
 export type PostulacionCandidato = {
   id: number;
   vacante_id: number;
@@ -192,6 +202,8 @@ export type PostulacionCandidato = {
   /** El reclutador cambió el estado y el candidato todavía no lo ha visto. */
   novedad?: boolean;
   fecha_cambio_estado?: string | null;
+  /** Solo si fue seleccionada. */
+  citacion?: Citacion | null;
 };
 
 export type PostulacionReclutador = {

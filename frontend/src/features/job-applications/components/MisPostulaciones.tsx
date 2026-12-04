@@ -3,7 +3,8 @@
 /**
  * Mis postulaciones (T22: RF-12): vacante, fecha y estado. El candidato nunca ve el
  * análisis ni el nivel de coincidencia. Las que cambiaron de estado desde la última visita
- * se resaltan y, al mostrarse, dejan de contar como novedad.
+ * se resaltan y, al mostrarse, dejan de contar como novedad. Las seleccionadas tienen el
+ * botón «Detalle o citación» con la misma información del correo.
  */
 
 import Link from "next/link";
@@ -11,7 +12,8 @@ import { useEffect, useState } from "react";
 
 import { IconoLista } from "@/components/iconos";
 import { InsigniaPostulacion } from "@/components/insignias";
-import { Aviso, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
+import { Aviso, Boton, EstadoVacio, Esqueleto, Titulo } from "@/components/ui";
+import { DialogoCitacion } from "@/features/job-applications/components/DialogoCitacion";
 import { marcarNovedadesVistas, useNovedades } from "@/features/job-applications/novedades";
 import { api, mensajeDeError } from "@/lib/api";
 import type { PostulacionCandidato } from "@/lib/esquemas";
@@ -27,6 +29,7 @@ export function MisPostulaciones() {
   const idioma = useIdioma();
   const [postulaciones, setPostulaciones] = useState<PostulacionCandidato[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [citacionAbierta, setCitacionAbierta] = useState<PostulacionCandidato | null>(null);
 
   // El resaltado dura mientras se ve la página: al salir de ella se reinicia.
   const [resaltadas, setResaltadas] = useEstadoDeEnvio(NINGUNA);
@@ -111,6 +114,19 @@ export function MisPostulaciones() {
                   <td role="cell" data-titulo={t("Estado")} className="md:px-5 md:py-3.5">
                     <span className="inline-flex flex-wrap items-center justify-end gap-2">
                       <InsigniaPostulacion estado={p.estado} />
+                      {p.estado === "seleccionada" && (
+                        <Boton
+                          type="button"
+                          variante="secundario"
+                          onClick={() => setCitacionAbierta(p)}
+                          aria-label={t("Detalle o citación de {cargo}", {
+                            cargo: cargoEnIdioma(p, idioma),
+                          })}
+                          className="max-md:w-full"
+                        >
+                          {t("Detalle o citación")}
+                        </Boton>
+                      )}
                       {resaltadas.has(p.id) && (
                         <span className="inline-flex animate-aparecer items-center gap-1.5 text-xs font-semibold text-red-700">
                           <span aria-hidden="true" className="h-2 w-2 rounded-full bg-red-500" />
@@ -124,6 +140,13 @@ export function MisPostulaciones() {
             </tbody>
           </table>
         </div>
+      )}
+      {citacionAbierta && (
+        <DialogoCitacion
+          cargo={cargoEnIdioma(citacionAbierta, idioma)}
+          citacion={citacionAbierta.citacion}
+          onCerrar={() => setCitacionAbierta(null)}
+        />
       )}
     </>
   );
