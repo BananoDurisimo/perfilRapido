@@ -3,7 +3,9 @@
 /**
  * Vacantes publicadas (T21: RF-07): lista con búsqueda a la izquierda y, a la derecha,
  * toda la información de la vacante elegida. La lista llega ordenada por afinidad con el
- * perfil y se filtra en el navegador a medida que se escribe.
+ * perfil y se filtra en el navegador a medida que se escribe. Con hoja de vida, por
+ * defecto muestra solo las vacantes relacionadas con ella (las que la API marca como
+ * recomendadas); el candidato puede ver todas con un clic.
  *
  * Va en el layout de /vacantes para que la lista, la búsqueda y la posición se conserven
  * al pasar de una vacante a otra. En pantallas pequeñas se ve una cosa a la vez: la lista
@@ -28,9 +30,9 @@ import { Aviso, ESTILO_FILTRO, EstadoVacio, Esqueleto, Titulo } from "@/componen
 import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
 import { InsigniaRecomendada } from "@/features/vacancies/components/InsigniaRecomendada";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
-import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
 import { coincideBusqueda, enIdioma, textoBuscable } from "@/lib/ofertas";
+import { useConsulta } from "@/lib/useConsulta";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
 type Listado = { todas: Vacante[]; visibles: Vacante[] };
@@ -50,10 +52,13 @@ function ElementoLista({
   vacante: original,
   elegida,
   retraso,
+  insignia,
 }: {
   vacante: Vacante;
   elegida: "si" | "por-defecto" | "no";
   retraso: number;
+  /** En la vista de relacionadas todas lo son: la marca sobra. */
+  insignia: boolean;
 }) {
   const t = useTexto();
   const vacante = enIdioma(original, useIdioma());
@@ -69,7 +74,7 @@ function ElementoLista({
       className={`entrada relative rounded-2xl border bg-superficie p-4 shadow-[0_1px_2px_rgb(15_42_61/0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-marca-300 hover:shadow-md ${marcada}`}
       style={{ "--retraso": `${retraso}ms` } as React.CSSProperties}
     >
-      {vacante.recomendada && (
+      {insignia && vacante.recomendada && (
         <p className="mb-1.5">
           <InsigniaRecomendada />
         </p>
@@ -110,21 +115,8 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
   const enDetalle = segmento !== null;
   const detalle = useRef<HTMLElement>(null);
   const [busqueda, setBusqueda] = useState("");
-  const [vacantes, setVacantes] = useState<Vacante[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const control = new AbortController();
-    api<Vacante[]>("/vacantes", { señal: control.signal })
-      .then((datos) => {
-        setVacantes(datos);
-        setError(null);
-      })
-      .catch((e) => {
-        if (!control.signal.aborted) setError(mensajeDeError(e));
-      });
-    return () => control.abort();
-  }, []);
+  const [alcance, setAlcance] = useState<"relacionadas" | "todas">("relacionadas");
+  const { datos: vacantes, error } = useConsulta<Vacante[]>("/vacantes");
 
   // Cada vacante se lee desde el principio: la posición era la de la lista o la anterior.
   useEffect(() => {
@@ -137,9 +129,13 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
 
   // La lista se filtra sin frenar la escritura, aunque haya muchas vacantes.
   const buscado = useDeferredValue(busqueda).trim();
+  // Sin hoja de vida, o si ninguna se parece a ella, no hay filtro: se ven todas.
+  const relacionadas = useMemo(() => vacantes?.filter((v) => v.recomendada) ?? [], [vacantes]);
+  const filtrando = alcance === "relacionadas" && relacionadas.length > 0;
+  const base = filtrando ? relacionadas : vacantes;
   const indice = useMemo(
-    () => vacantes?.map((vacante) => ({ vacante, texto: textoBuscable(vacante) })),
-    [vacantes],
+    () => base?.map((vacante) => ({ vacante, texto: textoBuscable(vacante) })),
+    [base],
   );
   const listado = useMemo<Listado | null>(
     () =>
@@ -148,13 +144,16 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
             todas: vacantes,
             visibles: buscado
               ? indice.filter((v) => coincideBusqueda(v.texto, buscado)).map((v) => v.vacante)
-              : vacantes,
+              : (base ?? vacantes),
           }
         : null,
-    [vacantes, indice, buscado],
+    [vacantes, base, indice, buscado],
   );
   const visibles = listado?.visibles;
   const hayRecomendadas = visibles?.some((v) => v.recomendada) ?? false;
+  const ESTILO_ALCANCE =
+    "inline-flex min-h-11 flex-1 items-center justify-center rounded-lg px-3 text-sm font-semibold " +
+    "transition-colors duration-200 sm:min-h-9 sm:flex-none";
 
   return (
     <VacantesListadas.Provider value={listado}>
@@ -191,10 +190,40 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
               (visibles.length === 1
                 ? t("1 vacante")
                 : t("{cantidad} vacantes", { cantidad: visibles.length }))}
-            {hayRecomendadas && !buscado && (
+            {filtrando && <> · {t("Relacionadas con su hoja de vida")}</>}
+            {!filtrando && hayRecomendadas && !buscado && (
               <> · {t("Primero, las que más encajan con su perfil")}</>
             )}
           </p>
+          {relacionadas.length > 0 && vacantes && (
+            <div
+              role="group"
+              aria-label={t("Qué vacantes mostrar")}
+              className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 sm:self-start"
+            >
+              {(
+                [
+                  [
+                    "relacionadas",
+                    t("Relacionadas con mi hoja de vida ({cantidad})", {
+                      cantidad: relacionadas.length,
+                    }),
+                  ],
+                  ["todas", t("Todas ({cantidad})", { cantidad: vacantes.length })],
+                ] as const
+              ).map(([valor, texto]) => (
+                <button
+                  key={valor}
+                  type="button"
+                  aria-pressed={alcance === valor}
+                  onClick={() => setAlcance(valor)}
+                  className={`${ESTILO_ALCANCE} ${alcance === valor ? "bg-superficie text-enlace shadow-sm ring-1 ring-slate-200" : "text-slate-600 hover:text-tinta"}`}
+                >
+                  {texto}
+                </button>
+              ))}
+            </div>
+          )}
         </form>
       </div>
 
@@ -212,6 +241,18 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
                     busqueda: buscado,
                   })
                 : t("Por ahora no hay vacantes publicadas.")}
+              {filtrando && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    onClick={() => setAlcance("todas")}
+                    className="font-medium text-enlace underline-offset-2 hover:underline"
+                  >
+                    {t("Buscar en todas las vacantes")}
+                  </button>
+                </>
+              )}
             </EstadoVacio>
           )}
           <ul className="flex flex-col gap-3">
@@ -220,6 +261,7 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
                 <ElementoLista
                   vacante={vacante}
                   retraso={Math.min(i, 8) * 40}
+                  insignia={!filtrando}
                   elegida={
                     segmento === String(vacante.id)
                       ? "si"

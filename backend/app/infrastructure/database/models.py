@@ -9,15 +9,17 @@ la sección 12. Reglas de privacidad que se reflejan aquí:
 """
 
 import enum
-from datetime import datetime
+from datetime import date, datetime, time
 
 from sqlalchemy import (
     Boolean,
+    Date,
     DateTime,
     Enum,
     ForeignKey,
     String,
     Text,
+    Time,
     UniqueConstraint,
     func,
     true,
@@ -210,6 +212,11 @@ class Postulacion(Base):
     # Falso cuando el reclutador cambió el estado y el candidato no lo ha visto (RF-12).
     cambio_visto: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
     fecha_cambio_estado: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Citación del candidato seleccionado, la misma del correo (RF-12). Vacía en los demás.
+    citacion_direccion: Mapped[str | None] = mapped_column(String(200))
+    citacion_fecha: Mapped[date | None] = mapped_column(Date)
+    citacion_hora: Mapped[time | None] = mapped_column(Time)
+    citacion_telefono: Mapped[str | None] = mapped_column(String(30))
 
 
 class Analisis(Base):

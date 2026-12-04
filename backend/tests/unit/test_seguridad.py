@@ -6,12 +6,14 @@ import jwt
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 from app.domain.errors import DemasiadosIntentos, NoAutenticado
 from app.domain.users.entities import EstadoUsuario, NombreRol, Usuario
 from app.infrastructure.security.jwt_acceso import EmisorJWT
 from app.infrastructure.security.limite_intentos import LimitadorEnMemoria
 from app.interfaces.api.errors import registrar_manejadores
+from app.interfaces.api.routers.auth import ip_del_cliente
 from app.interfaces.api.seguridad import (
     UsuarioActual,
     exigir_propietario,
@@ -149,3 +151,23 @@ def test_un_candidato_no_accede_a_recursos_de_otro():
     denegado = cliente.get("/perfil/2")
     assert denegado.status_code == 403
     assert denegado.json()["error"]["codigo"] == "ACCESO_DENEGADO"
+
+
+# --- IP del navegador para los límites de intentos ---
+def _peticion(cabeceras: dict[str, str]):
+    return Request(
+        {
+            "type": "http",
+            "headers": [(k.encode(), v.encode()) for k, v in cabeceras.items()],
+            "client": ("10.0.0.9", 1234),
+        }
+    )
+
+
+def test_la_ip_del_navegador_solo_se_acepta_con_la_clave_del_proxy():
+    valida = {"x-cliente-ip": "181.1.2.3", "x-clave-proxy": "secreta"}
+    falsa = {"x-cliente-ip": "181.1.2.3", "x-clave-proxy": "otra"}
+
+    assert ip_del_cliente(_peticion(valida), "secreta") == "181.1.2.3"
+    assert ip_del_cliente(_peticion(falsa), "secreta") == "10.0.0.9"
+    assert ip_del_cliente(_peticion(valida), "") == "10.0.0.9"  # Sin clave configurada.

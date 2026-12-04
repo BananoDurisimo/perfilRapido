@@ -6,7 +6,12 @@ Texto oculto o en blanco que se excluye y marca el perfil para revisión
 (Constitución 5.2, CP-15):
 
 - PDF: caracteres de color blanco, de tamaño menor a 2 puntos o fuera de la página.
-- DOCX: texto con la propiedad "oculto", de color blanco o de tamaño menor a 2 puntos.
+- DOCX: texto con la propiedad "oculto", de color blanco o casi blanco o de tamaño menor a
+  2 puntos, también si lo hereda de un estilo.
+
+Límites contra archivos maliciosos: un DOCX es un ZIP y 5 MB pueden descomprimirse en
+gigabytes (bomba zip), así que se rechaza si su contenido descomprimido supera
+MAXIMO_DESCOMPRIMIDO. De un PDF solo se leen las primeras MAXIMO_PAGINAS_PDF páginas.
 """
 
 import io
@@ -25,7 +30,34 @@ from app.domain.candidates.errors import ArchivoDanado
 logger = logging.getLogger("perfilrapido.documentos")
 
 TAMANO_MINIMO_PUNTOS = 2.0
-_BLANCO_RGB = RGBColor(0xFF, 0xFF, 0xFF)
+# Mismo umbral que en el PDF (0.95): 242 de 255 en cada canal.
+_MINIMO_CASI_BLANCO = 242
+MAXIMO_DESCOMPRIMIDO = 50 * 1024 * 1024
+# Una hoja de vida no tiene tantas páginas; más solo gasta CPU.
+MAXIMO_PAGINAS_PDF = 20
+
+
+def _es_blanco_rgb(color: RGBColor | None) -> bool:
+    return color is not None and all(canal >= _MINIMO_CASI_BLANCO for canal in color)
+
+
+def _fuentes(run, parrafo):
+    """Formato del texto, del estilo del texto y del estilo del párrafo (con sus bases)."""
+    yield run.font
+    for estilo in (run.style, parrafo.style):
+        while estilo is not None:
+            yield estilo.font
+            estilo = estilo.base_style
+
+
+def _propiedad(run, parrafo, leer):
+    """El primer valor definido, del más específico al más general (como lo ve Word)."""
+    return next((v for f in _fuentes(run, parrafo) if (v := leer(f)) is not None), None)
+
+
+def _docx_demasiado_grande(contenido: bytes) -> bool:
+    with zipfile.ZipFile(io.BytesIO(contenido)) as archivo_zip:
+        return sum(info.file_size for info in archivo_zip.infolist()) > MAXIMO_DESCOMPRIMIDO
 
 
 def _es_blanco(color: object) -> bool:
@@ -47,6 +79,9 @@ class ExtractorDocumentos:
         try:
             if archivo.tipo == TipoDocumento.PDF:
                 return self._pdf(archivo.contenido)
+            if _docx_demasiado_grande(archivo.contenido):
+                logger.info("Hoja de vida rechazada: el DOCX descomprimido es demasiado grande")
+                raise ArchivoDanado()
             return self._docx(archivo.contenido)
         except (
             PDFSyntaxError,
@@ -66,7 +101,7 @@ class ExtractorDocumentos:
         textos: list[str] = []
         hubo_oculto = False
         with pdfplumber.open(io.BytesIO(contenido)) as documento:
-            for pagina in documento.pages:
+            for pagina in documento.pages[:MAXIMO_PAGINAS_PDF]:
 
                 def oculto(objeto: dict, pagina=pagina) -> bool:
                     return objeto.get("object_type") == "char" and (
@@ -94,11 +129,11 @@ class ExtractorDocumentos:
             nonlocal hubo_oculto
             partes = []
             for run in parrafo.runs:
-                fuente = run.font
+                tamano = _propiedad(run, parrafo, lambda f: f.size)
                 es_oculto = (
-                    bool(fuente.hidden)
-                    or (fuente.color is not None and fuente.color.rgb == _BLANCO_RGB)
-                    or (fuente.size is not None and fuente.size.pt < TAMANO_MINIMO_PUNTOS)
+                    bool(_propiedad(run, parrafo, lambda f: f.hidden))
+                    or _es_blanco_rgb(_propiedad(run, parrafo, lambda f: f.color.rgb))
+                    or (tamano is not None and tamano.pt < TAMANO_MINIMO_PUNTOS)
                 )
                 if es_oculto and run.text.strip():
                     hubo_oculto = True

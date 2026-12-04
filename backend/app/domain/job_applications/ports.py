@@ -4,6 +4,7 @@ from datetime import datetime
 from typing import Protocol
 
 from app.domain.job_applications.entities import (
+    MAXIMO_POR_PAGINA,
     DetallePostulacion,
     Encuentro,
     EstadoPostulacion,
@@ -32,22 +33,37 @@ class RepositorioPostulaciones(Protocol):
         """Lanza PostulacionDuplicada si ya existe (también ante dos peticiones a la vez)."""
         ...
 
-    def obtener(self, postulacion_id: int) -> Postulacion | None: ...
+    def obtener(self, postulacion_id: int, bloquear: bool = False) -> Postulacion | None:
+        """Con bloquear=True la fila queda reservada hasta confirmar la transacción."""
+        ...
 
     def listar_del_candidato(self, candidato_id: int) -> list[PostulacionDelCandidato]: ...
 
     def listar_de_vacante(
-        self, vacante_id: int, estado: EstadoPostulacion | None = None
+        self,
+        vacante_id: int,
+        estado: EstadoPostulacion | None = None,
+        limite: int = MAXIMO_POR_PAGINA,
+        desplazamiento: int = 0,
     ) -> list[PostulacionParaReclutador]: ...
 
-    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+    def listar_de_reclutador(
+        self, reclutador_id: int, limite: int = MAXIMO_POR_PAGINA, desplazamiento: int = 0
+    ) -> list[PostulacionParaReclutador]:
         """Las de todas sus vacantes, de la más reciente a la más antigua."""
         ...
 
     def cambiar_estado(
-        self, postulacion_id: int, estado: EstadoPostulacion, momento: datetime
+        self,
+        postulacion_id: int,
+        estado: EstadoPostulacion,
+        momento: datetime,
+        citacion: Encuentro | None = None,
     ) -> None:
-        """Cambia el estado y lo deja como novedad sin ver para el candidato."""
+        """Cambia el estado y lo deja como novedad sin ver para el candidato.
+
+        Guarda la citación del candidato seleccionado; en los demás estados la borra.
+        """
         ...
 
     def contar_novedades(self, candidato_id: int) -> int: ...

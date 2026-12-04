@@ -7,7 +7,8 @@
 - El reclutador lista las postulaciones de sus vacantes y cambia el estado (CP-12:
   el candidato no puede).
 - Al pasar a seleccionada o no seleccionada, el candidato recibe un correo. Si no se
-  puede enviar, el estado no cambia y el reclutador lo intenta de nuevo.
+  puede enviar, el estado no cambia y el reclutador lo intenta de nuevo. La citación del
+  seleccionado se guarda para que la consulte también en «Mis postulaciones».
 - Cada creación, consulta del reclutador y cambio de estado queda en auditoría.
 """
 
@@ -19,6 +20,7 @@ from app.domain.audit.ports import Auditor
 from app.domain.candidates.ports import RepositorioCandidatos
 from app.domain.errors import AccesoDenegado
 from app.domain.job_applications.entities import (
+    MAXIMO_POR_PAGINA,
     DetallePostulacion,
     Encuentro,
     EstadoPostulacion,
@@ -118,19 +120,30 @@ class ServicioPostulaciones:
 
     # --- Reclutador ---
     def listar_de_vacante(
-        self, reclutador_id: int, vacante_id: int, estado: EstadoPostulacion | None = None
+        self,
+        reclutador_id: int,
+        vacante_id: int,
+        estado: EstadoPostulacion | None = None,
+        limite: int = MAXIMO_POR_PAGINA,
+        desplazamiento: int = 0,
     ) -> list[PostulacionParaReclutador]:
         self._exigir_vacante_propia(reclutador_id, vacante_id)
-        postulaciones = self._postulaciones.listar_de_vacante(vacante_id, estado)
+        postulaciones = self._postulaciones.listar_de_vacante(
+            vacante_id, estado, limite, desplazamiento
+        )
         self._auditor.registrar(
             reclutador_id, Operacion.CONSULTA, elemento("vacante_postulaciones", vacante_id)
         )
         self._postulaciones.confirmar()
         return postulaciones
 
-    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+    def listar_de_reclutador(
+        self, reclutador_id: int, limite: int = MAXIMO_POR_PAGINA, desplazamiento: int = 0
+    ) -> list[PostulacionParaReclutador]:
         """Postulaciones de todas sus vacantes. La consulta queda auditada."""
-        postulaciones = self._postulaciones.listar_de_reclutador(reclutador_id)
+        postulaciones = self._postulaciones.listar_de_reclutador(
+            reclutador_id, limite, desplazamiento
+        )
         self._auditor.registrar(
             reclutador_id,
             Operacion.CONSULTA,
@@ -146,11 +159,13 @@ class ServicioPostulaciones:
         estado: EstadoPostulacion,
         encuentro: Encuentro | None = None,
     ) -> Postulacion:
-        postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id)
+        # Se bloquea la fila: un doble clic espera al primero y ve que el estado ya cambió.
+        postulacion = self.obtener_para_reclutador(reclutador_id, postulacion_id, bloquear=True)
         if estado == postulacion.estado:
             return postulacion  # Guardar el mismo estado no es una novedad para el candidato.
         self._notificar(postulacion.id, estado, encuentro)
-        self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora())
+        citacion = encuentro if estado == EstadoPostulacion.SELECCIONADA else None
+        self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora(), citacion)
         self._auditor.registrar(
             reclutador_id, Operacion.MODIFICACION, elemento("postulacion", postulacion.id)
         )
@@ -181,8 +196,10 @@ class ServicioPostulaciones:
             logger.warning("Correo de decisión no enviado postulacion_id=%s", postulacion_id)
             raise CorreoDeEstadoNoEnviado() from exc
 
-    def obtener_para_reclutador(self, reclutador_id: int, postulacion_id: int) -> Postulacion:
-        postulacion = self._postulaciones.obtener(postulacion_id)
+    def obtener_para_reclutador(
+        self, reclutador_id: int, postulacion_id: int, bloquear: bool = False
+    ) -> Postulacion:
+        postulacion = self._postulaciones.obtener(postulacion_id, bloquear)
         if postulacion is None:
             raise PostulacionNoEncontrada()
         self._exigir_vacante_propia(reclutador_id, postulacion.vacante_id)

@@ -8,6 +8,9 @@ import io
 from datetime import timedelta
 
 import pytest
+from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
+from docx.shared import RGBColor
 
 from app.application.candidates.estructuracion import es_instruccion, estructurar
 from app.application.candidates.hoja_de_vida import ValidadorHojaDeVida
@@ -216,7 +219,51 @@ def test_sin_titulos_todo_queda_como_experiencia_sin_el_nombre():
     assert resultado.experiencia == ["Vendedora en Tienda Ficticia (2015-2020)"]
 
 
+def test_un_titulo_compuesto_abre_su_seccion():
+    resultado = estructurar("Perfil\nDesarrollador web\nEDUCACIÓN Y FORMACIÓN\nTécnico en software")
+
+    assert resultado.experiencia == ["Desarrollador web"]
+    assert resultado.formacion == ["Técnico en software"]
+
+
 def test_una_habilidad_del_catalogo_no_se_repite_por_las_mayusculas():
     estructura = estructurar("Habilidades\nSQL, Python", ["SQL", "python", "Power BI"])
 
     assert estructura.habilidades == ["sql", "python"]
+
+
+def _docx(preparar) -> ArchivoHojaDeVida:
+    documento = Document()
+    preparar(documento)
+    salida = io.BytesIO()
+    documento.save(salida)
+    return ArchivoHojaDeVida("a.docx", salida.getvalue(), TipoDocumento.DOCX)
+
+
+def test_docx_casi_blanco_o_oculto_por_estilo_se_excluye():
+    def preparar(documento):
+        documento.add_paragraph("Analista de datos")
+        documento.add_paragraph().add_run("Casi blanco").font.color.rgb = RGBColor(0xFE, 0xFE, 0xFE)
+        estilo = documento.styles.add_style("Escondido", WD_STYLE_TYPE.PARAGRAPH)
+        estilo.font.hidden = True
+        documento.add_paragraph("Oculto por estilo", style=estilo)
+
+    resultado = ExtractorDocumentos().extraer(_docx(preparar))
+
+    assert resultado.texto == "Analista de datos"
+    assert resultado.hubo_texto_oculto
+
+
+def test_docx_que_se_descomprime_en_algo_enorme_se_rechaza(monkeypatch):
+    monkeypatch.setattr("app.infrastructure.documents.extractor.MAXIMO_DESCOMPRIMIDO", 1000)
+    archivo = _docx(lambda documento: documento.add_paragraph("x" * 5000))
+
+    with pytest.raises(ArchivoDanado):
+        ExtractorDocumentos().extraer(archivo)
+
+
+def test_del_pdf_solo_se_leen_las_primeras_paginas(monkeypatch):
+    monkeypatch.setattr("app.infrastructure.documents.extractor.MAXIMO_PAGINAS_PDF", 0)
+    archivo = ArchivoHojaDeVida("a.pdf", crear_pdf(["Hola"]), TipoDocumento.PDF)
+
+    assert ExtractorDocumentos().extraer(archivo).texto == ""

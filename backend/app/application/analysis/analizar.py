@@ -1,7 +1,9 @@
 """Análisis de una postulación con la IA (T16: RF-13 y RF-14).
 
 pendiente → en procesamiento → completado, o error si el proveedor falla o responde
-con un formato inválido. Un análisis con error o pendiente se puede reintentar (T17).
+con un formato inválido. Un análisis con error o pendiente se puede reintentar (T17), y
+también uno que quedó "en procesamiento" más de PLAZO_PROCESAMIENTO (el servidor se
+reinició a mitad).
 """
 
 import logging
@@ -72,8 +74,12 @@ class ServicioAnalisis:
         if datos is None:
             raise AnalisisNoEncontrado()
         self._repo.obtener_o_crear(postulacion_id)
-        self._repo.cambiar_estado(postulacion_id, EstadoAnalisis.EN_PROCESAMIENTO)
+        tomado = self._repo.tomar(postulacion_id)
         self._repo.confirmar()
+        if not tomado:
+            # Otro proceso lo está ejecutando o ya terminó (por ejemplo, un doble clic en
+            # "Reintentar"): no se llama dos veces a la IA.
+            return self._repo.obtener(postulacion_id)
 
         try:
             resultado = self._proveedor.analizar(construir_mensaje(datos, self._anonimizador))

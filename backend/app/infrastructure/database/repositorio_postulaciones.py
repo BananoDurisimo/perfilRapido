@@ -7,7 +7,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.domain.job_applications.entities import (
+    MAXIMO_POR_PAGINA,
     DetallePostulacion,
+    Encuentro,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
@@ -18,6 +20,17 @@ from app.domain.job_applications.errors import PostulacionDuplicada
 from app.infrastructure.database import models
 from app.infrastructure.database.repositorio_analisis import a_entidad as a_analisis
 from app.infrastructure.database.repositorio_vacantes import cargo_por_idioma
+
+
+def _citacion(fila: models.Postulacion) -> Encuentro | None:
+    if fila.estado != EstadoPostulacion.SELECCIONADA or fila.citacion_fecha is None:
+        return None
+    return Encuentro(
+        fila.citacion_direccion or "",
+        fila.citacion_fecha,
+        fila.citacion_hora,
+        fila.citacion_telefono or "",
+    )
 
 
 def _a_entidad(fila: models.Postulacion) -> Postulacion:
@@ -42,10 +55,12 @@ class RepositorioPostulacionesSQL:
         self._sesion.refresh(fila)
         return _a_entidad(fila)
 
-    def obtener(self, postulacion_id: int) -> Postulacion | None:
-        fila = self._sesion.get(models.Postulacion, postulacion_id)
-        if fila is not None:
-            self._sesion.refresh(fila)
+    def obtener(self, postulacion_id: int, bloquear: bool = False) -> Postulacion | None:
+        # Con bloquear, la fila queda reservada hasta confirmar: un segundo cambio de estado
+        # simultáneo espera y ve el estado nuevo (no se envía el correo dos veces).
+        fila = self._sesion.get(
+            models.Postulacion, postulacion_id, with_for_update=bloquear, populate_existing=True
+        )
         return _a_entidad(fila) if fila else None
 
     def listar_del_candidato(self, candidato_id: int) -> list[PostulacionDelCandidato]:
@@ -65,6 +80,7 @@ class RepositorioPostulacionesSQL:
                 novedad=not p.cambio_visto,
                 fecha_cambio_estado=p.fecha_cambio_estado,
                 cargo_traducido=cargo_por_idioma(traducciones),
+                citacion=_citacion(p),
             )
             for p, cargo, traducciones in filas
         ]
@@ -93,22 +109,32 @@ class RepositorioPostulacionesSQL:
         )
 
     def listar_de_vacante(
-        self, vacante_id: int, estado: EstadoPostulacion | None = None
+        self,
+        vacante_id: int,
+        estado: EstadoPostulacion | None = None,
+        limite: int = MAXIMO_POR_PAGINA,
+        desplazamiento: int = 0,
     ) -> list[PostulacionParaReclutador]:
         consulta = (
             self._consulta_para_reclutador()
             .where(models.Postulacion.vacante_id == vacante_id)
             .order_by(models.Postulacion.fecha.asc(), models.Postulacion.id.asc())
+            .limit(limite)
+            .offset(desplazamiento)
         )
         if estado is not None:
             consulta = consulta.where(models.Postulacion.estado == estado)
         return self._filas_para_reclutador(consulta)
 
-    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+    def listar_de_reclutador(
+        self, reclutador_id: int, limite: int = MAXIMO_POR_PAGINA, desplazamiento: int = 0
+    ) -> list[PostulacionParaReclutador]:
         return self._filas_para_reclutador(
             self._consulta_para_reclutador()
             .where(models.Vacante.reclutador_id == reclutador_id)
             .order_by(models.Postulacion.fecha.desc(), models.Postulacion.id.desc())
+            .limit(limite)
+            .offset(desplazamiento)
         )
 
     @staticmethod
@@ -249,12 +275,24 @@ class RepositorioPostulacionesSQL:
         )
 
     def cambiar_estado(
-        self, postulacion_id: int, estado: EstadoPostulacion, momento: datetime
+        self,
+        postulacion_id: int,
+        estado: EstadoPostulacion,
+        momento: datetime,
+        citacion: Encuentro | None = None,
     ) -> None:
         self._sesion.execute(
             update(models.Postulacion)
             .where(models.Postulacion.id == postulacion_id)
-            .values(estado=estado, cambio_visto=False, fecha_cambio_estado=momento)
+            .values(
+                estado=estado,
+                cambio_visto=False,
+                fecha_cambio_estado=momento,
+                citacion_direccion=citacion.direccion if citacion else None,
+                citacion_fecha=citacion.fecha if citacion else None,
+                citacion_hora=citacion.hora if citacion else None,
+                citacion_telefono=citacion.telefono if citacion else None,
+            )
         )
 
     def registrar_actividad(self, candidato_id: int, momento: datetime) -> None:

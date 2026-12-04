@@ -111,22 +111,23 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await expect(candidata.getByLabel("Experiencia")).not.toHaveValue(/casada/);
 
   await candidata.goto("/vacantes");
-  // La búsqueda filtra al escribir y la vacante que encaja con su perfil va marcada.
+  // Con hoja de vida se ven solo las vacantes relacionadas, y la búsqueda filtra al escribir.
+  await expect(
+    candidata.getByRole("button", { name: /^Relacionadas con mi hoja de vida/ }),
+  ).toHaveAttribute("aria-pressed", "true");
   await candidata.getByLabel("Buscar por palabra clave").fill(cargo.toLowerCase());
-  await expect(candidata.getByRole("listitem").filter({ hasText: cargo })).toContainText(
-    "Recomendada para su perfil",
-  );
+  await expect(candidata.getByRole("link", { name: cargo })).toBeVisible();
   await candidata.getByRole("link", { name: cargo }).click();
   // La lista ya muestra la primera vacante a la derecha: se espera a la elegida.
   await expect(candidata).toHaveURL(/\/vacantes\/\d+$/);
   await candidata.getByRole("button", { name: "Postularme" }).click();
   await expect(candidata.getByText("Te postulaste a esta vacante.")).toBeVisible();
 
-  // Una segunda postulación se rechaza (CP-09).
+  // Al volver ya no se ofrece postularse otra vez: se muestra el estado (CP-09; la API
+  // también rechaza la segunda postulación, lo cubren las pruebas del backend).
   await candidata.reload();
-  await candidata.getByRole("button", { name: "Postularme" }).click();
-  // Next.js agrega su propio role="alert" (anunciador de rutas): se filtra por texto.
-  await expect(candidata.getByRole("alert").filter({ hasText: "Ya te postulaste" })).toBeVisible();
+  await expect(candidata.getByRole("status").filter({ hasText: "Ya te postulaste" })).toBeVisible();
+  await expect(candidata.getByRole("button", { name: "Postularme" })).toHaveCount(0);
 
   // La candidata ve su postulación sin análisis (RF-12) y no entra al panel del reclutador.
   await candidata.goto("/postulaciones");

@@ -38,6 +38,7 @@ class RepositorioPostulacionesEnMemoria:
     postulaciones: dict[int, Postulacion] = field(default_factory=dict)
     actividad: dict[int, object] = field(default_factory=dict)
     novedades: dict[int, object] = field(default_factory=dict)
+    citaciones: dict[int, object] = field(default_factory=dict)
 
     def crear(self, candidato_id, vacante_id):
         if any(
@@ -51,22 +52,27 @@ class RepositorioPostulacionesEnMemoria:
         self.postulaciones[p.id] = p
         return p
 
-    def obtener(self, postulacion_id):
+    def obtener(self, postulacion_id, bloquear=False):
         return self.postulaciones.get(postulacion_id)
 
     def listar_del_candidato(self, candidato_id):
         return [
             PostulacionDelCandidato(
-                p.id, p.vacante_id, self.vacantes.vacantes[p.vacante_id].cargo, p.estado, p.fecha
+                p.id,
+                p.vacante_id,
+                self.vacantes.vacantes[p.vacante_id].cargo,
+                p.estado,
+                p.fecha,
+                citacion=self.citaciones.get(p.id),
             )
             for p in self.postulaciones.values()
             if p.candidato_id == candidato_id
         ]
 
-    def listar_de_vacante(self, vacante_id, estado=None):
+    def listar_de_vacante(self, vacante_id, estado=None, limite=500, desplazamiento=0):
         return [p for p in self.postulaciones.values() if p.vacante_id == vacante_id]
 
-    def listar_de_reclutador(self, reclutador_id):
+    def listar_de_reclutador(self, reclutador_id, limite=500, desplazamiento=0):
         return [
             p
             for p in self.postulaciones.values()
@@ -80,7 +86,8 @@ class RepositorioPostulacionesEnMemoria:
             p, cargo, "Ana Prueba", "ana@ejemplo.test", None, None, None, None
         )
 
-    def cambiar_estado(self, postulacion_id, estado, momento):
+    def cambiar_estado(self, postulacion_id, estado, momento, citacion=None):
+        self.citaciones[postulacion_id] = citacion
         self.postulaciones[postulacion_id] = replace(
             self.postulaciones[postulacion_id], estado=estado
         )
@@ -260,6 +267,24 @@ def test_al_seleccionar_se_envia_el_correo_con_el_encuentro(servicio, correo):
     servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.SELECCIONADA, ENCUENTRO)
 
     assert correo.enviados == [("Ana Prueba", "ana@ejemplo.test", "Analista", ENCUENTRO)]
+
+
+def test_el_candidato_ve_la_misma_citacion_del_correo(servicio, correo):
+    postulacion = servicio.postularse(CANDIDATO_A, 1)
+
+    servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.SELECCIONADA, ENCUENTRO)
+    [vista] = servicio.listar_del_candidato(CANDIDATO_A)
+
+    assert vista.citacion == ENCUENTRO == correo.enviados[0][3]
+
+
+def test_si_deja_de_estar_seleccionada_la_citacion_se_borra(servicio, correo):
+    postulacion = servicio.postularse(CANDIDATO_A, 1)
+    servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.SELECCIONADA, ENCUENTRO)
+
+    servicio.cambiar_estado(RECLUTADOR, postulacion.id, EstadoPostulacion.NO_SELECCIONADA)
+
+    assert servicio.listar_del_candidato(CANDIDATO_A)[0].citacion is None
 
 
 def test_al_no_seleccionar_se_envia_el_correo_una_sola_vez(servicio, correo):

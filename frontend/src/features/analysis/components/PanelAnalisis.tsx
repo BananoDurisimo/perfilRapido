@@ -154,6 +154,9 @@ export function PanelAnalisis({
               <h3 className="text-xs font-medium tracking-wide text-slate-500 uppercase">
                 {t("Habilidades detectadas")}
               </h3>
+              {textos?.habilidades_detectadas.length === 0 && (
+                <p className="mt-1 text-slate-800">{t("Ninguna relevante para esta vacante.")}</p>
+              )}
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {textos?.habilidades_detectadas.map((h) => (
                   <li

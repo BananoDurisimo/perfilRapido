@@ -36,10 +36,10 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: backend/requirements.txt
       - name: Instalar dependencias
         if: steps.config.outputs.omitir != 'true'
-        run: pip install -e .
+        run: pip install -r requirements.txt && pip install --no-deps -e .
       - name: Borrar candidatos inactivos
         if: steps.config.outputs.omitir != 'true'
         run: python -m app.interfaces.cli.borrar_inactivos

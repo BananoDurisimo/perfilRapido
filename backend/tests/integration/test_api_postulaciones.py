@@ -101,6 +101,7 @@ def test_cp10_candidato_consulta_postulaciones_ajenas(cliente, crear_candidato, 
         "fecha",
         "novedad",
         "fecha_cambio_estado",
+        "citacion",
     }
     assert ajena.status_code == 403
     assert cliente.get("/candidato/postulaciones", headers=otra).json() == []
@@ -238,7 +239,8 @@ def test_la_decision_del_reclutador_se_avisa_por_correo(
     correo = CorreoEnMemoria()
     app.dependency_overrides[obtener_enviador_correo] = lambda: correo
     try:
-        postulacion_id = _postular(cliente, crear_candidato(), vacante).json()["id"]
+        candidato = crear_candidato()
+        postulacion_id = _postular(cliente, candidato, vacante).json()["id"]
         ruta = f"/reclutador/postulaciones/{postulacion_id}/estado"
         encuentro = {
             "direccion": "Calle 10 # 5-20",
@@ -266,6 +268,13 @@ def test_la_decision_del_reclutador_se_avisa_por_correo(
         assert correo.enviados[-1][2] == "Analista de datos"
         assert correo.enviados[-1][3].direccion == "Calle 10 # 5-20"
 
+        # El candidato ve en «Mis postulaciones» la misma citación del correo.
+        [mia] = cliente.get("/candidato/postulaciones", headers=candidato).json()
+        assert mia["citacion"] == {**encuentro, "hora": "14:30:00"}
+        # Nadie más la ve: otro candidato no tiene acceso a esa postulación.
+        ajena = cliente.get(f"/candidato/postulaciones/{postulacion_id}", headers=crear_candidato())
+        assert ajena.status_code in (403, 404)
+
         correo.falla = True
         fallo = cambiar(estado="no_seleccionada")
         assert fallo.status_code == 503
@@ -276,5 +285,7 @@ def test_la_decision_del_reclutador_se_avisa_por_correo(
         correo.falla = False
         assert cambiar(estado="no_seleccionada").status_code == 200
         assert len(correo.enviados) == 2
+        [mia] = cliente.get("/candidato/postulaciones", headers=candidato).json()
+        assert mia["citacion"] is None
     finally:
         app.dependency_overrides.pop(obtener_enviador_correo, None)

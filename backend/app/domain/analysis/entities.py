@@ -7,7 +7,11 @@ Nunca descarta ni selecciona candidatos (Constitución 5.3).
 
 import enum
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
+
+# Un análisis "en procesamiento" que no termina en este plazo se da por perdido (por
+# ejemplo, el servidor se reinició a mitad) y se puede volver a ejecutar.
+PLAZO_PROCESAMIENTO = timedelta(minutes=10)
 
 
 class EstadoAnalisis(enum.StrEnum):
@@ -51,6 +55,8 @@ class Analisis:
 
     @property
     def reintentable(self) -> bool:
+        if self.estado == EstadoAnalisis.EN_PROCESAMIENTO:
+            return datetime.now(UTC) - self.fecha_actualizacion > PLAZO_PROCESAMIENTO
         return self.estado in (EstadoAnalisis.PENDIENTE, EstadoAnalisis.ERROR)
 
 

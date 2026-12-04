@@ -45,9 +45,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: backend/requirements.txt
       - name: Instalar dependencias
-        run: pip install -e ".[dev]"
+        run: pip install -r requirements.txt && pip install --no-deps -e .
       - name: Ruff (lint)
         run: ruff check .
       - name: Ruff (formato)
@@ -74,9 +74,9 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: backend/requirements.txt
       - name: Instalar dependencias
-        run: pip install -e ".[dev]"
+        run: pip install -r requirements.txt && pip install --no-deps -e .
       - name: Prueba de sesgo (Constitución 5.1)
         run: pytest tests/bias
 
@@ -140,7 +140,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-          cache-dependency-path: backend/pyproject.toml
+          cache-dependency-path: backend/requirements.txt
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
@@ -149,7 +149,7 @@ jobs:
       - name: Preparar la API
         working-directory: backend
         run: |
-          pip install -e .
+          pip install -r requirements.txt && pip install --no-deps -e .
           alembic upgrade head
           ADMIN_CONTRASENA="$E2E_ADMIN_CONTRASENA" python -m app.interfaces.cli.crear_administrador --nombre "Admin E2E" --correo "$E2E_ADMIN_CORREO"
       - name: Preparar el frontend
