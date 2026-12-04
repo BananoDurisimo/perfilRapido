@@ -84,19 +84,61 @@ describe("buscador de vacantes", () => {
     expect(fetchSimulado).toHaveBeenCalledTimes(1);
   });
 
-  it("marca las recomendadas y conserva el orden de la API", async () => {
+  it("con hoja de vida muestra solo las relacionadas y deja ver todas", async () => {
     fetchSimulado.mockReturnValue(
       respuestaJson([
         { ...VACANTE, recomendada: true },
-        { ...VACANTE, id: 8, cargo: "Diseñadora" },
+        { ...VACANTE, id: 8, cargo: "Enfermero(a) de urgencias" },
       ]),
     );
     render(<BuscadorVacantes />);
 
-    const elementos = await screen.findAllByRole("listitem");
-    expect(elementos[0]).toHaveTextContent("Recomendada para su perfil");
-    expect(elementos[1]).not.toHaveTextContent("Recomendada para su perfil");
+    expect(await screen.findAllByRole("heading", { level: 2 })).toHaveLength(1);
+    expect(screen.queryByText("Enfermero(a) de urgencias")).not.toBeInTheDocument();
+    expect(screen.getByText(/Relacionadas con su hoja de vida/)).toBeInTheDocument();
+    const relacionadas = screen.getByRole("button", {
+      name: "Relacionadas con mi hoja de vida (1)",
+    });
+    expect(relacionadas).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(screen.getByRole("button", { name: "Todas (2)" }));
+
+    // Todas, en el orden de la API: la relacionada primero y con su marca.
+    const titulos = screen.getAllByRole("heading", { level: 2 });
+    expect(titulos.map((h) => h.textContent)).toEqual([
+      "Analista de datos",
+      "Enfermero(a) de urgencias",
+    ]);
+    expect(screen.getAllByText("Recomendada para su perfil")).toHaveLength(1);
     expect(screen.getByText(/Primero, las que más encajan con su perfil/)).toBeInTheDocument();
+  });
+
+  it("si la búsqueda no está entre las relacionadas, ofrece buscar en todas", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([
+        { ...VACANTE, recomendada: true },
+        { ...VACANTE, id: 8, cargo: "Enfermero(a) de urgencias" },
+      ]),
+    );
+    render(<BuscadorVacantes />);
+    await screen.findAllByRole("heading", { level: 2 });
+
+    fireEvent.change(screen.getByLabelText("Buscar por palabra clave"), {
+      target: { value: "enfermero" },
+    });
+    fireEvent.click(await screen.findByRole("button", { name: "Buscar en todas las vacantes" }));
+
+    expect(await screen.findByText("Enfermero(a) de urgencias")).toBeInTheDocument();
+  });
+
+  it("sin vacantes relacionadas (o sin hoja de vida) muestra todas, sin filtro", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([VACANTE, { ...VACANTE, id: 8, cargo: "Enfermero(a) de urgencias" }]),
+    );
+    render(<BuscadorVacantes />);
+
+    expect(await screen.findAllByRole("heading", { level: 2 })).toHaveLength(2);
+    expect(screen.queryByRole("group", { name: "Qué vacantes mostrar" })).not.toBeInTheDocument();
   });
 
   it("en inglés muestra los textos de la vacante en inglés y los busca en los dos idiomas", async () => {
@@ -166,6 +208,59 @@ describe("novedades de las postulaciones", () => {
     );
     // Mientras se ve la página, el resaltado se conserva.
     expect(screen.getByText("Cambio reciente")).toBeInTheDocument();
+  });
+});
+
+describe("citación del candidato seleccionado", () => {
+  const SELECCIONADA = {
+    id: 3,
+    vacante_id: 7,
+    cargo: "Analista de datos",
+    estado: "seleccionada",
+    fecha: "2026-12-01T12:00:00Z",
+    novedad: false,
+    citacion: {
+      direccion: "Calle 10 # 5-20, oficina 301",
+      fecha: "2026-12-10",
+      hora: "14:30:00",
+      telefono: "300 111 2233",
+    },
+  };
+
+  it("el botón muestra la misma información del correo", async () => {
+    fetchSimulado.mockReturnValue(
+      respuestaJson([SELECCIONADA, { ...SELECCIONADA, id: 4, estado: "recibida", citacion: null }]),
+    );
+    render(<MisPostulaciones />);
+
+    const botones = await screen.findAllByRole("button", { name: /Detalle o citación/ });
+    expect(botones).toHaveLength(1); // Solo en la seleccionada.
+    fireEvent.click(botones[0]);
+
+    const dialogo = await screen.findByRole("dialog", {
+      name: "¡Felicitaciones! Tu postulación fue seleccionada",
+    });
+    const ver = within(dialogo);
+    expect(ver.getByText(/revisó tu postulación a Analista de datos/)).toBeInTheDocument();
+    expect(ver.getByText("Calle 10 # 5-20, oficina 301")).toBeInTheDocument();
+    expect(ver.getByText("jueves 10 de diciembre de 2026")).toBeInTheDocument();
+    expect(ver.getByText("2:30 p. m. (hora de Colombia)")).toBeInTheDocument();
+    expect(ver.getByRole("link", { name: "300 111 2233" })).toHaveAttribute(
+      "href",
+      "tel:3001112233",
+    );
+
+    fireEvent.click(ver.getByRole("button", { name: "Cerrar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("una selección anterior, sin citación guardada, remite al correo", async () => {
+    fetchSimulado.mockReturnValue(respuestaJson([{ ...SELECCIONADA, citacion: null }]));
+    render(<MisPostulaciones />);
+
+    fireEvent.click(await screen.findByRole("button", { name: /Detalle o citación/ }));
+
+    expect(await screen.findByText(/se enviaron a su correo/)).toBeInTheDocument();
   });
 });
 

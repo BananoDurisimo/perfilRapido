@@ -1,8 +1,9 @@
 """Orden de las vacantes según el perfil del candidato (RF-07).
 
 Es una comparación de palabras, determinista y sin IA: no usa el análisis de las
-postulaciones ni atributos protegidos. Solo cambia el orden en que el candidato ve las
-ofertas; nunca oculta ninguna ni interviene en la selección (Constitución 5.3).
+postulaciones ni atributos protegidos. La API devuelve todas con la marca de recomendada;
+la pantalla del candidato muestra por defecto solo las recomendadas (relacionadas con su
+hoja de vida) y deja ver todas. No interviene en la selección (Constitución 5.3).
 
 Se comparan los textos originales y sus traducciones, para que una hoja de vida en inglés
 también encuentre las ofertas escritas en español. Cuenta la versión que más se parezca.

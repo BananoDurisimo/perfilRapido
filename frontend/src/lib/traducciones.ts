@@ -550,6 +550,24 @@ export const INGLES: Record<string, string> = {
   "{cantidad} nuevas esta semana": "{cantidad} new this week",
   "Ver todas las postulaciones": "View all applications",
   "Recomendada para su perfil": "Recommended for your profile",
+  "Relacionadas con su hoja de vida": "Related to your résumé",
+  "Qué vacantes mostrar": "Which job openings to show",
+  "Relacionadas con mi hoja de vida ({cantidad})": "Related to my résumé ({cantidad})",
+  "Todas ({cantidad})": "All ({cantidad})",
+  "Buscar en todas las vacantes": "Search all job openings",
+  "Detalle o citación": "Details or appointment",
+  "Detalle o citación de {cargo}": "Details or appointment for {cargo}",
+  "¡Felicitaciones! Tu postulación fue seleccionada":
+    "Congratulations! Your application was selected",
+  "El equipo de selección revisó tu postulación a {cargo} y decidió seleccionarte. Te esperamos en este encuentro:":
+    "The recruitment team reviewed your application for {cargo} and decided to select you. We look forward to seeing you at this meeting:",
+  "{hora} (hora de Colombia)": "{hora} (Colombia time)",
+  "Si no puedes asistir o tienes preguntas, comunícate al teléfono indicado.":
+    "If you cannot attend or have questions, call the phone number above.",
+  "Los datos de la citación se enviaron a su correo. Esta selección es anterior a que se guardaran también aquí.":
+    "The appointment details were sent to your email. This selection was made before they were also saved here.",
+  Cerrar: "Close",
+  Dirección: "Address",
   "Estado actualizado. Enviamos el correo al candidato.":
     "Status updated. We sent the email to the candidate.",
   "Seleccionar a {nombre}": "Select {nombre}",

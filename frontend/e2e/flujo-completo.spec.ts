@@ -111,11 +111,12 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await expect(candidata.getByLabel("Experiencia")).not.toHaveValue(/casada/);
 
   await candidata.goto("/vacantes");
-  // La búsqueda filtra al escribir y la vacante que encaja con su perfil va marcada.
+  // Con hoja de vida se ven solo las vacantes relacionadas, y la búsqueda filtra al escribir.
+  await expect(
+    candidata.getByRole("button", { name: /^Relacionadas con mi hoja de vida/ }),
+  ).toHaveAttribute("aria-pressed", "true");
   await candidata.getByLabel("Buscar por palabra clave").fill(cargo.toLowerCase());
-  await expect(candidata.getByRole("listitem").filter({ hasText: cargo })).toContainText(
-    "Recomendada para su perfil",
-  );
+  await expect(candidata.getByRole("link", { name: cargo })).toBeVisible();
   await candidata.getByRole("link", { name: cargo }).click();
   // La lista ya muestra la primera vacante a la derecha: se espera a la elegida.
   await expect(candidata).toHaveURL(/\/vacantes\/\d+$/);
