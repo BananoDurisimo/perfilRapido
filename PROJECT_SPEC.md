@@ -6,7 +6,7 @@
 | Campo | Valor |
 |---|---|
 | Proyecto | PerfilRápido |
-| Versión | 1.8 |
+| Versión | 1.9 |
 | Responsable | Mariana López (Product Owner), Vicente Rios (Líder técnico), Felipe Echeverri (Responsable de datos y privacidad) |
 | Fecha | 03-12-2026 |
 | Estado | Aprobado |
@@ -104,7 +104,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ### RF-07 — Consulta de vacantes publicadas
 
-- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La búsqueda filtra a medida que se escribe y los textos se muestran en el idioma de la interfaz. Si el candidato cargó su hoja de vida, primero van las vacantes que más se parecen a su perfil (habilidades, experiencia y formación, sin atributos protegidos ni IA); ninguna se oculta. La página de inicio muestra un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro o, con sesión de candidato, a la vacante.
+- **Descripción:** permitir al candidato listar y buscar por palabra clave las vacantes publicadas, con la lista a la izquierda y la información completa a la derecha. La búsqueda filtra a medida que se escribe y los textos se muestran en el idioma de la interfaz. Si el candidato cargó su hoja de vida, por defecto solo ve las vacantes relacionadas con ella: las que comparten habilidades, experiencia o formación con su perfil (comparación de palabras, sin atributos protegidos ni IA). Con un clic ve todas, con las relacionadas primero. Si ninguna se relaciona, o no hay hoja de vida, se muestran todas. La página de inicio muestra un carrusel con máximo 5 vacantes publicadas recientes que lleva al registro o, con sesión de candidato, a la vacante.
 - **Lectura en voz alta:** el detalle tiene el botón "Escuchar toda la vacante", que lee solo esa vacante (cargo, resumen de la oferta, descripción, habilidades, formación, experiencia y cómo postularse) en el idioma de sus textos, con controles para pausar, continuar, volver al inicio y detener, utilizables con teclado y lector de pantalla. Los datos que la vacante no tiene se omiten. Solo se usan voces instaladas en el dispositivo: no se graba ni se envía nada a servicios externos. Si el navegador no lo admite o no hay voz en ese idioma, se informa.
 - **Entrada:** palabra clave opcional.
 - **Salida:** listado y detalle de vacantes publicadas.
@@ -135,7 +135,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ### RF-12 — Estado de postulaciones
 
-- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. Cuando el reclutador cambia un estado, el menú muestra un punto y la postulación se resalta hasta que el candidato la ve.
+- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. Cuando el reclutador cambia un estado, el menú muestra un punto y la postulación se resalta hasta que el candidato la ve. Una postulación seleccionada tiene el botón "Detalle o citación", que muestra la misma información del correo de la decisión (mensaje, dirección, fecha, hora y teléfono del encuentro); por eso esos datos del encuentro se guardan con la postulación.
 - **Entrada:** candidato autenticado.
 - **Salida:** listado con vacante, fecha y estado.
 
@@ -446,3 +446,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.6 | 03-12-2026 | Los perfiles para revisar salen del dashboard al cambiar el estado de la postulación (RF-15). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.7 | 03-12-2026 | Correo con la decisión del reclutador y los datos del encuentro (RF-15, CP-17, Constitución 1.3, política de datos 1.1). Aprobada por Mariana López (Product Owner), Vicente Rios (Líder técnico) y Felipe Echeverri (Responsable de datos) el 03-12-2026 | Equipo PerfilRápido |
 | 1.8 | 03-12-2026 | Lectura en voz alta de la vacante y sección "Cómo postularse" (RF-07, CP-18). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
+| 1.9 | 04-12-2026 | Solo vacantes relacionadas con la hoja de vida, con opción de ver todas (RF-07); botón "Detalle o citación" con la información del correo de selección (RF-12). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
