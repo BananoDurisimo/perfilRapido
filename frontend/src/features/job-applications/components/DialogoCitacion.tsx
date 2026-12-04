@@ -71,13 +71,13 @@ export function DialogoCitacion({
   }, []);
 
   const datos = citacion && [
-    { titulo: "Dirección", valor: citacion.direccion },
     { titulo: "Fecha", valor: fechaDeCitacion(citacion.fecha, idioma) },
     {
       titulo: "Hora",
       valor: t("{hora} (hora de Colombia)", { hora: horaDeCitacion(citacion.hora, idioma) }),
     },
-    { titulo: "Teléfono", valor: citacion.telefono, telefono: true },
+    { titulo: "Lugar", valor: citacion.direccion },
+    { titulo: "Teléfono de contacto", valor: citacion.telefono, telefono: true },
   ];
 
   return (
@@ -117,7 +117,7 @@ export function DialogoCitacion({
             </p>
             <dl className="divide-y divide-slate-200 border-y border-slate-200">
               {datos.map(({ titulo, valor, telefono }) => (
-                <div key={titulo} className="grid gap-1 py-2.5 sm:grid-cols-[7rem_1fr] sm:gap-3">
+                <div key={titulo} className="grid gap-1 py-2.5 sm:grid-cols-[9rem_1fr] sm:gap-3">
                   <dt className="text-sm text-slate-600">{t(titulo)}</dt>
                   <dd className="font-semibold [overflow-wrap:anywhere]">
                     {telefono ? (

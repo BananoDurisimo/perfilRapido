@@ -135,7 +135,7 @@ Desarrollar una aplicación web en la que los candidatos se registren y se postu
 
 ### RF-12 — Estado de postulaciones
 
-- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. Cuando el reclutador cambia un estado, el menú muestra un punto y la postulación se resalta hasta que el candidato la ve. Una postulación seleccionada tiene el botón "Detalle o citación", que muestra la misma información del correo de la decisión (mensaje, dirección, fecha, hora y teléfono del encuentro); por eso esos datos del encuentro se guardan con la postulación.
+- **Descripción:** permitir al candidato consultar sus postulaciones sin mostrar el análisis ni el nivel de coincidencia. Cuando el reclutador cambia un estado, el menú muestra un punto y la postulación se resalta hasta que el candidato la ve. Una postulación seleccionada tiene el botón "Citación", que muestra la información del correo de la decisión con los datos que escribió el reclutador al seleccionarlo (fecha, hora, lugar y teléfono de contacto); por eso esos datos del encuentro se guardan con la postulación.
 - **Entrada:** candidato autenticado.
 - **Salida:** listado con vacante, fecha y estado.
 
@@ -446,4 +446,4 @@ Una aplicación web en la que los candidatos se registran, cargan su hoja de vid
 | 1.6 | 03-12-2026 | Los perfiles para revisar salen del dashboard al cambiar el estado de la postulación (RF-15). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
 | 1.7 | 03-12-2026 | Correo con la decisión del reclutador y los datos del encuentro (RF-15, CP-17, Constitución 1.3, política de datos 1.1). Aprobada por Mariana López (Product Owner), Vicente Rios (Líder técnico) y Felipe Echeverri (Responsable de datos) el 03-12-2026 | Equipo PerfilRápido |
 | 1.8 | 03-12-2026 | Lectura en voz alta de la vacante y sección "Cómo postularse" (RF-07, CP-18). Aprobada por Mariana López (Product Owner) y Vicente Rios (Líder técnico) el 03-12-2026 | Equipo PerfilRápido |
-| 1.9 | 04-12-2026 | Solo vacantes relacionadas con la hoja de vida, con opción de ver todas (RF-07); botón "Detalle o citación" con la información del correo de selección (RF-12). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
+| 1.9 | 04-12-2026 | Solo vacantes relacionadas con la hoja de vida, con opción de ver todas (RF-07); botón "Citación" con la información del correo de selección (RF-12). Aprobación pendiente: Product Owner y Líder técnico | Equipo PerfilRápido |
