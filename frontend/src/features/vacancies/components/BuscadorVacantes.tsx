@@ -28,9 +28,9 @@ import { Aviso, ESTILO_FILTRO, EstadoVacio, Esqueleto, Titulo } from "@/componen
 import { FichaVacante } from "@/features/vacancies/components/FichaVacante";
 import { InsigniaRecomendada } from "@/features/vacancies/components/InsigniaRecomendada";
 import { datosDelResumen } from "@/features/vacancies/components/ResumenOferta";
-import { api, mensajeDeError } from "@/lib/api";
 import type { Vacante } from "@/lib/esquemas";
 import { coincideBusqueda, enIdioma, textoBuscable } from "@/lib/ofertas";
+import { useConsulta } from "@/lib/useConsulta";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
 type Listado = { todas: Vacante[]; visibles: Vacante[] };
@@ -110,21 +110,7 @@ export function BuscadorVacantes({ children }: { children?: ReactNode }) {
   const enDetalle = segmento !== null;
   const detalle = useRef<HTMLElement>(null);
   const [busqueda, setBusqueda] = useState("");
-  const [vacantes, setVacantes] = useState<Vacante[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const control = new AbortController();
-    api<Vacante[]>("/vacantes", { señal: control.signal })
-      .then((datos) => {
-        setVacantes(datos);
-        setError(null);
-      })
-      .catch((e) => {
-        if (!control.signal.aborted) setError(mensajeDeError(e));
-      });
-    return () => control.abort();
-  }, []);
+  const { datos: vacantes, error } = useConsulta<Vacante[]>("/vacantes");
 
   // Cada vacante se lee desde el principio: la posición era la de la lista o la anterior.
   useEffect(() => {

@@ -36,3 +36,9 @@ app.include_router(candidatos.router)
 app.include_router(postulaciones.router_candidato)
 app.include_router(postulaciones.router_reclutador)
 app.include_router(auditoria.router)
+
+
+@app.get("/salud", include_in_schema=False)
+def salud() -> dict[str, str]:
+    """Chequeo de salud de Render: liviano, sin generar el esquema OpenAPI."""
+    return {"estado": "ok"}

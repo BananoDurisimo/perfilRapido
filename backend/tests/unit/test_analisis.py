@@ -6,7 +6,7 @@ Ninguna prueba llama a la API real.
 import json
 import re
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -211,6 +211,12 @@ class RepositorioAnalisisEnMemoria:
             a.id, a.postulacion_id, estado, a.fecha_actualizacion
         )
 
+    def tomar(self, postulacion_id):
+        if not self.analisis[postulacion_id].reintentable:
+            return False
+        self.cambiar_estado(postulacion_id, EstadoAnalisis.EN_PROCESAMIENTO)
+        return True
+
     def guardar_resultado(self, postulacion_id, resultado):
         self.estados.append(EstadoAnalisis.COMPLETADO)
         a = self.analisis[postulacion_id]
@@ -262,3 +268,23 @@ def test_una_respuesta_invalida_deja_el_analisis_con_error(error):
     assert analisis.estado == EstadoAnalisis.ERROR
     assert analisis.reintentable
     assert analisis.resultado is None
+
+
+def test_un_analisis_colgado_en_procesamiento_se_puede_reintentar():
+    hace = datetime.now(UTC)
+    reciente = Analisis(1, 1, EstadoAnalisis.EN_PROCESAMIENTO, hace - timedelta(minutes=2))
+    colgado = Analisis(1, 1, EstadoAnalisis.EN_PROCESAMIENTO, hace - timedelta(minutes=30))
+
+    assert not reciente.reintentable
+    assert colgado.reintentable
+
+
+def test_no_se_analiza_dos_veces_si_otro_proceso_ya_lo_tomo():
+    repo = RepositorioAnalisisEnMemoria(datos={1: DATOS})
+    repo.analisis[1] = Analisis(1, 1, EstadoAnalisis.EN_PROCESAMIENTO, datetime.now(UTC))
+    proveedor = ProveedorSimulado(RESULTADO)
+
+    analisis = ServicioAnalisis(repo, proveedor, Anonimizador()).analizar(1)
+
+    assert analisis.estado == EstadoAnalisis.EN_PROCESAMIENTO
+    assert proveedor.mensajes == []

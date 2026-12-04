@@ -11,6 +11,9 @@ from datetime import date, datetime, time
 
 from app.domain.analysis.entities import Analisis, EstadoAnalisis, NivelCoincidencia
 
+# Máximo de postulaciones por consulta del reclutador: la respuesta nunca crece sin límite.
+MAXIMO_POR_PAGINA = 500
+
 
 class EstadoPostulacion(enum.StrEnum):
     RECIBIDA = "recibida"

@@ -204,5 +204,13 @@ class RepositorioUsuariosSQL:
             .values(usado=True)
         )
 
+    def borrar_tokens_vencidos(self, ahora: datetime) -> int:
+        """Borra los enlaces y sesiones vencidos. Un token usado pero vigente se conserva:
+        sirve para detectar la reutilización de un token de renovación rotado."""
+        resultado = self._sesion.execute(
+            delete(models.TokenCuenta).where(models.TokenCuenta.fecha_vencimiento < ahora)
+        )
+        return resultado.rowcount
+
     def confirmar(self) -> None:
         self._sesion.commit()

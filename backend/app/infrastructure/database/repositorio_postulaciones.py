@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.domain.job_applications.entities import (
+    MAXIMO_POR_PAGINA,
     DetallePostulacion,
     EstadoPostulacion,
     Postulacion,
@@ -42,10 +43,12 @@ class RepositorioPostulacionesSQL:
         self._sesion.refresh(fila)
         return _a_entidad(fila)
 
-    def obtener(self, postulacion_id: int) -> Postulacion | None:
-        fila = self._sesion.get(models.Postulacion, postulacion_id)
-        if fila is not None:
-            self._sesion.refresh(fila)
+    def obtener(self, postulacion_id: int, bloquear: bool = False) -> Postulacion | None:
+        # Con bloquear, la fila queda reservada hasta confirmar: un segundo cambio de estado
+        # simultáneo espera y ve el estado nuevo (no se envía el correo dos veces).
+        fila = self._sesion.get(
+            models.Postulacion, postulacion_id, with_for_update=bloquear, populate_existing=True
+        )
         return _a_entidad(fila) if fila else None
 
     def listar_del_candidato(self, candidato_id: int) -> list[PostulacionDelCandidato]:
@@ -93,22 +96,32 @@ class RepositorioPostulacionesSQL:
         )
 
     def listar_de_vacante(
-        self, vacante_id: int, estado: EstadoPostulacion | None = None
+        self,
+        vacante_id: int,
+        estado: EstadoPostulacion | None = None,
+        limite: int = MAXIMO_POR_PAGINA,
+        desplazamiento: int = 0,
     ) -> list[PostulacionParaReclutador]:
         consulta = (
             self._consulta_para_reclutador()
             .where(models.Postulacion.vacante_id == vacante_id)
             .order_by(models.Postulacion.fecha.asc(), models.Postulacion.id.asc())
+            .limit(limite)
+            .offset(desplazamiento)
         )
         if estado is not None:
             consulta = consulta.where(models.Postulacion.estado == estado)
         return self._filas_para_reclutador(consulta)
 
-    def listar_de_reclutador(self, reclutador_id: int) -> list[PostulacionParaReclutador]:
+    def listar_de_reclutador(
+        self, reclutador_id: int, limite: int = MAXIMO_POR_PAGINA, desplazamiento: int = 0
+    ) -> list[PostulacionParaReclutador]:
         return self._filas_para_reclutador(
             self._consulta_para_reclutador()
             .where(models.Vacante.reclutador_id == reclutador_id)
             .order_by(models.Postulacion.fecha.desc(), models.Postulacion.id.desc())
+            .limit(limite)
+            .offset(desplazamiento)
         )
 
     @staticmethod

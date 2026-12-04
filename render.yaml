@@ -16,13 +16,16 @@ services:
     runtime: python
     plan: free
     rootDir: backend
-    buildCommand: pip install -e .
+    # Versiones exactas de requirements.txt: cada despliegue instala lo mismo que probó la CI.
+    buildCommand: pip install -r requirements.txt && pip install --no-deps -e .
     # Migraciones y administrador inicial en cada arranque (el plan gratuito no tiene consola).
+    # El trabajo con la IA (traducciones pendientes y análisis sin terminar) corre en segundo
+    # plano para no retrasar el arranque.
     startCommand: >-
       python -m app.interfaces.cli.preparar_despliegue &&
+      { python -m app.interfaces.cli.reintentar_analisis & } &&
       uvicorn app.main:app --host 0.0.0.0 --port $PORT
-      --proxy-headers --forwarded-allow-ips="*"
-    healthCheckPath: /openapi.json
+    healthCheckPath: /salud
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.11"
@@ -31,6 +34,10 @@ services:
           name: perfilrapido-db
           property: connectionString
       - key: JWT_SECRET_KEY
+        generateValue: true
+      # Clave compartida con el frontend para aceptar la IP real del navegador en los
+      # límites de intentos (sin ella, todos los usuarios compartirían la IP de Next.js).
+      - key: CLAVE_PROXY
         generateValue: true
       - key: ANTHROPIC_API_KEY
         sync: false
@@ -68,3 +75,8 @@ services:
       # (en el plan gratuito los servicios no reciben tráfico por la red privada).
       - key: API_BASE_URL
         sync: false
+      - key: CLAVE_PROXY
+        fromService:
+          type: web
+          name: perfilrapido-api
+          envVarKey: CLAVE_PROXY

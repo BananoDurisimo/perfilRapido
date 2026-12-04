@@ -5,7 +5,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
-import { llamarApi } from "@/lib/api-servidor";
+import { cabecerasDelCliente, llamarApi } from "@/lib/api-servidor";
 import { mismoOrigen } from "@/lib/csrf";
 import { guardarSesion, type DatosSesion } from "@/lib/sesion";
 
@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
 
   const respuesta = await llamarApi("/auth/login", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...cabecerasDelCliente(request) },
     body: await request.text(),
   });
   const datos = await respuesta.json().catch(() => null);

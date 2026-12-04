@@ -3,7 +3,7 @@
 from datetime import date, datetime, time
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.application.analysis.analizar import ServicioAnalisis
@@ -11,6 +11,7 @@ from app.application.job_applications.postulaciones import ServicioPostulaciones
 from app.domain.analysis.entities import Analisis
 from app.domain.analysis.ports import ProveedorIA
 from app.domain.job_applications.entities import (
+    MAXIMO_POR_PAGINA,
     Encuentro,
     EstadoPostulacion,
     PostulacionDelCandidato,
@@ -30,6 +31,8 @@ ServicioDeAnalisis = Annotated[ServicioAnalisis, Depends(obtener_servicio_analis
 Proveedor = Annotated[ProveedorIA, Depends(obtener_proveedor_ia)]
 Candidato = Annotated[Usuario, Depends(requerir_rol(NombreRol.CANDIDATO))]
 Reclutador = Annotated[Usuario, Depends(requerir_rol(NombreRol.RECLUTADOR))]
+Limite = Annotated[int, Query(ge=1, le=MAXIMO_POR_PAGINA)]
+Desplazamiento = Annotated[int, Query(ge=0)]
 
 router_candidato = APIRouter(prefix="/candidato/postulaciones", tags=["Postulaciones (candidato)"])
 router_reclutador = APIRouter(prefix="/reclutador", tags=["Postulaciones (reclutador)"])
@@ -253,20 +256,28 @@ def postulaciones_de_vacante(
     reclutador: Reclutador,
     servicio: Servicio,
     estado: EstadoPostulacion | None = None,
+    limite: Limite = MAXIMO_POR_PAGINA,
+    desplazamiento: Desplazamiento = 0,
 ) -> list[PostulacionReclutadorSalida]:
     return [
         PostulacionReclutadorSalida.desde(p)
-        for p in servicio.listar_de_vacante(reclutador.id, vacante_id, estado)
+        for p in servicio.listar_de_vacante(
+            reclutador.id, vacante_id, estado, limite, desplazamiento
+        )
     ]
 
 
 @router_reclutador.get("/postulaciones", response_model=list[PostulacionReclutadorSalida])
 def postulaciones_del_reclutador(
-    reclutador: Reclutador, servicio: Servicio
+    reclutador: Reclutador,
+    servicio: Servicio,
+    limite: Limite = MAXIMO_POR_PAGINA,
+    desplazamiento: Desplazamiento = 0,
 ) -> list[PostulacionReclutadorSalida]:
-    """Las de todas sus vacantes (dashboard y página de postulaciones)."""
+    """Las de todas sus vacantes (dashboard y página de postulaciones), por páginas."""
     return [
-        PostulacionReclutadorSalida.desde(p) for p in servicio.listar_de_reclutador(reclutador.id)
+        PostulacionReclutadorSalida.desde(p)
+        for p in servicio.listar_de_reclutador(reclutador.id, limite, desplazamiento)
     ]
 
 

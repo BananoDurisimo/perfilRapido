@@ -77,8 +77,10 @@ O con un PostgreSQL instalado, creando una base vacía llamada `perfilrapido`.
 cd backend
 python -m venv .venv
 .venv\Scripts\activate          # Windows; en Linux o macOS: source .venv/bin/activate
-pip install -e ".[dev]"
+pip install -r requirements.txt && pip install --no-deps -e .
 ```
+
+`requirements.txt` fija la versión exacta de cada dependencia (la misma en Render y en la CI). Para actualizarlas, edite `pyproject.toml` y regenere el archivo con el comando de su encabezado.
 
 Cree `backend/.env` a partir de [`.env.example`](.env.example) (raíz del repositorio) con al menos:
 
@@ -113,6 +115,8 @@ Cree `frontend/.env.local` con:
 API_BASE_URL=http://localhost:8000
 ```
 
+Opcional: defina la misma `CLAVE_PROXY` en `backend/.env` y en `frontend/.env.local` para que los límites de intentos usen la IP de cada navegador.
+
 Y arranque:
 
 ```bash
@@ -126,9 +130,9 @@ La aplicación local queda en `http://localhost:3000`. Ingrese en `http://localh
 | Comando (en `backend/`) | Para qué |
 |---|---|
 | `python -m app.interfaces.cli.crear_administrador --nombre ... --correo ...` | Crear un administrador (la contraseña se pide por teclado o se toma de `ADMIN_CONTRASENA`). |
-| `python -m app.interfaces.cli.reintentar_analisis` | Reintentar los análisis pendientes o con error (por ejemplo, tras reiniciar el servidor). |
-| `python -m app.interfaces.cli.borrar_inactivos` | Borrar candidatos con más de 12 meses de inactividad (lo hace a diario un flujo de GitHub Actions). |
-| `python -m app.interfaces.cli.preparar_despliegue` | Migraciones y administrador inicial desde variables de entorno (lo usa Render al arrancar). |
+| `python -m app.interfaces.cli.reintentar_analisis` | Traducir las vacantes pendientes y reintentar los análisis pendientes, con error o que quedaron a medias tras reiniciar el servidor (Render lo ejecuta en segundo plano al arrancar). |
+| `python -m app.interfaces.cli.borrar_inactivos` | Borrar candidatos con más de 12 meses de inactividad y los tokens vencidos (lo hace a diario un flujo de GitHub Actions). |
+| `python -m app.interfaces.cli.preparar_despliegue` | Migraciones y administrador inicial desde variables de entorno (lo usa Render al arrancar; no llama a la IA). |
 
 ## Variables de entorno
 
@@ -146,6 +150,7 @@ La plantilla completa está en [`.env.example`](.env.example). El backend lee `b
 | `ADMIN_CORREO`, `ADMIN_CONTRASENA`, `ADMIN_NOMBRE` | API | No | Administrador inicial que crea `preparar_despliegue`. |
 | `PROVEEDOR_IA=simulado`, `CORREO_SIMULADO_ARCHIVO` | API | Solo pruebas | Claude y Brevo simulados para las pruebas de extremo a extremo. Nunca en producción. |
 | `API_BASE_URL` | Frontend | Sí | URL de la API vista desde el servidor de Next.js. |
+| `CLAVE_PROXY` | API y frontend | En producción | Clave compartida (la misma en los dos). Con ella la API acepta la IP real del navegador que envía Next.js para los límites de intentos; sin ella, todos los usuarios cuentan como una sola IP. Render la genera y la copia sola. |
 
 Nunca suba archivos `.env` al repositorio (ya están en `.gitignore`).
 
@@ -173,7 +178,9 @@ La [CI de GitHub Actions](https://github.com/BananoDurisimo/perfilRapido/actions
 
 - **Plan gratuito de Render:** la base de datos vence a los 30 días y los servicios se suspenden sin uso (la primera petición tarda). Para la entrega final se recomienda un plan de pago.
 - **Límite de intentos en memoria:** sirve con una instancia de la API; con varias, cada una cuenta por separado.
-- **Análisis en segundo plano:** si el servidor se reinicia durante un análisis, queda pendiente; se reintenta desde el detalle de la postulación o con `reintentar_analisis`.
+- **Análisis en segundo plano:** si el servidor se reinicia durante un análisis, queda "en procesamiento"; pasados 10 minutos se puede reintentar desde el detalle de la postulación, y al arrancar la API se reintenta solo (`reintentar_analisis`).
+- **Sesión con varias instancias del frontend:** las renovaciones simultáneas de la sesión se agrupan en la memoria de Next.js; con más de una instancia habría que dar en la API un margen de segundos al token rotado.
+- **Listados del reclutador:** devuelven como máximo 500 postulaciones por consulta (`limite` y `desplazamiento` para pedir las siguientes).
 - **Correo de la decisión:** si Brevo no responde, el estado no cambia y se reintenta. Para corregir un encuentro ya enviado, pase la postulación a "En revisión" y selecciónela de nuevo (se envía otro correo). Las cuentas de demostración no reciben correos.
 - **Lectura en voz alta:** solo usa voces instaladas en el dispositivo, para no enviar el texto a otros servicios. Si no hay una en el idioma, se avisa.
 - **Anonimizador por reglas:** no detecta el género implícito en la forma de una palabra ("ingeniera"/"ingeniero") ni atributos escritos de formas no previstas. Las reglas y su conjunto de pruebas se amplían en [`backend/app/infrastructure/anonymization/`](backend/app/infrastructure/anonymization/) y [`backend/tests/fixtures/hojas_de_vida.py`](backend/tests/fixtures/hojas_de_vida.py).

@@ -106,18 +106,28 @@ class ServicioPerfil:
         """El candidato corrige los datos extraídos (RF-10).
 
         Lo que escribe pasa por el mismo filtro que la hoja de vida: no se guardan
-        atributos protegidos ni líneas con instrucciones para la IA. La corrección
-        manual no quita la marca `requiere_revision`: la decide el reclutador.
+        atributos protegidos ni líneas con instrucciones para la IA. Si escribió
+        instrucciones, el perfil queda marcado para revisión, igual que al cargar la hoja de
+        vida. La corrección manual no quita la marca: la decide el reclutador.
         """
         actual = self.obtener(usuario_id)
+        hubo_instrucciones = False
 
         def limpiar(texto: str | None) -> str | None:
+            nonlocal hubo_instrucciones
             if not texto:
                 return None
-            lineas = [linea for linea in texto.splitlines() if not es_instruccion(linea)]
-            return self._seccion(lineas)
+            lineas = texto.splitlines()
+            limpias = [linea for linea in lineas if not es_instruccion(linea)]
+            hubo_instrucciones |= len(limpias) < len(lineas)
+            return self._seccion(limpias)
 
-        habilidades = [normalizar_habilidad(h) for h in cambios.habilidades]
+        habilidades = []
+        for habilidad in cambios.habilidades:
+            if es_instruccion(habilidad):
+                hubo_instrucciones = True
+            else:
+                habilidades.append(normalizar_habilidad(habilidad))
         datos = DatosPerfil(
             telefono=(cambios.telefono or "").strip()[:30] or None,
             formacion=limpiar(cambios.formacion),
@@ -129,8 +139,9 @@ class ServicioPerfil:
                 if 2 <= len(h) <= 60 and self._filtro.filtrar_atributos_protegidos(h) == h
             ],
         )
+        requiere_revision = actual.requiere_revision or hubo_instrucciones
         perfil = self._repo.guardar_perfil(
-            usuario_id, datos, actual.requiere_revision, None, self._reloj.ahora()
+            usuario_id, datos, requiere_revision, None, self._reloj.ahora()
         )
         self._auditar(usuario_id, Operacion.MODIFICACION, perfil.candidato_id)
         self._repo.confirmar()

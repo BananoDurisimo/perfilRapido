@@ -6,7 +6,7 @@
  */
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import { IconoUsuarios } from "@/components/iconos";
 import { Aviso, BarraFiltros, Esqueleto, EstadoVacio, Seleccion, Titulo } from "@/components/ui";
@@ -19,13 +19,13 @@ import {
   useFiltrosPostulaciones,
 } from "@/features/job-applications/components/FiltrosPostulaciones";
 import { TablaPostulaciones } from "@/features/job-applications/components/TablaPostulaciones";
-import { api, mensajeDeError } from "@/lib/api";
 import {
   ETIQUETAS_ESTADO_POSTULACION,
   type EstadoPostulacion,
   type PostulacionReclutador,
 } from "@/lib/esquemas";
 import { cargoEnIdioma } from "@/lib/ofertas";
+import { useConsulta } from "@/lib/useConsulta";
 import { useIdioma, useTexto } from "@/lib/useTexto";
 
 export function PostulacionesReclutador() {
@@ -39,27 +39,17 @@ function Listado({ parametros }: { parametros: { get(nombre: string): string | n
   const idioma = useIdioma();
   const estadoInicial = parametros.get("estado") ?? "";
   const categoria = parametros.get("analisis");
-  const [postulaciones, setPostulaciones] = useState<PostulacionReclutador[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    datos: postulaciones,
+    setDatos: setPostulaciones,
+    error,
+  } = useConsulta<PostulacionReclutador[]>("/reclutador/postulaciones");
   const [vacante, setVacante] = useState("");
   const [estado, setEstado] = useState<EstadoPostulacion | "">(
     Object.hasOwn(ETIQUETAS_ESTADO_POSTULACION, estadoInicial)
       ? (estadoInicial as EstadoPostulacion)
       : "",
   );
-
-  useEffect(() => {
-    const control = new AbortController();
-    api<PostulacionReclutador[]>("/reclutador/postulaciones", { señal: control.signal })
-      .then((datos) => {
-        setPostulaciones(datos);
-        setError(null);
-      })
-      .catch((e) => {
-        if (!control.signal.aborted) setError(mensajeDeError(e));
-      });
-    return () => control.abort();
-  }, []);
 
   const filtradas = useMemo(
     () =>

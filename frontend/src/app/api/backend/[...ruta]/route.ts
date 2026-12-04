@@ -11,7 +11,7 @@
 
 import { NextResponse, type NextRequest } from "next/server";
 
-import { errorJson, llamarApi } from "@/lib/api-servidor";
+import { cabecerasDelCliente, errorJson, llamarApi } from "@/lib/api-servidor";
 import { mismoOrigen } from "@/lib/csrf";
 import {
   borrarSesion,
@@ -23,6 +23,8 @@ import {
 
 const RUTAS_BLOQUEADAS = ["auth/login", "auth/renovar", "auth/cerrar-sesion"];
 const CABECERAS_REENVIADAS = ["content-type", "x-nombre-archivo", "accept"];
+// La API acepta hojas de vida de hasta 5 MB; esto solo evita cargar en memoria algo enorme.
+const LIMITE_CUERPO = 6 * 1024 * 1024;
 
 type Contexto = { params: Promise<{ ruta: string[] }> };
 
@@ -42,7 +44,13 @@ async function reenviar(request: NextRequest, contexto: Contexto): Promise<Respo
     const valor = request.headers.get(nombre);
     if (valor) cabeceras.set(nombre, valor);
   }
-  const cuerpo = ["GET", "HEAD"].includes(request.method) ? undefined : await request.arrayBuffer();
+  for (const [nombre, valor] of Object.entries(cabecerasDelCliente(request))) {
+    cabeceras.set(nombre, valor);
+  }
+  const cuerpo = ["GET", "HEAD"].includes(request.method) ? undefined : await leerCuerpo(request);
+  if (cuerpo === null) {
+    return errorJson(413, "ARCHIVO_DEMASIADO_GRANDE", "La hoja de vida no puede superar 5 MB.");
+  }
 
   const llamar = (token?: string) =>
     llamarApi(destino, { method: request.method, headers: cabeceras, body: cuerpo, token });
@@ -76,7 +84,58 @@ async function reenviar(request: NextRequest, contexto: Contexto): Promise<Respo
   return salida;
 }
 
-async function renovar(tokenRenovacion: string): Promise<DatosSesion | null> {
+/**
+ * Lee el cuerpo por partes y se detiene al pasar el límite (null), en lugar de cargar
+ * en memoria cualquier tamaño. Se guarda entero porque puede reenviarse dos veces.
+ */
+async function leerCuerpo(request: NextRequest): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (Number(request.headers.get("content-length")) > LIMITE_CUERPO) return null;
+  const lector = request.body?.getReader();
+  if (!lector) return new Uint8Array();
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > LIMITE_CUERPO) {
+      await lector.cancel();
+      return null;
+    }
+    partes.push(value);
+  }
+  const cuerpo = new Uint8Array(total);
+  let posicion = 0;
+  for (const parte of partes) {
+    cuerpo.set(parte, posicion);
+    posicion += parte.byteLength;
+  }
+  return cuerpo;
+}
+
+/**
+ * Renovaciones en curso o recién hechas, por token de renovación. Si varias peticiones
+ * llegan a la vez con el acceso vencido, todas usan la misma renovación: la API toma un
+ * token de renovación usado dos veces como robo y cierra todas las sesiones.
+ *
+ * ponytail: vive en la memoria de este proceso (una instancia de Next.js en Render); con
+ * varias instancias habría que dar en la API un margen de segundos al token rotado.
+ */
+const renovaciones = new Map<string, Promise<DatosSesion | null>>();
+const MARGEN_RENOVACION_MS = 30_000;
+
+function renovar(tokenRenovacion: string): Promise<DatosSesion | null> {
+  let renovacion = renovaciones.get(tokenRenovacion);
+  if (!renovacion) {
+    renovacion = pedirRenovacion(tokenRenovacion);
+    renovaciones.set(tokenRenovacion, renovacion);
+    const olvidar = () => renovaciones.delete(tokenRenovacion);
+    renovacion.then((sesion) => (sesion ? setTimeout(olvidar, MARGEN_RENOVACION_MS) : olvidar()));
+  }
+  return renovacion;
+}
+
+async function pedirRenovacion(tokenRenovacion: string): Promise<DatosSesion | null> {
   const respuesta = await llamarApi("/auth/renovar", {
     method: "POST",
     headers: { "Content-Type": "application/json" },

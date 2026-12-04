@@ -126,8 +126,10 @@ def _titulo(linea: str) -> tuple[str | None, str]:
         return None, ""
     cabeza, separador, resto = limpia.partition(":")
     candidato = _sin_tildes(cabeza).strip()
-    if candidato in _TITULO_A_SECCION and (separador or len(limpia) <= 40):
-        return _TITULO_A_SECCION[candidato], resto.strip()
+    # "Educación y formación", "Habilidades y competencias": cuenta el primer título.
+    seccion = _TITULO_A_SECCION.get(candidato) or _TITULO_A_SECCION.get(candidato.split(" y ")[0])
+    if seccion and (separador or len(limpia) <= 40):
+        return seccion, resto.strip()
     return None, ""
 
 

@@ -12,6 +12,22 @@ export function urlApi(ruta: string): string {
   return `${base}/${ruta.replace(/^\/+/, "")}`;
 }
 
+/**
+ * IP del navegador para los límites de intentos de la API. La API solo la acepta si
+ * llega con la clave compartida CLAVE_PROXY; sin ella, todas las peticiones contarían
+ * como una sola IP (la de este servidor).
+ *
+ * ponytail: se toma True-Client-IP (lo pone el proxy de Render) o el primer valor de
+ * X-Forwarded-For. Si el proveedor cambia, ajustar aquí qué cabecera es confiable.
+ */
+export function cabecerasDelCliente(request: Request): Record<string, string> {
+  const clave = process.env.CLAVE_PROXY;
+  const ip =
+    request.headers.get("true-client-ip") ||
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  return clave && ip ? { "X-Cliente-IP": ip, "X-Clave-Proxy": clave } : {};
+}
+
 /** Respuesta de error con el formato único de la API (T05). */
 export function errorJson(estado: number, codigo: string, mensaje: string): Response {
   return Response.json({ error: { codigo, mensaje, traza_id: null } }, { status: estado });

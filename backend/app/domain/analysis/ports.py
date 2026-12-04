@@ -48,6 +48,14 @@ class RepositorioAnalisis(Protocol):
 
     def cambiar_estado(self, postulacion_id: int, estado: EstadoAnalisis) -> None: ...
 
+    def tomar(self, postulacion_id: int) -> bool:
+        """Pasa a "en procesamiento" solo si es reintentable, de forma atómica.
+
+        Devuelve False si otro proceso ya lo tomó o ya está completado: así dos
+        reintentos a la vez no llaman dos veces a la IA.
+        """
+        ...
+
     def guardar_resultado(self, postulacion_id: int, resultado: ResultadoAnalisis) -> None:
         """Guarda el resultado y deja el análisis completado."""
         ...
@@ -55,7 +63,8 @@ class RepositorioAnalisis(Protocol):
     def guardar_traduccion(self, postulacion_id: int, traduccion: TraduccionAnalisis) -> None: ...
 
     def pendientes_o_con_error(self) -> list[int]:
-        """Ids de postulaciones cuyo análisis quedó pendiente o con error."""
+        """Ids de postulaciones cuyo análisis es reintentable (pendiente, con error o
+        en procesamiento desde hace más de PLAZO_PROCESAMIENTO)."""
         ...
 
     def confirmar(self) -> None: ...

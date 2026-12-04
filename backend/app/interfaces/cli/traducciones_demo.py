@@ -7,7 +7,8 @@ Las demás vacantes publicadas sin traducir (creadas antes de existir esta funci
 la IA no estaba disponible) se traducen con el proveedor configurado, con un límite de
 tiempo para no retrasar el arranque de la API.
 
-Lo usa preparar_despliegue en cada arranque; también se puede ejecutar a mano:
+Las de demostración las guarda preparar_despliegue en cada arranque y las pendientes las
+traduce reintentar_analisis en segundo plano. También se puede ejecutar a mano:
 
     python -m app.interfaces.cli.traducciones_demo
 """

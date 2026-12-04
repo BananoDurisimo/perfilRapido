@@ -5,6 +5,7 @@
 - T08 (RF-04): recuperación de contraseña.
 """
 
+import secrets
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, status
@@ -16,6 +17,7 @@ from app.domain.users.entities import ParTokens, Usuario, normalizar_correo
 from app.domain.users.errors import CredencialesInvalidas, EnlaceInvalido
 from app.interfaces.api.dependencies import (
     Limitadores,
+    obtener_configuracion,
     obtener_limitadores,
     obtener_servicio_recuperacion,
     obtener_servicio_registro,
@@ -44,8 +46,23 @@ Limites = Annotated[Limitadores, Depends(obtener_limitadores)]
 Recuperacion = Annotated[ServicioRecuperacion, Depends(obtener_servicio_recuperacion)]
 
 
-def _ip(request: Request) -> str:
+def ip_del_cliente(request: Request, clave_proxy: str) -> str:
+    """IP del navegador para los límites de intentos.
+
+    El navegador habla con Next.js, no con la API: sin esto todas las peticiones
+    llegarían con la IP del servidor de Next.js y compartirían un solo límite. Next.js
+    envía la IP real con la clave compartida CLAVE_PROXY; sin la clave (o si no coincide)
+    se usa la IP de la conexión, que el cliente no puede falsificar.
+    """
+    ip = request.headers.get("x-cliente-ip", "").strip()
+    enviada = request.headers.get("x-clave-proxy", "")
+    if clave_proxy and ip and secrets.compare_digest(enviada.encode(), clave_proxy.encode()):
+        return ip[:64]
     return request.client.host if request.client else "desconocida"
+
+
+def _ip(request: Request) -> str:
+    return ip_del_cliente(request, obtener_configuracion().clave_proxy)
 
 
 def _respuesta_sesion(usuario: Usuario, par: ParTokens) -> RespuestaSesion:

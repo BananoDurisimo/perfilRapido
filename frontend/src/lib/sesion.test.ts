@@ -172,6 +172,62 @@ describe("puente a la API", () => {
     expect(respuesta.status).toBe(401);
     expect(respuesta.headers.getSetCookie().every((c) => /Max-Age=0/i.test(c))).toBe(true);
   });
+
+  it("dos peticiones a la vez con el acceso vencido renuevan una sola vez", async () => {
+    const fetchSimulado = vi
+      .fn()
+      .mockImplementation(async (url: string) =>
+        url.endsWith("/auth/renovar")
+          ? Response.json({ ...SESION_API, token_acceso: "jwt-compartido" })
+          : Response.json({ ok: true }),
+      );
+    vi.stubGlobal("fetch", fetchSimulado);
+    const pedir = () =>
+      backendGet(
+        peticion("/api/backend/reclutador/resumen", {
+          cookies: { pr_renovacion: "token-concurrente" },
+        }),
+        contexto(["reclutador", "resumen"]),
+      );
+
+    const respuestas = await Promise.all([pedir(), pedir()]);
+
+    expect(respuestas.map((r) => r.status)).toEqual([200, 200]);
+    const renovaciones = fetchSimulado.mock.calls.filter(([url]) => url.endsWith("/auth/renovar"));
+    expect(renovaciones).toHaveLength(1);
+  });
+
+  it("rechaza cuerpos de más de 6 MB sin llamar a la API", async () => {
+    const fetchSimulado = vi.fn();
+    vi.stubGlobal("fetch", fetchSimulado);
+
+    const respuesta = await backendPost(
+      peticion("/api/backend/candidato/perfil", {
+        method: "POST",
+        body: "x".repeat(6 * 1024 * 1024 + 1),
+        cookies: { pr_acceso: "jwt" },
+      }),
+      contexto(["candidato", "perfil"]),
+    );
+
+    expect(respuesta.status).toBe(413);
+    expect(fetchSimulado).not.toHaveBeenCalled();
+  });
+
+  it("envía la IP del navegador con la clave del proxy", async () => {
+    vi.stubEnv("CLAVE_PROXY", "clave-compartida");
+    const fetchSimulado = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchSimulado);
+    const solicitud = peticion("/api/backend/auth/registro", { method: "POST", body: "{}" });
+    solicitud.headers.set("x-forwarded-for", "181.1.2.3, 10.0.0.1");
+
+    await backendPost(solicitud, contexto(["auth", "registro"]));
+
+    const enviadas = new Headers(fetchSimulado.mock.calls[0][1].headers);
+    expect(enviadas.get("X-Cliente-IP")).toBe("181.1.2.3");
+    expect(enviadas.get("X-Clave-Proxy")).toBe("clave-compartida");
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("protección de rutas por rol", () => {
