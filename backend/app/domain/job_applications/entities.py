@@ -24,7 +24,12 @@ class EstadoPostulacion(enum.StrEnum):
 
 @dataclass(frozen=True)
 class Encuentro:
-    """Lo que recibe por correo el candidato seleccionado. No se guarda en la base."""
+    """Citación que recibe por correo el candidato seleccionado.
+
+    Se guarda con la postulación para que el candidato la vuelva a consultar en «Mis
+    postulaciones». Son datos del reclutador (lugar y teléfono de contacto), no del
+    candidato, y se borran con la postulación.
+    """
 
     direccion: str
     fecha: date
@@ -56,6 +61,8 @@ class PostulacionDelCandidato:
     novedad: bool = False
     fecha_cambio_estado: datetime | None = None
     cargo_traducido: dict[str, str] | None = None
+    # Solo si está seleccionada: la misma citación que le llegó por correo.
+    citacion: Encuentro | None = None
 
 
 @dataclass(frozen=True)

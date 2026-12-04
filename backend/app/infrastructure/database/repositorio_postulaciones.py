@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.domain.job_applications.entities import (
     MAXIMO_POR_PAGINA,
     DetallePostulacion,
+    Encuentro,
     EstadoPostulacion,
     Postulacion,
     PostulacionDelCandidato,
@@ -19,6 +20,17 @@ from app.domain.job_applications.errors import PostulacionDuplicada
 from app.infrastructure.database import models
 from app.infrastructure.database.repositorio_analisis import a_entidad as a_analisis
 from app.infrastructure.database.repositorio_vacantes import cargo_por_idioma
+
+
+def _citacion(fila: models.Postulacion) -> Encuentro | None:
+    if fila.estado != EstadoPostulacion.SELECCIONADA or fila.citacion_fecha is None:
+        return None
+    return Encuentro(
+        fila.citacion_direccion or "",
+        fila.citacion_fecha,
+        fila.citacion_hora,
+        fila.citacion_telefono or "",
+    )
 
 
 def _a_entidad(fila: models.Postulacion) -> Postulacion:
@@ -68,6 +80,7 @@ class RepositorioPostulacionesSQL:
                 novedad=not p.cambio_visto,
                 fecha_cambio_estado=p.fecha_cambio_estado,
                 cargo_traducido=cargo_por_idioma(traducciones),
+                citacion=_citacion(p),
             )
             for p, cargo, traducciones in filas
         ]
@@ -262,12 +275,24 @@ class RepositorioPostulacionesSQL:
         )
 
     def cambiar_estado(
-        self, postulacion_id: int, estado: EstadoPostulacion, momento: datetime
+        self,
+        postulacion_id: int,
+        estado: EstadoPostulacion,
+        momento: datetime,
+        citacion: Encuentro | None = None,
     ) -> None:
         self._sesion.execute(
             update(models.Postulacion)
             .where(models.Postulacion.id == postulacion_id)
-            .values(estado=estado, cambio_visto=False, fecha_cambio_estado=momento)
+            .values(
+                estado=estado,
+                cambio_visto=False,
+                fecha_cambio_estado=momento,
+                citacion_direccion=citacion.direccion if citacion else None,
+                citacion_fecha=citacion.fecha if citacion else None,
+                citacion_hora=citacion.hora if citacion else None,
+                citacion_telefono=citacion.telefono if citacion else None,
+            )
         )
 
     def registrar_actividad(self, candidato_id: int, momento: datetime) -> None:

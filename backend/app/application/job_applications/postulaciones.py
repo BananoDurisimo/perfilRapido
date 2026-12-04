@@ -7,7 +7,8 @@
 - El reclutador lista las postulaciones de sus vacantes y cambia el estado (CP-12:
   el candidato no puede).
 - Al pasar a seleccionada o no seleccionada, el candidato recibe un correo. Si no se
-  puede enviar, el estado no cambia y el reclutador lo intenta de nuevo.
+  puede enviar, el estado no cambia y el reclutador lo intenta de nuevo. La citación del
+  seleccionado se guarda para que la consulte también en «Mis postulaciones».
 - Cada creación, consulta del reclutador y cambio de estado queda en auditoría.
 """
 
@@ -163,7 +164,8 @@ class ServicioPostulaciones:
         if estado == postulacion.estado:
             return postulacion  # Guardar el mismo estado no es una novedad para el candidato.
         self._notificar(postulacion.id, estado, encuentro)
-        self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora())
+        citacion = encuentro if estado == EstadoPostulacion.SELECCIONADA else None
+        self._postulaciones.cambiar_estado(postulacion.id, estado, self._reloj.ahora(), citacion)
         self._auditor.registrar(
             reclutador_id, Operacion.MODIFICACION, elemento("postulacion", postulacion.id)
         )

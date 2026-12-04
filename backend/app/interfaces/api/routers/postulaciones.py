@@ -42,6 +42,15 @@ class SolicitudPostulacion(BaseModel):
     vacante_id: int
 
 
+class CitacionSalida(BaseModel):
+    """La misma citación que recibió por correo el candidato seleccionado."""
+
+    direccion: str
+    fecha: date
+    hora: time
+    telefono: str
+
+
 class PostulacionCandidatoSalida(BaseModel):
     """Sin análisis ni nivel de coincidencia (RF-12)."""
 
@@ -54,6 +63,8 @@ class PostulacionCandidatoSalida(BaseModel):
     # El reclutador cambió el estado y el candidato todavía no lo ha visto.
     novedad: bool
     fecha_cambio_estado: datetime | None
+    # Solo si fue seleccionada.
+    citacion: CitacionSalida | None = None
 
     @classmethod
     def desde(cls, p: PostulacionDelCandidato) -> "PostulacionCandidatoSalida":
@@ -66,6 +77,16 @@ class PostulacionCandidatoSalida(BaseModel):
             fecha=p.fecha,
             novedad=p.novedad,
             fecha_cambio_estado=p.fecha_cambio_estado,
+            citacion=(
+                CitacionSalida(
+                    direccion=p.citacion.direccion,
+                    fecha=p.citacion.fecha,
+                    hora=p.citacion.hora,
+                    telefono=p.citacion.telefono,
+                )
+                if p.citacion
+                else None
+            ),
         )
 
 
