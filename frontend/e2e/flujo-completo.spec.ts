@@ -122,11 +122,11 @@ test("registro, hoja de vida, postulación, análisis y revisión", async ({ bro
   await candidata.getByRole("button", { name: "Postularme" }).click();
   await expect(candidata.getByText("Te postulaste a esta vacante.")).toBeVisible();
 
-  // Una segunda postulación se rechaza (CP-09).
+  // Al volver ya no se ofrece postularse otra vez: se muestra el estado (CP-09; la API
+  // también rechaza la segunda postulación, lo cubren las pruebas del backend).
   await candidata.reload();
-  await candidata.getByRole("button", { name: "Postularme" }).click();
-  // Next.js agrega su propio role="alert" (anunciador de rutas): se filtra por texto.
-  await expect(candidata.getByRole("alert").filter({ hasText: "Ya te postulaste" })).toBeVisible();
+  await expect(candidata.getByRole("status").filter({ hasText: "Ya te postulaste" })).toBeVisible();
+  await expect(candidata.getByRole("button", { name: "Postularme" })).toHaveCount(0);
 
   // La candidata ve su postulación sin análisis (RF-12) y no entra al panel del reclutador.
   await candidata.goto("/postulaciones");
